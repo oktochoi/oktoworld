@@ -190,6 +190,44 @@ function corridor() {
   );
 }
 
+/** 장갑판을 펼친 감시 로봇. 절대 움직이지 마. */
+function sentinel() {
+  const frame = (scale: number) =>
+    [[-118, 100], [-160, 60], [-160, -66], [-112, -108], [112, -108], [160, -66], [160, 60], [118, 100]]
+      .map(([x, y]) => `${round(200 + x * scale)},${round(150 + y * scale)}`)
+      .join(" ");
+  return (
+    <>
+      <rect width="400" height="300" fill="#141C28" />
+      {[1.55, 1.08, 0.72].map((scale, index) => (
+        <polygon
+          key={scale}
+          points={frame(scale)}
+          fill={["#1C2736", "#121A26", "#090D14"][index]}
+          stroke="#2C3A4D"
+          strokeWidth="5"
+        />
+      ))}
+      <path d="M28 92V216M372 92V216" stroke="#FF405E" strokeWidth="8" strokeLinecap="round" />
+      <path d="M176 300L192 214H208L224 300z" fill="#42F5A7" />
+      <path d="M200 0V60" stroke="#59656F" strokeWidth="14" />
+      <g className="art-burst">
+        {[0, 60, 120, 180, 240, 300].map((degree) => (
+          <g key={degree} transform={`rotate(${degree} 200 138)`}>
+            <path d="M186 100C172 74 178 54 188 44L200 30L212 44C222 54 228 74 214 100z" fill="#C3CDD8" />
+            <path d="M200 84V56" stroke="#FF405E" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        ))}
+      </g>
+      <circle cx="200" cy="138" r="46" fill="#1A212B" />
+      <circle cx="200" cy="138" r="35" fill="#05080C" />
+      <circle cx="200" cy="138" r="23" fill="none" stroke="#FF405E" strokeWidth="7" />
+      <circle cx="200" cy="138" r="8" fill="#FFD9DF" />
+      <path d="M0 196L400 168M0 232L400 250" stroke="#FF405E" strokeWidth="3" opacity="0.8" />
+    </>
+  );
+}
+
 /** 눈 둘레의 여섯 점. 깜빡임 인식. */
 function eye() {
   const points = [[64, 156], [146, 84], [254, 84], [336, 156], [254, 218], [146, 218]];
@@ -340,6 +378,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   dice,
   corridor,
   eye,
+  sentinel,
   faces,
   landmarks,
   vectors,
@@ -358,6 +397,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   dice: onLilac,
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
+  sentinel: "on-dark bg-[#141C28] text-paper",
   faces: "bg-apricot text-ink",
   landmarks: onLilac,
   vectors: onLilac,

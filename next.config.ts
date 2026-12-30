@@ -1,15 +1,36 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
+/**
+ * 브라우저가 연결할 수 있는 주소. 이 사이트와 회원 인증 서버뿐이다.
+ * 라이브러리가 몰래 통계를 보내려 해도 브라우저가 막는다.
+ */
+const connectSrc = [
+  "connect-src 'self' blob: data:",
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/^http/, "ws"),
+]
+  .filter(Boolean)
+  .join(" ");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // AI 모델과 실행 파일은 커서 한 번 받으면 한 달 동안 다시 받지 않는다.
-  headers: async () =>
-    ["/mediapipe/:path*", "/onnx/:path*", "/models/:path*"].map((source) => ({
+  headers: async () => [
+    ...["/mediapipe/:path*", "/onnx/:path*", "/models/:path*"].map((source) => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
     })),
+    ...(process.env.NODE_ENV === "production"
+      ? [
+          {
+            source: "/:path*",
+            headers: [{ key: "Content-Security-Policy", value: connectSrc }],
+          },
+        ]
+      : []),
+  ],
 };
 
 // Turbopack에는 함수를 넘길 수 없어서 플러그인을 이름으로 적는다.

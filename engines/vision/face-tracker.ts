@@ -1,4 +1,5 @@
 import type { FaceLandmarker } from "@mediapipe/tasks-vision";
+import { blockMetrics } from "./block-metrics";
 import { openCamera, type CameraErrorKind } from "./camera";
 
 /**
@@ -88,6 +89,7 @@ async function createLandmarker(
     throw new TrackerError("download");
   });
 
+  blockMetrics();
   const wasmBinaryPath = URL.createObjectURL(binary);
   const create = async (delegate: "GPU" | "CPU") => {
     const modelAssetBuffer = new Uint8Array(await model.arrayBuffer());

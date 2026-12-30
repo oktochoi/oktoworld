@@ -11,6 +11,26 @@ import type { ContentEntry } from "@/lib/catalog/types";
  */
 export const catalog: readonly ContentEntry[] = [
   {
+    category: "games",
+    slug: "dont-move",
+    title: "절대 움직이지 마!",
+    summary:
+      "몸을 움직이면 나아가고, 감시 로봇이 눈을 뜨면 멈춰야 합니다. 카메라가 내 움직임을 읽는 탈출 게임입니다.",
+    tags: ["카메라", "움직임 감지", "탈출"],
+    technologies: ["프레임 차이", "MediaPipe Pose Landmarker", "Three.js", "Web Worker"],
+    howTo: [
+      "머리와 두 어깨가 보이게 앉아 움직임을 맞춰요. 카메라 없이 화면이나 스페이스바로도 할 수 있어요.",
+      "로봇이 장갑판을 닫고 초록 불이 켜지면 몸을 움직여 문까지 나아가세요.",
+      "노란 불에 멈추고, 빨간 눈이 꺼질 때까지 가만히 버티세요. 파란 불이면 시키는 자세를 하세요.",
+    ],
+    artwork: "sentinel",
+    status: "published",
+    publishedAt: "2026-12-30T23:00:00+09:00",
+    featuredOrder: -2,
+    related: ["articles/browser-ai-inference"],
+    bridge: "카메라 영상에서 움직임을 찾아내는 방법을 살펴봅니다.",
+  },
+  {
     category: "ai",
     slug: "face-match",
     title: "AI 닮은꼴 찾기",

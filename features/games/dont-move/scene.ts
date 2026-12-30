@@ -596,7 +596,7 @@ export function createFacilityScene(
       far.color.copy(tint);
       far.intensity = 11 * power * alert;
       far.position.set(0, 2.5, -(travel + 9));
-      key.intensity = 5 * power;
+      key.intensity = 3 * power;
       key.position.set(0.9, 2.3, robotZ + 1.7);
       scene.environmentIntensity = 0.08 + power * 0.6;
       fog.density = dark ? 0.1 : 0.062;

@@ -7,6 +7,7 @@ export const bodies: Partial<
 > = {
   "ai/face-match": () => import("@/content/ai/face-match.mdx"),
   "tests/reaction-time": () => import("@/content/tests/reaction-time.mdx"),
+  "games/dont-move": () => import("@/content/games/dont-move.mdx"),
   "games/dont-blink": () => import("@/content/games/dont-blink.mdx"),
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
   "articles/how-ai-compares-faces": () =>

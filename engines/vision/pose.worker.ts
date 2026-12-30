@@ -1,5 +1,6 @@
 import type { PoseLandmarker } from "@mediapipe/tasks-vision";
 import { download, printModelLog } from "../model-files.ts";
+import { blockMetrics } from "./block-metrics.ts";
 import type { PoseReply, PoseRequest } from "./pose-client.ts";
 
 /**
@@ -37,6 +38,7 @@ async function init() {
   const wasmBinaryPath = URL.createObjectURL(
     new Blob([runtime], { type: "application/wasm" }),
   );
+  blockMetrics();
   Object.assign(self, { Module: { printErr: printModelLog } });
   landmarker = await vision.PoseLandmarker.createFromOptions(
     {

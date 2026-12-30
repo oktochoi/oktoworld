@@ -8,6 +8,7 @@ import {
   type PixelImage,
 } from "./align.ts";
 import { download, printModelLog } from "../model-files.ts";
+import { blockMetrics } from "../vision/block-metrics.ts";
 import type { Point } from "./landmarks.ts";
 import { normalize } from "./math.ts";
 import type { WorkerReply, WorkerRequest } from "./protocol.ts";
@@ -59,6 +60,7 @@ async function init() {
   const wasmBinaryPath = URL.createObjectURL(
     new Blob([visionWasm], { type: "application/wasm" }),
   );
+  blockMetrics();
   Object.assign(self, { Module: { printErr: printModelLog } });
   landmarker = await vision.FaceLandmarker.createFromOptions(
     {
