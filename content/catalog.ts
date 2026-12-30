@@ -38,7 +38,7 @@ export const catalog: readonly ContentEntry[] = [
     howTo: [
       "별이 하나씩 켜지며 선을 그려요. 순서를 기억하세요.",
       "선이 사라지면 같은 순서로 별을 누르세요. 별마다 소리가 달라요.",
-      "맞히면 별이 하나 늘고 조금 빨라져요. 기회는 세 번입니다.",
+      "레벨마다 밤하늘과 순서가 새로 바뀌고 끝은 없어요. 기회는 세 번, 3레벨마다 하나씩 되찾아요.",
     ],
     artwork: "constellation",
     status: "published",

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it, mock } from "node:test";
 
 const {
-  FIRST_LENGTH,
   LEAD_MS,
   NEXT_ROUND_MS,
   WRONG_MS,
   createSequenceController,
+  lengthFor,
   pace,
 } = await import("../features/games/sequence-memory/controller.ts");
 const { constellationName, createSky, pickNextStar, seededRandom, SKY_SIZE } =
@@ -24,8 +24,8 @@ function setup() {
     states,
     last,
     watch: () => {
-      const { sequence } = last();
-      const { lit, gap } = pace(sequence.length);
+      const { sequence, level } = last();
+      const { lit, gap } = pace(level);
       mock.timers.tick(LEAD_MS);
       for (let i = 0; i < sequence.length; i++) {
         mock.timers.tick(lit);
@@ -57,17 +57,58 @@ describe("별자리 기억 상태 전이", () => {
     assert.deepEqual(shown, t.last().sequence);
   });
 
-  it("맞히면 앞 순서를 유지한 채 별이 하나 늘어난다", () => {
+  it("레벨마다 순서를 통째로 새로 뽑고 별이 늘어난다", () => {
     const t = setup();
     t.controller.start();
     const first = t.last().sequence;
     t.watch();
     t.solve();
     assert.equal(t.last().phase, "correct");
-    assert.equal(t.last().score, FIRST_LENGTH);
+    assert.equal(t.last().score, 1);
     mock.timers.tick(NEXT_ROUND_MS);
-    assert.equal(t.last().sequence.length, FIRST_LENGTH + 1);
-    assert.deepEqual(t.last().sequence.slice(0, FIRST_LENGTH), first);
+    assert.equal(t.last().level, 2);
+    assert.equal(t.last().sequence.length, 4);
+    assert.notDeepEqual(t.last().sequence.slice(0, 3), first);
+  });
+
+  it("마지막 레벨이 없다", () => {
+    const t = setup();
+    t.controller.start();
+    for (let level = 1; level <= 60; level++) {
+      assert.equal(t.last().level, level);
+      assert.equal(t.last().sequence.length, lengthFor(level));
+      t.watch();
+      t.solve();
+      mock.timers.tick(NEXT_ROUND_MS);
+      assert.ok(lengthFor(level + 2) > lengthFor(level));
+      assert.ok(pace(level + 1).lit < pace(level).lit);
+    }
+    assert.equal(t.last().score, 60);
+  });
+
+  it("세 레벨마다 잃은 기회를 하나 되찾고 최대치는 넘지 않는다", () => {
+    const t = setup();
+    t.controller.start();
+    t.watch();
+    t.miss();
+    mock.timers.tick(WRONG_MS);
+    for (let level = 1; level <= 6; level++) {
+      t.watch();
+      t.solve();
+      assert.equal(t.last().chances, level < 3 ? 2 : 3);
+      assert.equal(t.last().recovered, level === 3);
+      mock.timers.tick(NEXT_ROUND_MS);
+    }
+  });
+
+  it("맞힌 직후에 멈췄다가 돌아오면 다음 레벨로 넘어간다", () => {
+    const t = setup();
+    t.controller.start();
+    t.watch();
+    t.solve();
+    t.controller.interrupt();
+    t.controller.start();
+    assert.equal(t.last().level, 2);
   });
 
   it("보여 주는 동안의 입력은 무시한다", () => {
@@ -94,7 +135,8 @@ describe("별자리 기억 상태 전이", () => {
     assert.equal(t.last().phase, "over");
     t.controller.start();
     assert.equal(t.last().chances, 3);
-    assert.equal(t.last().sequence.length, FIRST_LENGTH);
+    assert.equal(t.last().level, 1);
+    assert.equal(t.last().score, 0);
   });
 
   it("화면을 벗어나면 멈추고 같은 순서를 다시 보여 준다", () => {

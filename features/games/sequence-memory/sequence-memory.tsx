@@ -39,7 +39,8 @@ const DUST = (() => {
   }));
 })();
 
-function message({ phase, sequence, progress, chances }: GameState) {
+function message(state: GameState) {
+  const { phase, sequence, progress, chances, recovered } = state;
   switch (phase) {
     case "idle":
       return "별이 켜지는 순서를 기억하세요";
@@ -48,7 +49,7 @@ function message({ phase, sequence, progress, chances }: GameState) {
     case "input":
       return `순서대로 이어 주세요 ${progress}/${sequence.length}`;
     case "correct":
-      return "이어졌어요!";
+      return recovered ? "이어졌어요! 기회 하나를 되찾았어요" : "이어졌어요!";
     case "wrong":
       return `그 별이 아니에요. 기회 ${chances}번 남음`;
     case "paused":
@@ -93,6 +94,10 @@ export function SequenceMemory() {
       random: Math.random,
       render: (next, previous) => {
         setState(next);
+        // 새 순서에는 새 밤하늘을 쓴다. 틀려서 다시 볼 때는 그대로 둔다.
+        if (next.sequence !== previous.sequence) {
+          setStars(createSky(Math.random));
+        }
         setBest((value) => Math.max(value, next.score));
         playSound(synth, next, previous);
       },
@@ -115,7 +120,8 @@ export function SequenceMemory() {
     synthRef.current?.setMuted(muted);
   }, [muted]);
 
-  const { phase, sequence, progress, lit, missed, chances, score } = state;
+  const { phase, level, sequence, progress, lit, missed, chances, score } =
+    state;
   const over = phase === "over";
   const text = message(state);
 
@@ -133,7 +139,6 @@ export function SequenceMemory() {
 
   const start = () => {
     synthRef.current?.unlock();
-    if (phase !== "paused") setStars(createSky(Math.random));
     // 시작 버튼이 사라져도 키보드 위치를 판 안에 남긴다.
     boardRef.current?.focus({ preventScroll: true });
     boardRef.current?.scrollIntoView({ block: "nearest" });
@@ -191,8 +196,11 @@ export function SequenceMemory() {
               </svg>
             ))}
           </div>
-          <div className="flex items-center gap-2 tabular-nums">
-            {best > 0 && <span className="text-sm">최고 {best}개</span>}
+          <div className="flex items-center gap-3 tabular-nums">
+            {best > 0 && (
+              <span className="text-sm text-paper/80">최고 레벨 {best}</span>
+            )}
+            {level > 0 && <span className="font-bold">레벨 {level}</span>}
             <SoundToggle muted={muted} onChange={setMuted} />
           </div>
         </div>
@@ -327,7 +335,7 @@ export function SequenceMemory() {
           {(phase === "idle" || phase === "paused") && (
             <div className="absolute inset-0 flex items-center justify-center">
               <Button variant="signal" size="lg" onClick={start}>
-                {phase === "idle" ? "시작하기" : "이 순서 다시 보기"}
+                {phase === "idle" ? "시작하기" : "이어서 하기"}
               </Button>
             </div>
           )}
@@ -367,7 +375,7 @@ function Result({
   const name = constellationName(sequence);
   const summary =
     score > 0
-      ? `별 ${score}개를 순서대로 이었어요`
+      ? `레벨 ${score}까지 이었어요`
       : "첫 별자리를 잇다가 끝났어요";
 
   const save = async () => {
@@ -393,7 +401,7 @@ function Result({
   return (
     <>
       <p className="text-center">
-        {summary}. 이 순서가 만든 나만의 별자리예요.
+        {summary}. 마지막 순서가 만든 나만의 별자리예요.
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="signal" onClick={onRestart}>
