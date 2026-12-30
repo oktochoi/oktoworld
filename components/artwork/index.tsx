@@ -228,6 +228,85 @@ function sentinel() {
   );
 }
 
+/** 조금 어긋난 두 장면과 그 차이. 움직임 감지. */
+function difference() {
+  const person = (x: number) =>
+    `M${x} 74a38 40 0 0 1 0 80a38 40 0 0 1 0 -80zM${x - 84} 300c0-84 34-128 84-128s84 44 84 128z`;
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <path d={person(176)} fill={color.blue} />
+      <path d={person(224)} fill={color.ink} />
+      <g fill={color.lime}>
+        {[[136, 98], [130, 116], [136, 134], [118, 196], [104, 218], [98, 240], [92, 262], [90, 284]].map(([x, y]) => (
+          <rect key={`a${x}-${y}`} x={x} y={y} width="16" height="16" />
+        ))}
+        {[[250, 98], [256, 116], [250, 134], [268, 196], [282, 218], [288, 240], [294, 262], [296, 284]].map(([x, y]) => (
+          <rect key={`b${x}-${y}`} x={x} y={y} width="16" height="16" />
+        ))}
+      </g>
+      <path d="M44 74V40H78M322 40H356V74" stroke={color.ink} strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+}
+
+/** 소용돌이를 따라 흐르는 화살표. Optical Flow. */
+function flow() {
+  const arrows = [70, 135, 200, 265, 330].flatMap((x) =>
+    [54, 118, 182, 246].map((y) => {
+      const [dx, dy] = [x - 200, y - 150];
+      const angle = Math.atan2(dx * 0.9, -dy) + 0.35;
+      const length = 16 + Math.min(20, Math.hypot(dx, dy) * 0.14);
+      const [ux, uy] = [Math.cos(angle) * length, Math.sin(angle) * length];
+      return { x: round(x - ux / 2), y: round(y - uy / 2), tx: round(x + ux / 2), ty: round(y + uy / 2) };
+    }),
+  );
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      <circle cx="200" cy="150" r="118" fill="#3E59F0" />
+      {arrows.map(({ x, y, tx, ty }, index) => (
+        <g key={index} stroke={index % 3 ? color.paper : color.lime} fill={index % 3 ? color.paper : color.lime}>
+          <path d={`M${x} ${y}L${tx} ${ty}`} strokeWidth="7" strokeLinecap="round" />
+          <circle cx={tx} cy={ty} r="8" stroke="none" />
+        </g>
+      ))}
+    </>
+  );
+}
+
+/** 기준선 아래의 떨림과 넘어선 봉우리. 오탐 줄이기. */
+function threshold() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d="M0 214L22 206L40 220L62 204L84 216L104 208L126 218L146 96L166 214L188 206L210 218L232 204L252 210L272 88L292 64L312 78L332 58L352 84L374 208L400 214V300H0z" fill={color.ink} />
+      <path d="M0 150H400" stroke={color.blue} strokeWidth="8" strokeDasharray="20 14" />
+      <circle cx="146" cy="96" r="24" fill="none" stroke={color.paper} strokeWidth="8" />
+      <path d="M146 58V36M112 74L96 60M180 74L196 60" stroke={color.paper} strokeWidth="8" strokeLinecap="round" />
+    </>
+  );
+}
+
+/** 속도가 다른 세 고리. 브라우저 실시간 처리. */
+function loops() {
+  const ring = (y: number, count: number, fill: string) =>
+    Array.from({ length: count }, (_, i) => (
+      <rect key={i} x={round(52 + (i * 304) / count)} y={y} width={round(304 / count - 8)} height="42" rx="6" fill={fill} />
+    ));
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lime} />
+      <rect x="32" y="40" width="336" height="220" rx="20" fill={color.ink} />
+      {ring(64, 12, color.blue)}
+      {ring(129, 6, color.lilac)}
+      {ring(194, 2, color.apricot)}
+      <path d="M204 28V272" stroke={color.paper} strokeWidth="7" strokeLinecap="round" />
+      <circle cx="204" cy="28" r="13" fill={color.paper} />
+    </>
+  );
+}
+
 /** 눈 둘레의 여섯 점. 깜빡임 인식. */
 function eye() {
   const points = [[64, 156], [146, 84], [254, 84], [336, 156], [254, 218], [146, 218]];
@@ -379,6 +458,10 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   corridor,
   eye,
   sentinel,
+  difference,
+  flow,
+  threshold,
+  loops,
   faces,
   landmarks,
   vectors,
@@ -398,6 +481,10 @@ export const artworkTone: Record<ArtworkId, string> = {
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
   sentinel: "on-dark bg-[#141C28] text-paper",
+  difference: "bg-lilac text-ink",
+  flow: "on-dark bg-blue text-paper",
+  threshold: "bg-apricot text-ink",
+  loops: "bg-lime text-ink",
   faces: "bg-apricot text-ink",
   landmarks: onLilac,
   vectors: onLilac,

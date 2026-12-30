@@ -10,6 +10,14 @@ export const bodies: Partial<
   "games/dont-move": () => import("@/content/games/dont-move.mdx"),
   "games/dont-blink": () => import("@/content/games/dont-blink.mdx"),
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
+  "articles/how-computers-detect-motion": () =>
+    import("@/content/articles/how-computers-detect-motion.mdx"),
+  "articles/optical-flow": () =>
+    import("@/content/articles/optical-flow.mdx"),
+  "articles/motion-false-positives": () =>
+    import("@/content/articles/motion-false-positives.mdx"),
+  "articles/realtime-vision-in-browser": () =>
+    import("@/content/articles/realtime-vision-in-browser.mdx"),
   "articles/how-ai-compares-faces": () =>
     import("@/content/articles/how-ai-compares-faces.mdx"),
   "articles/cosine-similarity": () =>
