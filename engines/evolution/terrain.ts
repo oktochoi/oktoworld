@@ -1,4 +1,4 @@
-import { createRandom } from "./random.ts";
+import { createRandom } from "../random.ts";
 
 export const GROUNDS = ["flat", "uphill", "downhill", "ice", "bumpy", "obstacles", "random"] as const;
 export type GroundKind = (typeof GROUNDS)[number];

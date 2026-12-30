@@ -7,7 +7,7 @@ import { DEFAULTS, adapt, breed, createPicker, cross, diversity, mutate, randomG
 import { around, reflect, wrap } from "../engines/evolution/genome.ts";
 import { Body, STEP } from "../engines/evolution/physics.ts";
 import { PRESETS, randomCreature } from "../engines/evolution/presets.ts";
-import { createRandom, wave } from "../engines/evolution/random.ts";
+import { createRandom, wave } from "../engines/random.ts";
 import { EARTH, GROUNDS, createTerrain } from "../engines/evolution/terrain.ts";
 
 const flat = createTerrain(EARTH);

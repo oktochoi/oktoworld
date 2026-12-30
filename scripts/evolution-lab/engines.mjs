@@ -9,7 +9,7 @@ const R = new URL("../../engines/evolution/", process.env.OKTO ? `file://${proce
 const { PRESETS } = await import(R + "presets.ts");
 const { Body, STEP } = await import(R + "physics.ts");
 const { createTerrain, EARTH } = await import(R + "terrain.ts");
-const { createRandom, wave } = await import(R + "random.ts");
+const { createRandom, wave } = await import(new URL("../random.ts", R).href);
 const { amplitudeOf, frequencyOf } = await import(R + "genome.ts");
 const c = PRESETS[0].creature, n = c.muscles.length * 3, rnd = createRandom(1), N = 40, genes = Array.from({ length: N }, () => Array.from({ length: n }, () => rnd()));
 const len = (l) => Math.hypot(c.nodes[l.a].x - c.nodes[l.b].x, c.nodes[l.a].y - c.nodes[l.b].y);

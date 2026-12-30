@@ -1,5 +1,5 @@
 import { GENES_PER_MUSCLE, around, isPhase, reflect, wrap } from "./genome.ts";
-import type { Random } from "./random.ts";
+import type { Random } from "../random.ts";
 
 export type Selection = "tournament" | "roulette" | "rank";
 export type Crossover = "uniform" | "arithmetic" | "one-point";

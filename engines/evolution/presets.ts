@@ -1,5 +1,5 @@
 import { bone, muscle, node, type Creature } from "./creature.ts";
-import { createRandom } from "./random.ts";
+import { createRandom } from "../random.ts";
 
 /** 처음부터 고를 수 있는 생명체. 걷는 법은 하나도 적혀 있지 않고 몸만 있다. */
 const worm: Creature = {

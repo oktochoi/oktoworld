@@ -1,6 +1,6 @@
 import type { Creature } from "./creature.ts";
 import { AMPLITUDE, FREQUENCY, GENES_PER_MUSCLE, PHASE, amplitudeOf, frequencyOf } from "./genome.ts";
-import { wave } from "./random.ts";
+import { wave } from "../random.ts";
 import { CELL, cellOf, cellStart, type Terrain } from "./terrain.ts";
 
 /** 한 번에 계산하는 시간. 배속을 올려도 이 값은 바뀌지 않는다. */

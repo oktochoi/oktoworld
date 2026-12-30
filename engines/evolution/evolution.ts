@@ -3,7 +3,7 @@ import { DISTANCE_ONLY, evaluate, type Score, type Weights } from "./fitness.ts"
 import { DEFAULTS, adapt, breed, diversity, randomGenes, ranking, type Settings } from "./ga.ts";
 import { GENES_PER_MUSCLE } from "./genome.ts";
 import { Body } from "./physics.ts";
-import { createRandom } from "./random.ts";
+import { createRandom } from "../random.ts";
 import { EARTH, createTerrain, type Environment } from "./terrain.ts";
 
 export interface Plan {
