@@ -65,7 +65,7 @@ export function FrameProbe() {
       </p>
       <p role="status" className="mt-2 min-h-[3.3em] tabular-nums">
         {probe.status === "idle" &&
-          `프레임 ${SAMPLE_COUNT}개의 간격을 잽니다. 보통 1초 안에 끝나요.`}
+          `프레임 ${SAMPLE_COUNT}개의 간격을 잽니다. 보통 1초쯤 걸려요.`}
         {running && "재는 중이에요."}
         {probe.status === "interrupted" &&
           "화면을 벗어나서 멈췄어요. 다시 재 보세요."}

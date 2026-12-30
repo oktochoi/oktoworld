@@ -17,6 +17,7 @@ type Props = { params: Promise<{ category: string }> };
 
 /** 등록되지 않은 주소에 빈 화면을 먼저 보내지 않고 실제 404로 응답한다. */
 export const ensureStatic = "navigation";
+export const instant = false;
 
 export function generateStaticParams() {
   return CATEGORIES.map(({ id }) => ({ category: id }));

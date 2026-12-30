@@ -11,7 +11,7 @@ import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 
 const desktopLink =
-  "flex min-h-11 items-center rounded-control px-3 font-medium text-ink/80 hover:text-ink aria-[current]:font-bold aria-[current]:text-blue";
+  "flex min-h-11 min-w-11 items-center justify-center rounded-control px-3 font-medium text-ink/80 hover:text-ink aria-[current]:font-bold aria-[current]:text-blue";
 
 export async function SiteHeader() {
   const categories = await getActiveCategories();

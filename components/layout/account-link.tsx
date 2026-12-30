@@ -22,7 +22,11 @@ export function AccountLink({ className }: { className?: string }) {
   );
 
   return (
-    <Link href={signedIn ? "/mypage" : "/auth/login"} className={className}>
+    <Link
+      href={signedIn ? "/mypage" : "/auth/login"}
+      prefetch={false} // 공개 화면에서 로그인용 Supabase 코드를 미리 받지 않는다.
+      className={className}
+    >
       {signedIn ? "내 정보" : "로그인"}
     </Link>
   );

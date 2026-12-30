@@ -72,7 +72,7 @@ export default async function HomePage() {
               <li key={topic}>
                 <Link
                   href={searchPath(topic)}
-                  className="flex min-h-11 items-center text-muted-foreground underline-offset-4 hover:text-blue hover:underline"
+                  className="flex min-h-11 min-w-11 items-center text-muted-foreground underline-offset-4 hover:text-blue hover:underline"
                 >
                   <span aria-hidden="true" className="mr-0.5 text-blue">
                     #

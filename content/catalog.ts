@@ -28,7 +28,7 @@ export const catalog: readonly ContentEntry[] = [
     slug: "browser-timing",
     title: "브라우저는 0.1초를 어떻게 잴까?",
     summary:
-      "반응속도 기록에는 내 손보다 화면과 마우스가 쓴 시간도 들어 있습니다. 브라우저의 시계와 프레임을 따라가 봅니다.",
+      "반응속도 기록에는 화면과 마우스가 쓴 시간도 들어 있습니다. 브라우저의 시계와 프레임을 따라가 봅니다.",
     tags: ["시간 측정", "브라우저", "JavaScript"],
     artwork: "frames",
     status: "published",

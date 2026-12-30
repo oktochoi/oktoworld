@@ -15,9 +15,9 @@ export function FeaturedBanner({ entry }: { entry: ContentEntry }) {
   return (
     <Link
       href={contentPath(entry)}
-      className="group grid overflow-hidden rounded-panel bg-blue text-white md:min-h-[420px] md:grid-cols-[1.05fr_1fr]"
+      className="group grid overflow-hidden rounded-panel bg-blue text-white sm:min-h-[420px] sm:grid-cols-[1.05fr_1fr]"
     >
-      <div className="flex flex-col items-start px-6 pt-7 md:justify-center md:py-12 md:pl-12 md:pr-4">
+      <div className="flex flex-col items-start px-6 pt-7 sm:justify-center sm:py-12 sm:pr-4 md:pl-12">
         <Badge variant="inverse">대표 체험</Badge>
         <h2 className="mt-4 text-[clamp(36px,5.6vw,64px)] font-extrabold leading-[1.12]">
           {entry.title}
@@ -41,7 +41,7 @@ export function FeaturedBanner({ entry }: { entry: ContentEntry }) {
       <Artwork
         id={entry.artwork}
         preserveAspectRatio="xMidYMax slice"
-        className="h-[230px] w-full self-end md:h-full"
+        className="aspect-[4/3] w-full self-end"
       />
     </Link>
   );

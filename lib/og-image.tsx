@@ -73,7 +73,15 @@ async function renderPng(options: OgOptions): Promise<ArrayBuffer> {
           </div>
         </div>
       </div>
-      <Artwork id={options.artwork} width={600} height={630} />
+      {/* 렌더러가 preserveAspectRatio를 무시하므로 4:3으로 그리고 양옆을 자른다. */}
+      <div style={{ display: "flex", width: 600, overflow: "hidden" }}>
+        <Artwork
+          id={options.artwork}
+          width={840}
+          height={630}
+          style={{ flexShrink: 0, marginLeft: -120 }}
+        />
+      </div>
     </div>,
     {
       ...ogSize,

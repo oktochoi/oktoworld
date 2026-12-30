@@ -21,6 +21,7 @@ type Props = { params: Promise<{ category: string; slug: string }> };
 
 /** 등록되지 않은 주소에 빈 화면을 먼저 보내지 않고 실제 404로 응답한다. */
 export const ensureStatic = "navigation";
+export const instant = false;
 
 export async function generateStaticParams() {
   const entries = await getPublishedEntries();
@@ -81,7 +82,7 @@ export default async function ContentPage({ params }: Props) {
         </header>
 
         {isArticle ? (
-          <div className="mx-auto mt-8 aspect-[2/1] max-w-prose overflow-hidden rounded-cover">
+          <div className="mx-auto mt-8 aspect-[3/2] max-w-prose overflow-hidden rounded-cover">
             <Artwork id={entry.artwork} className="size-full" />
           </div>
         ) : (
