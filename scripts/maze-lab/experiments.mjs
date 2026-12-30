@@ -84,8 +84,8 @@ const experiments = {
           // 벽의 80%를 없앤 들판.
           const random = createRandom(seed);
           for (let cell = 0; cell < 2601; cell++) {
-            if (cell % 51 < 50 && random() < 0.8) (maze.open[cell] |= 2), (maze.open[cell + 1] |= 8);
-            if (cell < 2550 && random() < 0.8) (maze.open[cell] |= 4), (maze.open[cell + 51] |= 1);
+            if (cell % 51 < 50 && random() < 0.8) { maze.open[cell] |= 2; maze.open[cell + 1] |= 8; }
+            if (cell < 2550 && random() < 0.8) { maze.open[cell] |= 4; maze.open[cell + 51] |= 1; }
           }
         }
         for (const h of ["zero", "euclidean", "octile", "manhattan"]) (rows[h] ??= []).push(run("astar", maze, { h }).visited);
@@ -210,7 +210,7 @@ const experiments = {
         if (naive.at(-1) !== best.cost) missed++;
         const plain = heuristic("manhattan", 21, world.goal);
         const found = solve("astar", graph, world.start, { h: (node) => plain(node % 441) });
-        if (found.cost > best.cost) (wrong++, (sum += found.cost / best.cost));
+        if (found.cost > best.cost) { wrong++; sum += found.cost / best.cost; }
         if (solve("astar", graph, world.start, { h: worldHeuristic(world) }).cost !== best.cost) throw new Error("어림이 틀렸다");
       }
       const name = kinds.join("+") || "none";

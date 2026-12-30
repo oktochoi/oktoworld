@@ -13,6 +13,16 @@ export const bodies: Partial<
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
   "lab/evolution": () => import("@/content/lab/evolution.mdx"),
   "lab/gravity": () => import("@/content/lab/gravity.mdx"),
+  "articles/bfs-and-dfs": () =>
+    import("@/content/articles/bfs-and-dfs.mdx"),
+  "articles/a-star-search": () =>
+    import("@/content/articles/a-star-search.mdx"),
+  "articles/maze-generation": () =>
+    import("@/content/articles/maze-generation.mdx"),
+  "articles/weighted-paths": () =>
+    import("@/content/articles/weighted-paths.mdx"),
+  "articles/thousand-mazes": () =>
+    import("@/content/articles/thousand-mazes.mdx"),
   "articles/genetic-algorithm-walking": () =>
     import("@/content/articles/genetic-algorithm-walking.mdx"),
   "articles/reward-hacking": () =>

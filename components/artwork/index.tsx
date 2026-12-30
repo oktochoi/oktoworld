@@ -44,6 +44,89 @@ function maze() {
   );
 }
 
+/** 출발점에서 물결처럼 번지는 탐색과 한 줄로 파고드는 탐색. BFS와 DFS. */
+function ripples() {
+  const cells = Array.from({ length: 12 * 9 }, (_, i) => [i % 12, Math.floor(i / 12)]);
+  return (
+    <>
+      <rect width="400" height="300" fill={color.ink} />
+      {cells.map(([x, y]) => {
+        const far = Math.abs(x - 3) + Math.abs(y - 5);
+        return far < 7 ? <rect key={`${x}-${y}`} x={x * 32 + 10} y={y * 32 + 8} width="28" height="28" rx="5" fill={color.blue} opacity={round(1 - far * 0.12)} /> : <rect key={`${x}-${y}`} x={x * 32 + 10} y={y * 32 + 8} width="28" height="28" rx="5" fill="#23263A" />;
+      })}
+      <path d="M120 182H152V86H216V246H280V54H344V214" fill="none" stroke={color.lime} strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="120" cy="182" r="13" fill={color.paper} />
+      <circle cx="344" cy="214" r="13" fill={color.apricot} />
+    </>
+  );
+}
+
+/** 벽을 돌아 도착점의 빛을 향하는 길. A*. */
+function beacon() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      <g fill="none" stroke={color.paper} strokeWidth="3">
+        {[34, 70, 106, 142, 178, 214].map((r, i) => (
+          <circle key={r} cx="318" cy="82" r={r} opacity={round(0.6 - i * 0.09)} />
+        ))}
+      </g>
+      <path d="M212 40V196H300" fill="none" stroke={color.ink} strokeWidth="20" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M62 244L176 236L330 226L318 82" fill="none" stroke={color.lime} strokeWidth="10" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M62 244L190 150" fill="none" stroke={color.paper} strokeWidth="6" strokeDasharray="2 15" strokeLinecap="round" />
+      <circle cx="62" cy="244" r="20" fill={color.paper} stroke={color.ink} strokeWidth="6" />
+      <path d="M318 48L328 72L352 82L328 92L318 116L308 92L284 82L308 72Z" fill={color.apricot} stroke={color.ink} strokeWidth="5" strokeLinejoin="round" />
+    </>
+  );
+}
+
+/** 자라나는 미로. 윌슨의 방법으로 실제로 만든 벽이다. */
+function grown() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lime} />
+      <path d="M30 31h340v238h-340zM64 31v34M132 31v34M234 31v34M302 31v34M98 65h34M132 65h34M166 65h34M166 65v34M200 65v34M234 65h34M302 65h34M336 65v34M30 99h34M98 99v34M132 99h34M166 99v34M234 99v34M268 99h34M302 99h34M302 99v34M30 133h34M98 133v34M132 133h34M166 133h34M200 133v34M234 133h34M268 133h34M336 133v34M30 167h34M98 167h34M98 167v34M132 167h34M166 167h34M234 167h34M268 167v34M302 167v34M336 167h34M64 201v34M132 201h34M132 201v34M166 201h34M166 201v34M200 201v34M234 201h34M268 201h34M302 201v34M336 201h34M30 235h34M64 235h34M98 235h34M200 235h34M268 235h34M268 235v34M336 235v34" fill="none" stroke={color.ink} strokeWidth="8" strokeLinecap="round" />
+      <path d="M47 48L47 82L81 82L81 116L81 150L81 184L81 218L115 218L115 184L149 184L183 184L217 184L217 150L251 150L285 150L319 150L319 184L319 218L353 218L353 252" fill="none" stroke={color.blue} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="47" cy="48" r="10" fill={color.paper} stroke={color.ink} strokeWidth="4" />
+      <circle cx="353" cy="252" r="10" fill={color.apricot} stroke={color.ink} strokeWidth="4" />
+    </>
+  );
+}
+
+/** 늪을 가로지르는 짧은 길과 돌아가는 싼 길. */
+function swamp() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d="M150 96C190 62 262 78 276 126C292 176 262 218 206 214C146 210 112 174 118 140C121 120 132 110 150 96Z" fill={color.ink} />
+      <g fill="none" stroke={color.lilac} strokeWidth="5" strokeLinecap="round" opacity="0.7">
+        <path d="M152 126q14 -10 28 0t28 0M196 176q14 -10 28 0t28 0M150 164q10 -8 20 0" />
+      </g>
+      <path d="M52 150H348" stroke={color.paper} strokeWidth="8" strokeDasharray="3 17" strokeLinecap="round" />
+      <path d="M52 150C62 262 130 262 200 262C274 262 340 256 348 150" fill="none" stroke={color.blue} strokeWidth="11" strokeLinecap="round" />
+      <circle cx="52" cy="150" r="20" fill={color.lime} stroke={color.ink} strokeWidth="6" />
+      <circle cx="348" cy="150" r="20" fill={color.paper} stroke={color.ink} strokeWidth="6" />
+    </>
+  );
+}
+
+/** 줄지어 선 수많은 미로. */
+function thousand() {
+  const row =
+    "M20 27h50v50h-50zM40 27v10M30 37v10M50 37v10M60 37h10M30 47h10M30 47v10M40 47h10M50 47h10M50 47v10M30 57v10M40 57h10M50 57v10M60 57h10M60 57v10M30 67h10M50 67h10M82 27h50v50h-50zM112 27v10M122 27v10M82 37h10M92 37v10M102 37v10M112 37v10M102 47h10M122 47h10M122 47v10M82 57h10M102 57v10M112 57h10M92 67v10M102 67h10M102 67v10M122 67h10M144 27h50v50h-50zM154 27v10M154 37h10M174 37h10M184 37h10M184 37v10M154 47v10M164 47v10M174 47h10M184 47v10M154 57h10M154 57v10M164 57h10M144 67h10M154 67h10M174 67v10M184 67h10M206 27h50v50h-50zM216 27v10M216 37h10M216 37v10M226 37h10M246 37h10M216 47h10M216 47v10M226 47h10M236 47h10M226 57v10M236 57h10M246 57v10M216 67v10M226 67v10M236 67v10M246 67v10M268 27h50v50h-50zM308 27v10M278 37v10M288 37h10M288 37v10M268 47h10M288 47h10M288 47v10M298 47h10M298 47v10M278 57h10M278 57v10M298 57v10M308 57h10M268 67h10M278 67h10M308 67h10M330 27h50v50h-50zM360 27v10M370 27v10M340 37h10M340 37v10M360 37v10M340 47v10M350 47h10M360 47h10M360 47v10M340 57h10M350 57v10M370 57h10M370 57v10M330 67h10M350 67h10M360 67h10";
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i} transform={i % 2 ? `translate(400 ${i * 66})scale(-1 1)` : `translate(0 ${i * 66})`}>
+          <path d={row} fill={color.paper} stroke={color.ink} strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+      ))}
+      <rect x="206" y="93" width="50" height="50" fill="none" stroke={color.blue} strokeWidth="7" strokeLinejoin="round" />
+    </>
+  );
+}
+
 function walker() {
   const eye = (x: number, y: number) => (
     <g key={x}>
@@ -752,6 +835,11 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   corridor,
   eye,
   maze,
+  ripples,
+  beacon,
+  grown,
+  swamp,
+  thousand,
   walker,
   generations,
   shortcut,
@@ -787,6 +875,11 @@ export const artworkTone: Record<ArtworkId, string> = {
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
   maze: "on-dark bg-[#080B14] text-paper",
+  ripples: onInk,
+  beacon: "on-dark bg-blue text-paper",
+  grown: "bg-lime text-ink",
+  swamp: "bg-apricot text-ink",
+  thousand: onLilac,
   walker: "bg-[#F5F5EF] text-ink",
   generations: "bg-lime text-ink",
   shortcut: "bg-apricot text-ink",

@@ -22,6 +22,11 @@ export const OrbitProbe = dynamic(() => import("./gravity/orbit-probe").then((mo
 export const ShaderProbe = dynamic(() => import("./gravity/shader-probe").then((mod) => mod.ShaderProbe));
 export const SpeedProbe = dynamic(() => import("./gravity/speed-probe").then((mod) => mod.SpeedProbe));
 export const TreeProbe = dynamic(() => import("./gravity/tree-probe").then((mod) => mod.TreeProbe));
+export const AStarProbe = dynamic(() => import("./maze/astar-probe").then((mod) => mod.AStarProbe));
+export const MakerProbe = dynamic(() => import("./maze/maker-probe").then((mod) => mod.MakerProbe));
+export const SearchProbe = dynamic(() => import("./maze/search-probe").then((mod) => mod.SearchProbe));
+export const TerrainProbe = dynamic(() => import("./maze/terrain-probe").then((mod) => mod.TerrainProbe));
+export const ThousandProbe = dynamic(() => import("./maze/thousand-probe").then((mod) => mod.ThousandProbe));
 export const DiffProbe = dynamic(() => import("./motion/diff-probe").then((mod) => mod.DiffProbe));
 export const FlowProbe = dynamic(() => import("./motion/flow-probe").then((mod) => mod.FlowProbe));
 export const JankProbe = dynamic(() => import("./motion/jank-probe").then((mod) => mod.JankProbe));
