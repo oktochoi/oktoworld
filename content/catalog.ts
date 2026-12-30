@@ -11,6 +11,25 @@ import type { ContentEntry } from "@/lib/catalog/types";
  */
 export const catalog: readonly ContentEntry[] = [
   {
+    category: "games",
+    slug: "maze",
+    title: "MAZE 인간은 AI보다 빠를까?",
+    summary:
+      "같은 미로에서 AI와 동시에 출발합니다. AI는 먼저 길을 따져 보고, 사람은 눈으로 훑으며 달립니다. 단계마다 다른 방식으로 생각하는 상대가 기다립니다.",
+    tags: ["미로", "인공지능", "대결"],
+    technologies: ["A* 탐색", "그래프 탐색", "절차적 생성", "Canvas 2D"],
+    howTo: [
+      "방향키나 WASD로 움직여요. 휴대폰에서는 가고 싶은 쪽으로 밀면 갈림길까지 달려요.",
+      "AI가 길을 생각하는 동안 먼저 출발해 노란 출구에 닿으면 이겨요.",
+      "단계를 넘기면 미로가 넓어지고 상대가 바뀌어요. 끝은 없어요.",
+    ],
+    artwork: "maze",
+    status: "published",
+    publishedAt: "2026-12-31T01:20:00+09:00",
+    featuredOrder: -5,
+    related: ["games/dont-move", "lab/evolution"],
+  },
+  {
     category: "lab",
     slug: "evolution",
     title: "EVOLUTION 진화의 실험실",

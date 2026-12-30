@@ -16,6 +16,34 @@ const color = {
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** 첫 세대의 주저앉은 몸과 달리는 몸. EVOLUTION. */
+function maze() {
+  const walls =
+    "M56 24v36M164 24v36M272 24v36M56 60v36M92 60v36M128 60h36M200 60v36M236 60v36M272 60v36M308 60h36M344 60v36M56 96h36M56 96v36M92 96h36M128 96h36M128 96v36M164 96h36M236 96v36M272 96h36M308 96v36M344 96v36M92 132v36M164 132h36M164 132v36M200 132h36M236 132h36M272 132v36M308 132h36M344 132v36M20 168h36M56 168h36M92 168h36M128 168h36M128 168v36M164 168h36M236 168h36M236 168v36M272 168h36M308 168v36M56 204h36M92 204v36M164 204v36M200 204h36M200 204v36M272 204v36M308 204h36M20 240h36M92 240h36M128 240h36M164 240v36M236 240h36M272 240h36M308 240h36M344 240h36M20 24h360v252h-360z";
+  return (
+    <>
+      <rect width="400" height="300" fill="#080B14" />
+      <rect x="20" y="24" width="360" height="252" fill="#101630" />
+      <path d="M38 42L38 78L38 114L38 150L74 150L74 114L110 114L110 150L146 150L146 114L182 114L218 114L218 78L218 42L254 42L254 78L254 114L290 114L290 150L326 150L326 186L362 186L362 222L326 222L290 222" fill="none" stroke="#D9FF72" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" opacity="0.4" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={walls} stroke="#04060D" strokeWidth="9" transform="translate(0 5)" />
+        <path d={walls} stroke="#3A476E" strokeWidth="8" />
+        <path d={walls} stroke="#6F82B8" strokeWidth="2" transform="translate(0 -2)" />
+      </g>
+      <circle cx="362" cy="258" r="12" fill="#FFE36E" fillOpacity="0.3" stroke="#FFE36E" strokeWidth="4" />
+      <g transform="translate(218 42)">
+        <circle r="12" fill="#FF526F" />
+        <rect x="-8" y="-5" width="16" height="8" rx="3" fill="#0B0F1C" />
+        <path d="M-4 -3v4M4 -3v4" stroke="#FF9BAD" strokeWidth="2.5" />
+      </g>
+      <g transform="translate(290 222)">
+        <circle r="13" fill="#D9FF72" />
+        <rect x="-9" y="-6" width="18" height="9" rx="3" fill="#0B0F1C" />
+        <path d="M-4 -4v5M4 -4v5" stroke="#D9FF72" strokeWidth="3" />
+      </g>
+    </>
+  );
+}
+
 function walker() {
   const eye = (x: number, y: number) => (
     <g key={x}>
@@ -723,6 +751,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   dice,
   corridor,
   eye,
+  maze,
   walker,
   generations,
   shortcut,
@@ -757,6 +786,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   dice: onLilac,
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
+  maze: "on-dark bg-[#080B14] text-paper",
   walker: "bg-[#F5F5EF] text-ink",
   generations: "bg-lime text-ink",
   shortcut: "bg-apricot text-ink",
