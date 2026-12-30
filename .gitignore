@@ -20,8 +20,9 @@
 # production
 /build
 
-# node_modules에서 복사하는 얼굴 인식 실행 파일
+# node_modules에서 복사하는 AI 실행 파일
 /public/mediapipe
+/public/onnx
 
 # misc
 .DS_Store
