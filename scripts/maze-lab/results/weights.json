@@ -1,0 +1,79 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": [
+  {
+   "weight": 0,
+   "visited": 2551,
+   "ratio": 1,
+   "worst": 1,
+   "optimal": 300,
+   "n": 300
+  },
+  {
+   "weight": 0.5,
+   "visited": 2415,
+   "ratio": 1,
+   "worst": 1,
+   "optimal": 300,
+   "n": 300
+  },
+  {
+   "weight": 1,
+   "visited": 1331,
+   "ratio": 1,
+   "worst": 1,
+   "optimal": 300,
+   "n": 300
+  },
+  {
+   "weight": 1.25,
+   "visited": 809,
+   "ratio": 1.0104,
+   "worst": 1.1373,
+   "optimal": 210,
+   "n": 300
+  },
+  {
+   "weight": 1.5,
+   "visited": 627,
+   "ratio": 1.0398,
+   "worst": 1.2222,
+   "optimal": 109,
+   "n": 300
+  },
+  {
+   "weight": 2,
+   "visited": 474,
+   "ratio": 1.0854,
+   "worst": 1.3729,
+   "optimal": 45,
+   "n": 300
+  },
+  {
+   "weight": 3,
+   "visited": 390,
+   "ratio": 1.1482,
+   "worst": 1.5122,
+   "optimal": 4,
+   "n": 300
+  },
+  {
+   "weight": 5,
+   "visited": 329,
+   "ratio": 1.1932,
+   "worst": 1.6186,
+   "optimal": 1,
+   "n": 300
+  },
+  {
+   "weight": 10,
+   "visited": 322,
+   "ratio": 1.221,
+   "worst": 1.908,
+   "optimal": 0,
+   "n": 300
+  }
+ ]
+}

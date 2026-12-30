@@ -1,0 +1,44 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "trials": 192000,
+ "trees": 192,
+ "result": {
+  "backtracker": {
+   "shapes": 88,
+   "chi": 274880,
+   "z": 301.72,
+   "least": 1261,
+   "most": 4068
+  },
+  "prim": {
+   "shapes": 192,
+   "chi": 58784.4,
+   "z": 168.66,
+   "least": 164,
+   "most": 2663
+  },
+  "kruskal": {
+   "shapes": 192,
+   "chi": 5008.2,
+   "z": 57.81,
+   "least": 654,
+   "most": 1391
+  },
+  "division": {
+   "shapes": 144,
+   "chi": 95767.4,
+   "z": 203.62,
+   "least": 915,
+   "most": 2105
+  },
+  "wilson": {
+   "shapes": 192,
+   "chi": 184,
+   "z": -0.33,
+   "least": 917,
+   "most": 1092
+  }
+ }
+}

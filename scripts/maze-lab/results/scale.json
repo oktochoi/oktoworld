@@ -1,0 +1,241 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": [
+  {
+   "size": 15,
+   "cells": 225,
+   "drawn": 961,
+   "mazes": 30,
+   "make": 0.1011,
+   "algorithms": {
+    "bfs": {
+     "ms": 0.0109,
+     "perCell": 53.6,
+     "visited": 203
+    },
+    "dfs": {
+     "ms": 0.0069,
+     "perCell": 73.2,
+     "visited": 94
+    },
+    "dijkstra": {
+     "ms": 0.0167,
+     "perCell": 82.5,
+     "visited": 203
+    },
+    "astar": {
+     "ms": 0.0095,
+     "perCell": 117.7,
+     "visited": 81
+    },
+    "greedy": {
+     "ms": 0.0075,
+     "perCell": 124.4,
+     "visited": 61
+    },
+    "bidirectional": {
+     "ms": 0.0112,
+     "perCell": 92.5,
+     "visited": 121
+    }
+   }
+  },
+  {
+   "size": 31,
+   "cells": 961,
+   "drawn": 3969,
+   "mazes": 30,
+   "make": 0.2125,
+   "algorithms": {
+    "bfs": {
+     "ms": 0.0369,
+     "perCell": 40.7,
+     "visited": 906
+    },
+    "dfs": {
+     "ms": 0.0175,
+     "perCell": 49.1,
+     "visited": 356
+    },
+    "dijkstra": {
+     "ms": 0.0693,
+     "perCell": 76.3,
+     "visited": 907
+    },
+    "astar": {
+     "ms": 0.0346,
+     "perCell": 88.2,
+     "visited": 392
+    },
+    "greedy": {
+     "ms": 0.0197,
+     "perCell": 151.1,
+     "visited": 130
+    },
+    "bidirectional": {
+     "ms": 0.0425,
+     "perCell": 77.6,
+     "visited": 548
+    }
+   }
+  },
+  {
+   "size": 51,
+   "cells": 2601,
+   "drawn": 10609,
+   "mazes": 30,
+   "make": 0.4215,
+   "algorithms": {
+    "bfs": {
+     "ms": 0.1058,
+     "perCell": 41.8,
+     "visited": 2529
+    },
+    "dfs": {
+     "ms": 0.0441,
+     "perCell": 51.4,
+     "visited": 858
+    },
+    "dijkstra": {
+     "ms": 0.1918,
+     "perCell": 75.8,
+     "visited": 2529
+    },
+    "astar": {
+     "ms": 0.1284,
+     "perCell": 102.9,
+     "visited": 1248
+    },
+    "greedy": {
+     "ms": 0.0317,
+     "perCell": 117.2,
+     "visited": 271
+    },
+    "bidirectional": {
+     "ms": 0.1123,
+     "perCell": 70.9,
+     "visited": 1585
+    }
+   }
+  },
+  {
+   "size": 101,
+   "cells": 10201,
+   "drawn": 41209,
+   "mazes": 30,
+   "make": 1.1974,
+   "algorithms": {
+    "bfs": {
+     "ms": 0.4774,
+     "perCell": 47,
+     "visited": 10160
+    },
+    "dfs": {
+     "ms": 0.1386,
+     "perCell": 51.5,
+     "visited": 2694
+    },
+    "dijkstra": {
+     "ms": 0.8808,
+     "perCell": 86.7,
+     "visited": 10161
+    },
+    "astar": {
+     "ms": 0.8188,
+     "perCell": 133,
+     "visited": 6157
+    },
+    "greedy": {
+     "ms": 0.0987,
+     "perCell": 162.7,
+     "visited": 607
+    },
+    "bidirectional": {
+     "ms": 0.4427,
+     "perCell": 65.6,
+     "visited": 6752
+    }
+   }
+  },
+  {
+   "size": 201,
+   "cells": 40401,
+   "drawn": 162409,
+   "mazes": 12,
+   "make": 4.8539,
+   "algorithms": {
+    "bfs": {
+     "ms": 1.916,
+     "perCell": 47.5,
+     "visited": 40333
+    },
+    "dfs": {
+     "ms": 0.3725,
+     "perCell": 38.9,
+     "visited": 9579
+    },
+    "dijkstra": {
+     "ms": 3.842,
+     "perCell": 95.3,
+     "visited": 40334
+    },
+    "astar": {
+     "ms": 4.2221,
+     "perCell": 155.4,
+     "visited": 27170
+    },
+    "greedy": {
+     "ms": 0.2986,
+     "perCell": 246.8,
+     "visited": 1210
+    },
+    "bidirectional": {
+     "ms": 1.9603,
+     "perCell": 68,
+     "visited": 28818
+    }
+   }
+  },
+  {
+   "size": 501,
+   "cells": 251001,
+   "drawn": 1006009,
+   "mazes": 6,
+   "make": 29.8856,
+   "algorithms": {
+    "bfs": {
+     "ms": 12.2424,
+     "perCell": 48.8,
+     "visited": 250984
+    },
+    "dfs": {
+     "ms": 3.0048,
+     "perCell": 42.5,
+     "visited": 70761
+    },
+    "dijkstra": {
+     "ms": 29.2895,
+     "perCell": 116.7,
+     "visited": 250985
+    },
+    "astar": {
+     "ms": 32.999,
+     "perCell": 204.2,
+     "visited": 161586
+    },
+    "greedy": {
+     "ms": 1.5378,
+     "perCell": 498.2,
+     "visited": 3087
+    },
+    "bidirectional": {
+     "ms": 12.361,
+     "perCell": 68,
+     "visited": 181681
+    }
+   }
+  }
+ ]
+}
