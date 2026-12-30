@@ -9,7 +9,7 @@ const nice = (raw: number) => {
   const power = 10 ** Math.floor(Math.log10(Math.max(1e-6, raw)));
   return ([1, 2, 5, 10].find((k) => k * power >= raw) ?? 10) * power;
 };
-const tidy = (value: number) => String(Number(value.toFixed(1)));
+const tidy = (value: number) => String(Number(value.toFixed(1)) || 0);
 
 export interface Series {
   label: string;
@@ -31,13 +31,15 @@ export function Lines({ title, history, series, unit = "", height = 104, floor, 
   const low = floor ?? Math.min(0, ...values);
   const high = ceiling ?? Math.max(1, ...values);
   const step = nice((high - low) / 3);
-  const bottom = Math.floor(low / step) * step;
+  // 평균이 0보다 조금 낮을 때 눈금 한 칸을 통째로 비우지 않는다.
+  const bottom = low;
   const top = Math.ceil(high / step - 1e-9) * step;
   const first = items[0]?.generation ?? 1;
   const last = Math.max(first + 1, items[items.length - 1]?.generation ?? 2);
   const x = (generation: number) => 26 + ((generation - first) / (last - first)) * (WIDTH - 34);
   const y = (value: number) => 6 + (1 - (Math.max(bottom, value) - bottom) / (top - bottom)) * (height - 24);
-  const ticks = Array.from({ length: Math.round((top - bottom) / step) + 1 }, (_, i) => bottom + i * step);
+  const base = Math.ceil(bottom / step - 1e-9) * step;
+  const ticks = Array.from({ length: Math.round((top - base) / step) + 1 }, (_, i) => base + i * step);
   const hovered = at === null ? null : items[Math.min(at, items.length - 1)];
   const now = hovered ?? items[items.length - 1];
 

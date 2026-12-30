@@ -100,7 +100,8 @@ export function mirror(creature: Creature, which: number[] = []): Creature | nul
   const twin = new Map<number, number>();
   for (const i of source) {
     const from = creature.nodes[i];
-    const near = nodes.findIndex((other) => Math.abs(other.x + from.x) < 0.04 && Math.abs(other.y - from.y) < 0.04);
+    // 가운데에 거의 닿은 관절은 제 짝이 곧 자기 자신이다.
+    const near = Math.abs(from.x) < 0.06 ? i : nodes.findIndex((other) => Math.abs(other.x + from.x) < 0.04 && Math.abs(other.y - from.y) < 0.04);
     if (near >= 0) twin.set(i, near);
     else {
       twin.set(i, nodes.length);

@@ -16,6 +16,7 @@ import {
   drawShadow,
   drawTag,
   drawWall,
+  meters,
   screenSpace,
   toScreen,
   toWorld,
@@ -480,7 +481,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
     drawOverlays(target, cam, view_, body);
     const top = Math.max(...body.y) + 0.24;
     const [tx, ty] = toScreen(cam, view_, body.centerX, top);
-    const text = phase === "result" && main === champion() ? `1등 ${body.distance.toFixed(1)}m` : `${body.distance.toFixed(1)}m`;
+    const text = phase === "result" && main === champion() ? `1등 ${meters(body.distance)}` : meters(body.distance);
     drawTag(target, view_, tx, Math.max(28, ty), text, phase === "result" && main === champion() ? "#2946E8" : "#171923");
     confetti = drawConfetti(target, view_, confetti, dt);
   }
@@ -568,7 +569,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
       });
       const [x] = toScreen(mine, strip, body.centerX, 0);
       const [, y] = toScreen(mine, strip, 0, Math.max(...body.y) + 0.2);
-      const text = `${body.distance.toFixed(1)}m`;
+      const text = meters(body.distance);
       if (x < 0) drawTag(target, view_, 34, top + lane * 0.5, `◀ ${text}`);
       else drawTag(target, view_, x, Math.max(top + 24, y), text);
       screenSpace(target, view_);

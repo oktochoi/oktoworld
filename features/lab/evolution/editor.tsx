@@ -2,14 +2,14 @@
 
 import { Bone, Circle, Eraser, FlipHorizontal2, Grid3x3, Magnet, MousePointer2, Play, Redo2, Save, Square, Trash2, Undo2, Zap, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LIMITS, inspect, isPlayable, type Creature } from "@/engines/evolution/creature";
+import { LIMITS, NODE, inspect, isPlayable, type Creature } from "@/engines/evolution/creature";
 import { GENES_PER_MUSCLE, amplitudeOf, frequencyOf } from "@/engines/evolution/genome";
 import { Body, STEP } from "@/engines/evolution/physics";
 import { EARTH, createTerrain } from "@/engines/evolution/terrain";
 import { cn } from "@/lib/utils";
 import { IconButton, Range, TextButton } from "./controls";
 import { drawCreature, headOf } from "./draw/creature";
-import { drawGround, drawShadow, drawTag, drawWall, screenSpace, toScreen, toWorld, worldSpace, type Camera, type Frame } from "./draw/stage";
+import { meters, drawGround, drawShadow, drawTag, drawWall, screenSpace, toScreen, toWorld, worldSpace, type Camera, type Frame } from "./draw/stage";
 import {
   EMPTY,
   GRID,
@@ -44,6 +44,8 @@ const TOOLS = [
 ] as const satisfies readonly { id: Tool; label: string; icon: unknown; help: string }[];
 
 const FLAT = createTerrain(EARTH);
+/** 높이 0에 놓은 보통 크기의 관절이 바닥에 막 닿도록 설계도를 들어 올려 그린다. */
+const LIFT = NODE.radius;
 
 type Drag =
   | { kind: "move"; from: Creature; which: number[]; x: number; y: number; moved: boolean }
@@ -132,9 +134,7 @@ export function Editor({
     drawGround(context, cam, view, FLAT, EARTH, { numbers: running });
 
     const live = running ? body.current : null;
-    // 설계도는 관절의 중심이 y이고, 가장 낮은 관절이 바닥에 닿도록 놓인다.
-    const lift = now.nodes.length ? Math.max(...now.nodes.map((n) => n.radius - n.y)) : 0;
-    const pose = live ?? { x: now.nodes.map((n) => n.x), y: now.nodes.map((n) => n.y + lift) };
+    const pose = live ?? { x: now.nodes.map((n) => n.x), y: now.nodes.map((n) => n.y + LIFT) };
     const at = (i: number) => toScreen(cam, view, pose.x[i], pose.y[i]);
     if (now.nodes.length) {
       drawShadow(context, cam, view, FLAT, now, pose);
@@ -149,7 +149,7 @@ export function Editor({
     }
     screenSpace(context, view);
     if (live) {
-      drawTag(context, view, toScreen(cam, view, live.centerX, 0)[0], Math.max(30, toScreen(cam, view, 0, Math.max(...live.y) + 0.25)[1]), `${live.distance.toFixed(1)}m`);
+      drawTag(context, view, toScreen(cam, view, live.centerX, 0)[0], Math.max(30, toScreen(cam, view, 0, Math.max(...live.y) + 0.25)[1]), meters(live.distance));
       return;
     }
     if (link) {
@@ -274,8 +274,7 @@ export function Editor({
   };
   const world = (x: number, y: number) => {
     const [wx, wy] = toWorld(camera.current, frame.current, x, y);
-    const lift = now.nodes.length ? Math.max(...now.nodes.map((n) => n.radius - n.y)) : 0.09;
-    return [wx, wy - lift] as const;
+    return [wx, wy - LIFT] as const;
   };
 
   const down = (event: React.PointerEvent) => {
@@ -416,7 +415,8 @@ export function Editor({
     clearChoice();
   };
   const reflectBody = () => {
-    const next = mirror(now, chosen);
+    const some = tool === "select" ? chosen : [];
+    const next = mirror(now, some);
     if (!next) setNote("복제하면 관절이나 연결이 너무 많아져요.");
     else if (next.nodes.length === now.nodes.length && next.bones.length + next.muscles.length === now.bones.length + now.muscles.length)
       setNote("이미 좌우가 똑같아요. 한쪽만 만든 뒤에 눌러 보세요.");
@@ -479,7 +479,7 @@ export function Editor({
         <IconButton label="다시 실행" disabled={!line.future.length || running} onClick={() => step(redo)}>
           <Redo2 aria-hidden="true" />
         </IconButton>
-        <IconButton label={chosen.length ? "고른 부분을 좌우로 복제" : "좌우로 복제"} disabled={!now.nodes.length || running} onClick={reflectBody}>
+        <IconButton label={chosen.length && tool === "select" ? "고른 부분을 좌우로 복제" : "좌우로 복제"} disabled={!now.nodes.length || running} onClick={reflectBody}>
           <FlipHorizontal2 aria-hidden="true" />
         </IconButton>
         <IconButton label="격자 표시" active={grid} onClick={() => setGrid(!grid)}>

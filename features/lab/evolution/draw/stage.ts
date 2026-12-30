@@ -31,6 +31,9 @@ export function worldSpace(context: CanvasRenderingContext2D, camera: Camera, { 
 }
 export const screenSpace = (context: CanvasRenderingContext2D, { ratio }: Frame) => context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
+/** -0.0m라고 적지 않는다. */
+export const meters = (value: number) => `${(Math.abs(value) < 0.05 ? 0 : value).toFixed(1)}m`;
+
 const FONT = '"Pretendard Variable", "Apple SD Gothic Neo", sans-serif';
 const nice = (raw: number) => [0.5, 1, 2, 5, 10, 20, 50, 100].find((step) => step >= raw) ?? 200;
 
