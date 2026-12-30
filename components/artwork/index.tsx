@@ -100,29 +100,43 @@ function frames() {
   );
 }
 
-function sequence() {
-  const lit = [1, 5, 6];
+/** 이어지는 별자리. 별자리 기억. */
+function constellation() {
+  const stars: [number, number, number][] = [
+    [52, 184, 9], [118, 104, 11], [206, 140, 9], [244, 204, 12], [344, 176, 9], [318, 108, 12],
+  ];
+  const dust: [number, number][] = [
+    [40, 60], [96, 252], [176, 44], [188, 246], [272, 34], [372, 116], [366, 250], [30, 132], [168, 184], [284, 124],
+  ];
   return (
     <>
-      <rect width="400" height="300" fill={color.apricot} />
-      {Array.from({ length: 9 }, (_, index) => (
-        <rect
-          key={index}
-          x={92 + (index % 3) * 76}
-          y={42 + Math.floor(index / 3) * 76}
-          width="64"
-          height="64"
-          rx="12"
-          fill={lit.includes(index) ? color.paper : color.ink}
-        />
+      <rect width="400" height="300" fill={color.ink} />
+      {dust.map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="2.5" fill="#8D91A8" />
       ))}
       <path
-        d="M200 74L276 150L124 226"
+        d={`M${stars.map(([x, y]) => `${x} ${y}`).join("L")}`}
         fill="none"
-        stroke={color.blue}
-        strokeWidth="9"
-        strokeLinecap="round"
+        stroke={color.lime}
+        strokeWidth="5"
         strokeLinejoin="round"
+      />
+      {stars.map(([x, y, radius], index) => (
+        <circle
+          key={x}
+          cx={x}
+          cy={y}
+          r={radius}
+          fill={index === stars.length - 1 ? color.apricot : color.paper}
+        />
+      ))}
+      <circle
+        cx="318"
+        cy="108"
+        r="23"
+        fill="none"
+        stroke={color.apricot}
+        strokeWidth="3"
       />
     </>
   );
@@ -190,7 +204,7 @@ function wave() {
 const artworks: Record<ArtworkId, () => React.ReactNode> = {
   buzzer,
   frames,
-  sequence,
+  constellation,
   dice,
   hue,
   wave,

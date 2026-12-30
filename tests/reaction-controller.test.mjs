@@ -5,7 +5,7 @@ import {
   MIN_DELAY_MS,
   RESTART_GUARD_MS,
   createReactionController,
-} from "../features/reaction-time/controller.ts";
+} from "../features/tests/reaction-time/controller.ts";
 
 const FRAME_MS = 16;
 

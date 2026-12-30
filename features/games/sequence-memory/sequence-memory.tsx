@@ -1,0 +1,430 @@
+"use client";
+
+import { ArrowRight, Download } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ShareButton } from "@/components/content/share-button";
+import { SoundToggle } from "@/components/content/sound-toggle";
+import { Button } from "@/components/ui/button";
+import { createSynth, type Synth } from "@/engines/audio/synth";
+import { cn } from "@/lib/utils";
+import { drawConstellation } from "./constellation-image";
+import {
+  MAX_CHANCES,
+  createSequenceController,
+  initialState,
+  type GameState,
+} from "./controller";
+import {
+  SKY_SIZE,
+  STAR_COUNT,
+  constellationName,
+  createSky,
+  seededRandom,
+  starTone,
+  type Star,
+} from "./sky";
+
+const FIRST_SKY = createSky(seededRandom(11));
+/** 시작 전에 어떤 게임인지 보여 주는 예시 별자리. */
+const DEMO = [3, 1, 5, 7, 4];
+
+const DUST = (() => {
+  const random = seededRandom(5);
+  return Array.from({ length: 90 }, () => ({
+    x: Math.round(random() * 1200),
+    y: Math.round(random() * 560),
+    r: random() > 0.85 ? 1.8 : 1,
+    twinkle: random() > 0.8,
+  }));
+})();
+
+function message({ phase, sequence, progress, chances }: GameState) {
+  switch (phase) {
+    case "idle":
+      return "별이 켜지는 순서를 기억하세요";
+    case "showing":
+      return `별 ${sequence.length}개를 잘 보세요`;
+    case "input":
+      return `순서대로 이어 주세요 ${progress}/${sequence.length}`;
+    case "correct":
+      return "이어졌어요!";
+    case "wrong":
+      return `그 별이 아니에요. 기회 ${chances}번 남음`;
+    case "paused":
+      return "화면을 벗어나서 멈췄어요";
+    case "over":
+      return constellationName(sequence);
+  }
+}
+
+function playSound(synth: Synth, state: GameState, previous: GameState) {
+  if (state.phase === "wrong" || state.phase === "over") {
+    if (previous.phase === "input") {
+      synth.tone(196, { type: "triangle", slideTo: 98, duration: 0.5 });
+    }
+    return;
+  }
+  if (state.lit !== null && state.lit !== previous.lit) {
+    synth.tone(starTone(state.lit), { duration: 0.5 });
+  }
+  if (state.phase === "correct" && previous.phase === "input") {
+    [523.25, 659.25, 783.99, 1046.5].forEach((note, index) =>
+      synth.tone(note, { delay: 0.16 + index * 0.08, volume: 0.09 }),
+    );
+  }
+}
+
+export function SequenceMemory() {
+  const [state, setState] = useState<GameState>(initialState);
+  const [stars, setStars] = useState<readonly Star[]>(FIRST_SKY);
+  const [best, setBest] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const synthRef = useRef<Synth | null>(null);
+  const controllerRef = useRef<ReturnType<
+    typeof createSequenceController
+  > | null>(null);
+
+  useEffect(() => {
+    setState(initialState);
+    const synth = createSynth();
+    const controller = createSequenceController({
+      random: Math.random,
+      render: (next, previous) => {
+        setState(next);
+        setBest((value) => Math.max(value, next.score));
+        playSound(synth, next, previous);
+      },
+    });
+    synthRef.current = synth;
+    controllerRef.current = controller;
+
+    const onVisibilityChange = () => {
+      if (document.hidden) controller.interrupt();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      controller.dispose();
+      synth.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    synthRef.current?.setMuted(muted);
+  }, [muted]);
+
+  const { phase, sequence, progress, lit, missed, chances, score } = state;
+  const over = phase === "over";
+  const text = message(state);
+
+  /** 지금 화면에 그릴 선이 지나는 별. */
+  const path =
+    phase === "idle"
+      ? DEMO
+      : phase === "showing"
+        ? sequence.slice(Math.max(0, progress - 2), progress)
+        : phase === "input" || phase === "correct"
+          ? sequence.slice(0, progress)
+          : over
+            ? sequence
+            : [];
+
+  const start = () => {
+    synthRef.current?.unlock();
+    if (phase !== "paused") setStars(createSky(Math.random));
+    // 시작 버튼이 사라져도 키보드 위치를 판 안에 남긴다.
+    boardRef.current?.focus({ preventScroll: true });
+    boardRef.current?.scrollIntoView({ block: "nearest" });
+    controllerRef.current?.start();
+  };
+
+  return (
+    <div>
+      <div
+        ref={boardRef}
+        tabIndex={-1}
+        role="group"
+        aria-label="별자리 판"
+        className="on-dark relative overflow-hidden rounded-panel bg-ink text-paper outline-none"
+        onKeyDown={(event) => {
+          if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) {
+            return;
+          }
+          const star = Number(event.key) - 1;
+          if (Number.isInteger(star) && star >= 0 && star < STAR_COUNT) {
+            controllerRef.current?.press(star);
+          }
+        }}
+      >
+        <svg
+          viewBox="0 0 1200 560"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          className="absolute inset-0 size-full"
+        >
+          {DUST.map(({ x, y, r, twinkle }) => (
+            <circle
+              key={`${x}-${y}`}
+              cx={x}
+              cy={y}
+              r={r}
+              fill="#8D91A8"
+              className={twinkle ? "star-twinkle" : undefined}
+            />
+          ))}
+        </svg>
+
+        <div className="relative flex items-center justify-between py-2 pl-5 pr-2">
+          <div
+            role="img"
+            aria-label={`남은 기회 ${chances}번`}
+            className="flex gap-1.5"
+          >
+            {Array.from({ length: MAX_CHANCES }, (_, index) => (
+              <svg key={index} viewBox="0 0 24 24" className="size-[18px]">
+                <path
+                  d="M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
+                  className={index < chances ? "fill-lime" : "fill-paper/20"}
+                />
+              </svg>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 tabular-nums">
+            {best > 0 && <span className="text-sm">최고 {best}개</span>}
+            <SoundToggle muted={muted} onChange={setMuted} />
+          </div>
+        </div>
+
+        <p
+          role="status"
+          className={cn(
+            "relative px-5 text-center font-extrabold leading-snug tabular-nums",
+            over ? "text-[28px] text-lime" : "text-xl",
+          )}
+        >
+          {text}
+        </p>
+        <p aria-live="assertive" className="sr-only">
+          {phase === "showing" && lit !== null && `${lit + 1}번`}
+        </p>
+
+        <div className="relative mx-auto aspect-square w-full max-w-[400px]">
+          <svg
+            viewBox={`0 0 ${SKY_SIZE} ${SKY_SIZE}`}
+            aria-hidden="true"
+            className={cn("absolute inset-0 size-full", (phase === "idle" || phase === "paused") && "opacity-50")}
+          >
+            {path.slice(1).map((star, index) => {
+              const from = stars[path[index]];
+              const to = stars[star];
+              return (
+                <line
+                  key={`${phase === "showing" ? progress : index}-${star}`}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                  pathLength={1}
+                  strokeWidth={phase === "correct" || over ? 4 : 3}
+                  strokeLinecap="round"
+                  className={cn(
+                    "star-line",
+                    phase === "showing" ? "stroke-paper/70" : "stroke-lime",
+                  )}
+                  style={
+                    over || phase === "idle"
+                      ? { animationDelay: `${index * 140}ms` }
+                      : undefined
+                  }
+                />
+              );
+            })}
+            {stars.map(({ x, y, radius }, star) => {
+              const joined = path.includes(star) && phase !== "showing";
+              const bright = lit === star;
+              return (
+                <g key={star}>
+                  {bright && (
+                    <>
+                      <circle cx={x} cy={y} r="24" className="fill-lime/25" />
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r="24"
+                        fill="none"
+                        strokeWidth="2.5"
+                        className="star-ring stroke-lime"
+                      />
+                    </>
+                  )}
+                  {missed === star && (
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r="20"
+                      fill="none"
+                      strokeWidth="3"
+                      strokeDasharray="6 6"
+                      className="stroke-apricot"
+                    />
+                  )}
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={bright ? radius + 6 : joined ? radius + 2 : radius}
+                    className={
+                      bright || joined
+                        ? "fill-lime"
+                        : missed === star
+                          ? "fill-apricot"
+                          : "fill-paper"
+                    }
+                  />
+                </g>
+              );
+            })}
+          </svg>
+
+          {!over &&
+            stars.map(({ x, y }, star) => (
+              <button
+                key={star}
+                type="button"
+                aria-disabled={phase !== "input"}
+                // 빠르게 이어 누를 수 있게 손을 떼기 전에 반응한다.
+                onPointerDown={(event) => {
+                  if (event.isPrimary && event.button === 0) {
+                    controllerRef.current?.press(star);
+                  }
+                }}
+                // 키보드와 보조 기기가 만드는 click만 받는다.
+                onClick={(event) => {
+                  if (event.detail === 0) controllerRef.current?.press(star);
+                }}
+                className={cn(
+                  "group absolute size-[17%] min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 touch-manipulation select-none rounded-full",
+                  phase === "input"
+                    ? "cursor-pointer hover:bg-white/10"
+                    : "cursor-default",
+                )}
+                style={{
+                  left: `${(x / SKY_SIZE) * 100}%`,
+                  top: `${(y / SKY_SIZE) * 100}%`,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute right-2 top-1.5 hidden text-xs text-paper/60 md:block"
+                >
+                  {star + 1}
+                </span>
+                <span className="sr-only">{star + 1}번 별</span>
+              </button>
+            ))}
+
+          {(phase === "idle" || phase === "paused") && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Button variant="signal" size="lg" onClick={start}>
+                {phase === "idle" ? "시작하기" : "이 순서 다시 보기"}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="relative flex min-h-5 flex-col items-center justify-center gap-3 px-5 pb-6">
+          {over ? (
+            <Result
+              stars={stars}
+              sequence={sequence}
+              score={score}
+              onRestart={start}
+            />
+          ) : (
+            <p className="hidden text-sm text-paper/70 md:block">
+              별 옆의 숫자 키로도 누를 수 있어요
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Result({
+  stars,
+  sequence,
+  score,
+  onRestart,
+}: {
+  stars: readonly Star[];
+  sequence: readonly number[];
+  score: number;
+  onRestart: () => void;
+}) {
+  const [failed, setFailed] = useState(false);
+  const name = constellationName(sequence);
+  const summary =
+    score > 0
+      ? `별 ${score}개를 순서대로 이었어요`
+      : "첫 별자리를 잇다가 끝났어요";
+
+  const save = async () => {
+    setFailed(false);
+    try {
+      const blob = await drawConstellation({
+        stars,
+        sequence,
+        name,
+        caption: `${summary} · OKTO WORLD`,
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${name}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <>
+      <p className="text-center">
+        {summary}. 이 순서가 만든 나만의 별자리예요.
+      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button variant="signal" onClick={onRestart}>
+          다시 하기
+        </Button>
+        <Button variant="onDark" onClick={save}>
+          <Download aria-hidden="true" />
+          별자리 저장
+        </Button>
+        <ShareButton
+          variant="onDark"
+          text={`${name}를 만들었어요. ${summary}.`}
+        />
+      </div>
+      {failed && (
+        <p role="alert" className="text-apricot">
+          이미지를 만들지 못했어요. 화면을 캡처해 주세요.
+        </p>
+      )}
+      <Link
+        href="/articles/random-numbers"
+        className="group flex min-h-11 items-center gap-2 font-semibold"
+      >
+        <span className="underline underline-offset-4">
+          별의 순서는 어떻게 뽑았을까?
+        </span>
+        <ArrowRight
+          className="size-[18px] transition-transform group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      </Link>
+    </>
+  );
+}

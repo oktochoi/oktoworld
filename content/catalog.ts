@@ -6,7 +6,7 @@ import type { ContentEntry } from "@/lib/catalog/types";
  *
  * 등록 순서
  * 1. 본문 MDX를 content/<카테고리>/<slug>.mdx에 쓰고 content/bodies.ts에 연결한다.
- * 2. 체험이면 화면을 features/<slug>에 만들고 features/runtimes.tsx에 연결한다.
+ * 2. 체험이면 화면을 features/<카테고리>/<slug>에 만들고 features/runtimes.tsx에 연결한다.
  * 3. 아래 목록에 추가하고 npm test로 누락과 중복을 검사한다.
  */
 export const catalog: readonly ContentEntry[] = [
@@ -14,8 +14,14 @@ export const catalog: readonly ContentEntry[] = [
     category: "tests",
     slug: "reaction-time",
     title: "반응속도 테스트",
-    summary: "화면이 라임색으로 바뀌는 순간 누르세요. 몇 밀리초 만에 반응하는지 잽니다.",
+    summary: "화면이 라임색으로 바뀌는 순간 누르세요. 다섯 번 재서 내 평균과 기복을 보여 줍니다.",
     tags: ["반응속도", "시간 측정", "감각"],
+    technologies: ["requestAnimationFrame", "Pointer Events", "Web Audio API"],
+    howTo: [
+      "버저를 눌러 시작하고 화면이 어두워지면 기다리세요.",
+      "화면이 라임색으로 바뀌는 순간 누르세요. 화면 어디를 눌러도 돼요.",
+      "다섯 번 재면 결과가 나와요. 신호 전에 누르면 그 번은 다시 합니다.",
+    ],
     artwork: "buzzer",
     status: "published",
     publishedAt: "2026-12-30T00:00:00+09:00",
@@ -25,10 +31,16 @@ export const catalog: readonly ContentEntry[] = [
   {
     category: "games",
     slug: "sequence-memory",
-    title: "순서 기억",
-    summary: "불이 켜진 칸을 순서대로 다시 누르세요. 맞힐 때마다 한 칸씩 늘어납니다.",
-    tags: ["기억력", "무작위", "감각"],
-    artwork: "sequence",
+    title: "별자리 기억",
+    summary: "별이 켜지는 순서를 기억해 이어 보세요. 끝나면 이름이 붙은 나만의 별자리가 남습니다.",
+    tags: ["기억력", "무작위", "소리"],
+    technologies: ["SVG", "Web Audio API", "Canvas API"],
+    howTo: [
+      "별이 하나씩 켜지며 선을 그려요. 순서를 기억하세요.",
+      "선이 사라지면 같은 순서로 별을 누르세요. 별마다 소리가 달라요.",
+      "맞히면 별이 하나 늘고 조금 빨라져요. 기회는 세 번입니다.",
+    ],
+    artwork: "constellation",
     status: "published",
     publishedAt: "2026-12-30T18:00:00+09:00",
     featuredOrder: 2,
@@ -39,8 +51,9 @@ export const catalog: readonly ContentEntry[] = [
     slug: "random-numbers",
     title: "컴퓨터는 무작위를 어떻게 뽑을까?",
     summary:
-      "순서 기억의 칸은 매번 새로 뽑습니다. 계산만 하는 컴퓨터가 예측하기 어려운 숫자를 만드는 방법을 살펴봅니다.",
-    tags: ["무작위", "브라우저", "JavaScript"],
+      "별자리 기억의 순서는 매번 새로 뽑습니다. 계산만 하는 컴퓨터가 예측하기 어려운 숫자를 만드는 방법을 살펴봅니다.",
+    tags: ["무작위", "확률", "JavaScript"],
+    technologies: ["Math.random", "Web Crypto API"],
     artwork: "dice",
     status: "published",
     publishedAt: "2026-12-30T18:00:00+09:00",
@@ -52,6 +65,7 @@ export const catalog: readonly ContentEntry[] = [
     summary:
       "반응속도 기록에는 화면과 마우스가 쓴 시간도 들어 있습니다. 브라우저의 시계와 프레임을 따라가 봅니다.",
     tags: ["시간 측정", "브라우저", "JavaScript"],
+    technologies: ["Performance API", "requestAnimationFrame"],
     artwork: "frames",
     status: "published",
     publishedAt: "2026-12-30T00:00:00+09:00",

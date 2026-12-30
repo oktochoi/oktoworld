@@ -76,7 +76,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
     href: contentPath(entry),
     title: entry.title,
     summary: entry.summary,
-    tags: entry.tags,
+    tags: [...entry.tags, ...entry.technologies],
   }));
 }
 

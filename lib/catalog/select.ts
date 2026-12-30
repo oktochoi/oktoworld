@@ -49,6 +49,8 @@ export const SINGLE_LIST_LIMIT = 8;
 
 export interface HomeLayout {
   featured: ContentEntry | null;
+  /** 콘텐츠가 적을 때 대표 옆을 채우는 두 번째 체험. */
+  companion: ContentEntry | null;
   /** 콘텐츠가 적을 때만 채운다. 이때 아래 섹션은 모두 비어 있다. */
   all: ContentEntry[];
   recommended: ContentEntry[];
@@ -85,8 +87,11 @@ export function selectHome(
     [...byFeaturedOrder, ...experiences, ...published],
     1,
   );
-  const all =
-    published.length - used.size <= SINGLE_LIST_LIMIT
+  const few = published.length - used.size <= SINGLE_LIST_LIMIT;
+  const [companion = null] = few
+    ? take([...byFeaturedOrder, ...experiences], 1)
+    : [];
+  const all = few
       ? take([...experiences, ...published], SINGLE_LIST_LIMIT)
       : [];
   const recommended = take(byFeaturedOrder, perSection);
@@ -108,5 +113,5 @@ export function selectHome(
     perSection,
   );
 
-  return { featured, all, recommended, fresh, byCategory, articles };
+  return { featured, companion, all, recommended, fresh, byCategory, articles };
 }

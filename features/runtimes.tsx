@@ -9,10 +9,10 @@ import type { ContentKey } from "@/lib/catalog/types";
  */
 const runtimes: Partial<Record<ContentKey, React.ComponentType>> = {
   "tests/reaction-time": dynamic(() =>
-    import("./reaction-time/reaction-time").then((mod) => mod.ReactionTime),
+    import("./tests/reaction-time/reaction-time").then((mod) => mod.ReactionTime),
   ),
   "games/sequence-memory": dynamic(() =>
-    import("./sequence-memory/sequence-memory").then(
+    import("./games/sequence-memory/sequence-memory").then(
       (mod) => mod.SequenceMemory,
     ),
   ),

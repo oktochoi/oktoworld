@@ -12,6 +12,7 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-ink",
         signal: "bg-lime text-ink hover:bg-white",
         outline: "border border-ink/25 bg-transparent hover:border-ink",
+        onDark: "border border-white/50 text-white hover:border-white",
         ghost: "hover:bg-ink/5",
         link: "text-primary underline-offset-4 hover:underline",
       },

@@ -6,7 +6,7 @@ export type CategoryId =
   | "lab"
   | "articles";
 
-export type ArtworkId = "buzzer" | "frames" | "sequence" | "dice" | "hue" | "wave";
+export type ArtworkId = "buzzer" | "frames" | "constellation" | "dice" | "hue" | "wave";
 
 /** "tests/reaction-time"처럼 카테고리와 slug를 묶은 고유 키. */
 export type ContentKey = `${CategoryId}/${string}`;
@@ -22,6 +22,10 @@ export interface ContentEntry {
   title: string;
   summary: string;
   tags: string[];
+  /** 실제로 쓴 기술. 상세 화면과 검색에 쓴다. */
+  technologies: string[];
+  /** 체험을 시작하기 전에 읽는 짧은 단계. 실행 화면 바로 위에 보인다. */
+  howTo?: string[];
   artwork: ArtworkId;
   status: "draft" | "published" | "archived";
   /** ISO 8601. 이 시각이 지나야 공개된다. */

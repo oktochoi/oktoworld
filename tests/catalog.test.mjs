@@ -18,6 +18,7 @@ const entry = (overrides) => ({
   title: "제목",
   summary: "",
   tags: [],
+  technologies: [],
   artwork: "hue",
   status: "published",
   publishedAt: "2026-01-01T00:00:00Z",
@@ -56,6 +57,7 @@ describe("출시 콘텐츠 등록", () => {
       assert.ok(existsSync(file), `본문 없음: ${key(item)}`);
       assert.ok(bodies.includes(`"${key(item)}"`), `본문 미연결: ${key(item)}`);
       if (item.category !== "articles") {
+        assert.ok(item.howTo?.length, `하는 방법 없음: ${key(item)}`);
         assert.ok(
           runtimes.includes(`"${key(item)}"`),
           `실행 화면 미연결: ${key(item)}`,

@@ -75,9 +75,11 @@ export default async function ContentPage({ params }: Props) {
           <h1 className="text-[28px] font-extrabold leading-tight md:text-[34px]">
             {entry.title}
           </h1>
-          <p className="mt-2 text-muted-foreground">
-            {entry.summary}
-          </p>
+          {entry.howTo ? (
+            <HowTo steps={entry.howTo} />
+          ) : (
+            <p className="mt-2 text-muted-foreground">{entry.summary}</p>
+          )}
           {isArticle && <ArticleMeta entry={entry} />}
         </header>
 
@@ -100,6 +102,11 @@ export default async function ContentPage({ params }: Props) {
               description="개발 모드에서만 보이는 항목이라 본문과 실행 화면이 없어요."
             />
           )}
+          {entry.technologies.length > 0 && (
+            <p className="mt-10 border-t pt-4 text-sm text-muted-foreground">
+              사용한 기술: {entry.technologies.join(", ")}
+            </p>
+          )}
         </div>
       </article>
 
@@ -115,6 +122,30 @@ export default async function ContentPage({ params }: Props) {
 
       {isArticle && <ArticleJsonLd entry={entry} />}
     </Container>
+  );
+}
+
+/** 게임을 시작하기 전에 규칙부터 읽을 수 있게 실행 화면 위에 둔다. */
+function HowTo({ steps }: { steps: string[] }) {
+  return (
+    <section aria-labelledby="how-to" className="mt-3">
+      <h2 id="how-to" className="sr-only">
+        하는 방법
+      </h2>
+      <ol className="grid gap-x-8 gap-y-2 md:grid-cols-3">
+        {steps.map((step, index) => (
+          <li key={step} className="flex gap-3 leading-normal">
+            <span
+              aria-hidden="true"
+              className="w-4 shrink-0 text-[22px] font-extrabold leading-tight text-blue"
+            >
+              {index + 1}
+            </span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
