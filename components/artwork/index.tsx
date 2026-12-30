@@ -15,6 +15,114 @@ const color = {
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
+/** 고리 두른 행성과 궤도. GRAVITY. */
+function gravity() {
+  const stars = [[42, 52], [96, 226], [138, 38], [258, 30], [352, 70], [370, 214], [302, 268], [30, 158], [214, 276]];
+  return (
+    <>
+      <rect width="400" height="300" fill="#0B0E1F" />
+      {stars.map(([x, y], i) => (
+        <circle key={x} cx={x} cy={y} r={i % 3 ? 2 : 3.2} fill={color.paper} opacity={i % 2 ? 0.55 : 0.9} />
+      ))}
+      <g fill="none" stroke={color.lilac} strokeWidth="2.5" transform="rotate(-14 200 150)">
+        <ellipse cx="200" cy="150" rx="176" ry="66" opacity="0.4" strokeDasharray="3 9" strokeLinecap="round" />
+      </g>
+      <circle cx="200" cy="150" r="62" fill={color.apricot} />
+      <path d="M141 131q58 -17 118 0a62 62 0 0 1 3 13q-62 -14 -124 0a62 62 0 0 1 3 -13z" fill="#E98757" />
+      <path d="M139 164q61 15 122 0a62 62 0 0 1 -7 16q-54 11 -108 0a62 62 0 0 1 -7 -16z" fill="#E98757" />
+      <path d="M200 88a62 62 0 0 1 0 124a88 88 0 0 0 0 -124z" fill="#0B0E1F" opacity="0.35" />
+      <g transform="rotate(-14 200 150)">
+        <path d="M138 157C98 163 92 176 128 182c44 7 100 7 144 0c36 -6 30 -19 -10 -25" fill="none" stroke={color.paper} strokeWidth="9" strokeLinecap="round" />
+      </g>
+      <circle className="art-press" cx="352" cy="118" r="15" fill={color.lime} />
+      <circle cx="52" cy="196" r="9" fill="#7F93FF" />
+    </>
+  );
+}
+
+/** 한 별을 도는 타원들. N-body 글. */
+function orbits() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      <g fill="none" stroke={color.paper} strokeWidth="5">
+        <circle cx="160" cy="150" r="58" />
+        <ellipse cx="196" cy="150" rx="122" ry="98" opacity="0.75" />
+        <path d="M34 -10C74 90 74 210 34 310" opacity="0.45" strokeDasharray="4 13" strokeLinecap="round" />
+      </g>
+      <circle cx="160" cy="150" r="27" fill={color.lime} />
+      <circle cx="201" cy="109" r="11" fill={color.paper} />
+      <g className="art-press">
+        <path d="M303 104L262 126" stroke={color.apricot} strokeWidth="9" strokeLinecap="round" />
+        <path d="M245 135l25 -4l-10 -18z" fill={color.apricot} />
+        <circle cx="307" cy="102" r="17" fill={color.apricot} />
+      </g>
+    </>
+  );
+}
+
+/** 닫히는 궤도와 벌어지는 궤도. 수치적분 글. */
+function integrators() {
+  const spiral = Array.from({ length: 120 }, (_, i) => {
+    const angle = (i / 119) * Math.PI * 5.2;
+    const r = 50 + i * 1.02;
+    return `${i ? "L" : "M"}${round(200 + Math.cos(angle) * r)} ${round(150 - Math.sin(angle) * r)}`;
+  }).join("");
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d={spiral} fill="none" stroke={color.paper} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="200" cy="150" r="50" fill="none" stroke={color.ink} strokeWidth="8" />
+      <circle cx="200" cy="150" r="17" fill={color.blue} />
+      <circle className="art-press" cx="250" cy="150" r="13" fill={color.ink} />
+    </>
+  );
+}
+
+/** 넷으로 나뉘는 칸. Barnes-Hut 글. */
+function quadtree() {
+  const dots = [[95, 78], [160, 206], [232, 52], [268, 88], [244, 110], [262, 60], [310, 62], [322, 218], [224, 138], [258, 134], [276, 128]];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lime} />
+      <rect x="70" y="30" width="130" height="120" fill={color.paper} />
+      <rect x="265" y="30" width="65" height="60" fill={color.paper} opacity="0.7" />
+      <g fill="none" stroke={color.ink} strokeWidth="5">
+        <rect x="70" y="30" width="260" height="240" />
+        <path d="M200 30V270M70 150H330M265 30V150M200 90H330" />
+        <path d="M232.5 30V150M297.5 90V150M200 120H330M200 60H265" strokeWidth="3" />
+      </g>
+      {dots.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="8" fill={color.blue} />
+      ))}
+    </>
+  );
+}
+
+/** 노이즈가 반, 행성이 반. 절차적 생성 글. */
+function planet() {
+  const cells = Array.from({ length: 60 }, (_, i) => ({ x: 80 + (i % 6) * 20, y: 50 + Math.floor(i / 6) * 20, tone: ((i * 37 + (i % 7) * 23) % 10) / 10 }));
+  return (
+    <>
+      <rect width="400" height="300" fill="#10142A" />
+      <clipPath id="art-planet-left">
+        <path d="M200 40a110 110 0 0 0 0 220z" />
+      </clipPath>
+      <g clipPath="url(#art-planet-left)">
+        {cells.map(({ x, y, tone }) => (
+          <rect key={`${x}-${y}`} x={x} y={y - 10} width="21" height="21" fill={color.paper} opacity={0.2 + tone * 0.75} />
+        ))}
+        <rect x="80" y="240" width="120" height="30" fill={color.paper} opacity="0.5" />
+      </g>
+      <path d="M200 40a110 110 0 0 1 0 220z" fill={color.blue} />
+      <path d="M200 74c34 -8 58 6 52 30c-5 20 -30 12 -34 30c-3 14 -8 16 -18 14z" fill={color.lime} />
+      <path d="M200 188c26 -12 66 -16 82 4c-8 22 -34 38 -54 40c-12 0 -10 -18 -28 -16z" fill={color.lime} />
+      <path d="M238 132h52M224 158h44" stroke={color.paper} strokeWidth="10" strokeLinecap="round" />
+      <path d="M200 26a124 124 0 0 1 0 248" fill="none" stroke="#7F93FF" strokeWidth="6" opacity="0.8" />
+    </>
+  );
+}
+
 /** 누르는 버저. 반응속도 테스트. */
 function buzzer() {
   const rays = [18, 42, 66, 90, 114, 138, 162].map((degree) => {
@@ -457,6 +565,11 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   dice,
   corridor,
   eye,
+  gravity,
+  orbits,
+  integrators,
+  quadtree,
+  planet,
   sentinel,
   difference,
   flow,
@@ -480,6 +593,11 @@ export const artworkTone: Record<ArtworkId, string> = {
   dice: onLilac,
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
+  gravity: "on-dark bg-[#0B0E1F] text-paper",
+  orbits: "on-dark bg-blue text-paper",
+  integrators: "bg-apricot text-ink",
+  quadtree: "bg-lime text-ink",
+  planet: "on-dark bg-[#10142A] text-paper",
   sentinel: "on-dark bg-[#141C28] text-paper",
   difference: "bg-lilac text-ink",
   flow: "on-dark bg-blue text-paper",

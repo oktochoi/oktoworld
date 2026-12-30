@@ -41,9 +41,16 @@ function error(theta, world) {
   const ax = world.ax.slice(0, world.count);
   const ay = world.ay.slice(0, world.count);
   createBarnesHut(theta)(world);
+  // 작용과 반작용이 지켜지면 모든 힘의 합은 0이다. 남은 크기를 힘의 크기 합으로 나눈다.
+  let [fx, fy, size] = [0, 0, 0];
+  for (let i = 0; i < world.count; i++) {
+    fx += world.mass[i] * world.ax[i];
+    fy += world.mass[i] * world.ay[i];
+    size += world.mass[i] * Math.hypot(world.ax[i], world.ay[i]);
+  }
   const errors = Array.from(ax, (value, i) => Math.hypot(value - world.ax[i], ay[i] - world.ay[i]) / Math.hypot(value, ay[i]));
   errors.sort((a, b) => a - b);
-  return { mean: errors.reduce((a, b) => a + b) / errors.length, p99: errors[Math.floor(errors.length * 0.99)] };
+  return { mean: errors.reduce((a, b) => a + b) / errors.length, p99: errors[Math.floor(errors.length * 0.99)], leftover: Math.hypot(fx, fy) / size };
 }
 
 console.log(`${os.cpus()[0].model}, Node ${process.version}`);
@@ -57,8 +64,8 @@ for (const n of [10, 50, 100, 200, 300, 400, 500, 700, 1000, 2000, 4000]) {
 console.log("\n천체 1000개, theta에 따른 시간과 오차");
 const world = disk(1000);
 for (const theta of [0, 0.3, 0.5, 0.7, 1, 1.5]) {
-  const { mean, p99 } = error(theta, world);
-  console.log(`${theta} | ${time(createBarnesHut(theta), world).toFixed(3)}ms | 평균 ${(mean * 100).toFixed(4)}% | 99% ${(p99 * 100).toFixed(3)}%`);
+  const { mean, p99, leftover } = error(theta, world);
+  console.log(`${theta} | ${time(createBarnesHut(theta), world).toFixed(3)}ms | 평균 ${(mean * 100).toFixed(4)}% | 99% ${(p99 * 100).toFixed(3)}% | 남은 힘 ${(leftover * 100).toFixed(3)}%`);
 }
 
 console.log("\n메모리를 놓는 방법에 따른 직접 합(천체 1000개)");

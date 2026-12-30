@@ -10,6 +10,14 @@ export const bodies: Partial<
   "games/dont-move": () => import("@/content/games/dont-move.mdx"),
   "games/dont-blink": () => import("@/content/games/dont-blink.mdx"),
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
+  "lab/gravity": () => import("@/content/lab/gravity.mdx"),
+  "articles/n-body-simulation": () =>
+    import("@/content/articles/n-body-simulation.mdx"),
+  "articles/numerical-integration": () =>
+    import("@/content/articles/numerical-integration.mdx"),
+  "articles/barnes-hut": () => import("@/content/articles/barnes-hut.mdx"),
+  "articles/procedural-planets": () =>
+    import("@/content/articles/procedural-planets.mdx"),
   "articles/how-computers-detect-motion": () =>
     import("@/content/articles/how-computers-detect-motion.mdx"),
   "articles/optical-flow": () =>

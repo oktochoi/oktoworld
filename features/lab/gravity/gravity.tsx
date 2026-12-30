@@ -606,10 +606,10 @@ export function Gravity() {
               role="status"
               className={cn(
                 "max-w-md rounded-control bg-[#10141F]/90 px-4 py-2 text-center text-sm font-semibold leading-snug transition-opacity",
-                !message && !hint && "opacity-0",
+                !message && (!hint || challenge) && "opacity-0",
               )}
             >
-              {message || (hint && "우주를 눌러 보세요. 행성이 바로 궤도에 올라요. 누른 채 끌면 원하는 쪽으로 던질 수 있어요.")}
+              {message || (hint && !challenge && "우주를 눌러 보세요. 행성이 바로 궤도에 올라요. 누른 채 끌면 원하는 쪽으로 던질 수 있어요.")}
             </p>
           </div>
 
