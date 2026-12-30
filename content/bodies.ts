@@ -10,6 +10,7 @@ export const bodies: Partial<
   "games/dont-move": () => import("@/content/games/dont-move.mdx"),
   "games/dont-blink": () => import("@/content/games/dont-blink.mdx"),
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
+  "lab/evolution": () => import("@/content/lab/evolution.mdx"),
   "lab/gravity": () => import("@/content/lab/gravity.mdx"),
   "articles/n-body-simulation": () =>
     import("@/content/articles/n-body-simulation.mdx"),

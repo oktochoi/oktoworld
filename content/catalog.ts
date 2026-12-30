@@ -12,6 +12,26 @@ import type { ContentEntry } from "@/lib/catalog/types";
 export const catalog: readonly ContentEntry[] = [
   {
     category: "lab",
+    slug: "evolution",
+    title: "EVOLUTION 진화의 실험실",
+    summary:
+      "걷는 법을 아무도 가르치지 않은 생명체들이 세대를 거듭하며 스스로 움직이는 법을 찾아냅니다. 몸을 직접 만들고 첫 세대와 백 세대 뒤의 후손을 나란히 달려 보세요.",
+    tags: ["진화", "인공생명", "시뮬레이션"],
+    technologies: ["유전 알고리즘", "XPBD 물리엔진", "Web Worker", "Canvas 2D"],
+    howTo: [
+      "가만히 두면 40마리가 달리고, 멀리 간 몸짓을 물려받은 다음 세대가 나와요.",
+      "+10세대로 훌쩍 건너뛰거나, 생명체와 환경을 바꿔 다시 진화시켜 보세요.",
+      "세대 대결을 누르면 첫 세대와 지금의 1등이 같은 길에서 겨뤄요.",
+    ],
+    artwork: "walker",
+    status: "published",
+    publishedAt: "2026-12-31T01:10:00+09:00",
+    featuredOrder: -4,
+    related: [],
+    bridge: "아무도 가르치지 않았는데 왜 점점 잘 걷게 될까요? 선택과 돌연변이, 근육을 움직이는 식, 목표를 잘못 주었을 때 생기는 일까지 살펴봅니다.",
+  },
+  {
+    category: "lab",
     slug: "gravity",
     title: "GRAVITY 나만의 우주 만들기",
     summary:

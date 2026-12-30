@@ -13,6 +13,7 @@ export type ArtworkId =
   | "dice"
   | "corridor"
   | "eye"
+  | "walker"
   | "gravity"
   | "orbits"
   | "integrators"

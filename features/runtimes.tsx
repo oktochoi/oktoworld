@@ -11,6 +11,9 @@ const runtimes: Partial<Record<ContentKey, React.ComponentType>> = {
   "ai/face-match": dynamic(() =>
     import("./ai/face-match/face-match").then((mod) => mod.FaceMatch),
   ),
+  "lab/evolution": dynamic(() =>
+    import("./lab/evolution/evolution").then((mod) => mod.Evolution),
+  ),
   "lab/gravity": dynamic(() =>
     import("./lab/gravity/gravity").then((mod) => mod.Gravity),
   ),

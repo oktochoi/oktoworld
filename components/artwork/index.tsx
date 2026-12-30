@@ -15,6 +15,41 @@ const color = {
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
+/** 첫 세대의 주저앉은 몸과 달리는 몸. EVOLUTION. */
+function walker() {
+  const eye = (x: number, y: number) => (
+    <g key={x}>
+      <circle cx={x} cy={y} r="13" fill={color.paper} stroke={color.ink} strokeWidth="4" />
+      <circle cx={x + 4} cy={y - 1} r="6" fill={color.ink} />
+    </g>
+  );
+  const limbs = "M150 122L112 170L84 206M150 122L168 176L142 222M258 122L236 176L272 208M258 122L300 160L334 214";
+  return (
+    <>
+      <rect width="400" height="300" fill="#F5F5EF" />
+      <path d="M50 0V300M100 0V300M150 0V300M200 0V300M250 0V300M300 0V300M350 0V300M0 50H400M0 100H400M0 150H400M0 200H400" stroke="#E3E5DD" strokeWidth="2" />
+      <rect y="232" width="400" height="68" fill={color.blue} />
+      <path d="M40 252v16M120 252v16M200 252v16M280 252v16M360 252v16" stroke={color.paper} strokeWidth="5" strokeLinecap="round" />
+      <g className="art-press" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d={limbs} stroke={color.ink} strokeWidth="38" />
+        <path d="M150 116L258 116L206 84z" stroke={color.ink} strokeWidth="58" fill={color.ink} />
+        <path d={limbs} stroke="#FFB05C" strokeWidth="28" />
+        <path d="M150 116L258 116L206 84z" stroke="#FFB05C" strokeWidth="48" fill="#FFB05C" />
+        <path d="M196 132L128 178" stroke="#FF655B" strokeWidth="17" />
+        <path d="M204 134L166 184" stroke="#5A91FF" strokeWidth="10" />
+        <path d="M212 134L240 182" stroke="#FF655B" strokeWidth="17" />
+        <path d="M220 130L294 172" stroke="#5A91FF" strokeWidth="10" />
+      </g>
+      {[[84, 208], [142, 222], [272, 210], [334, 216]].map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="13" fill={color.ink} />
+      ))}
+      {eye(222, 84)}
+      {eye(250, 84)}
+      <path d="M356 232V150h-44l12 14l-12 14h44" fill="#B9F75D" stroke={color.ink} strokeWidth="5" strokeLinejoin="round" />
+    </>
+  );
+}
+
 /** 고리 두른 행성과 궤도. GRAVITY. */
 function gravity() {
   const stars = [[42, 52], [96, 226], [138, 38], [258, 30], [352, 70], [370, 214], [302, 268], [30, 158], [214, 276]];
@@ -565,6 +600,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   dice,
   corridor,
   eye,
+  walker,
   gravity,
   orbits,
   integrators,
@@ -593,6 +629,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   dice: onLilac,
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
+  walker: "bg-[#F5F5EF] text-ink",
   gravity: "on-dark bg-[#0B0E1F] text-paper",
   orbits: "on-dark bg-blue text-paper",
   integrators: "bg-apricot text-ink",
