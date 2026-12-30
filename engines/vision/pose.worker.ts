@@ -19,7 +19,7 @@ const TOTAL_BYTES = 13_793_926 + 5_777_746;
 
 let landmarker: PoseLandmarker | null = null;
 
-async function init() {
+async function init(delegate: "CPU" | "GPU") {
   let received = 0;
   const onBytes = (count: number) => {
     received += count;
@@ -49,8 +49,8 @@ async function init() {
       wasmBinaryPath,
     },
     {
-      // 그래픽 장치는 3D 화면이 쓰고 있어서 자세 인식은 CPU에 맡긴다.
-      baseOptions: { modelAssetBuffer, delegate: "CPU" },
+      // 3D 화면이 있는 게임은 그래픽 장치를 화면에 양보하고 CPU를 쓴다.
+      baseOptions: { modelAssetBuffer, delegate },
       runningMode: "VIDEO",
       numPoses: 1,
     },
@@ -62,7 +62,7 @@ async function init() {
 scope.onmessage = async ({ data }) => {
   if (data.type === "init") {
     try {
-      await init();
+      await init(data.delegate);
     } catch (error) {
       const download = error instanceof Error && error.message === "download";
       scope.postMessage({ type: "error", reason: download ? "download" : "model" });
@@ -76,7 +76,7 @@ scope.onmessage = async ({ data }) => {
     scope.postMessage({
       type: "pose",
       at,
-      pose: pose?.map(({ x, y, visibility }) => ({ x, y, visibility })) ?? null,
+      pose: pose?.map(({ x, y, visibility, presence }) => ({ x, y, visibility, presence })) ?? null,
       ms: performance.now() - startedAt,
     });
   } catch {

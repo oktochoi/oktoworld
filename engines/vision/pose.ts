@@ -22,6 +22,8 @@ export interface PosePoint {
   y: number;
   /** 화면 안에서 가려지지 않고 보일 확률. */
   visibility: number;
+  /** 화면 안에 있을 확률. 모델이 주지 않으면 없다. */
+  presence?: number;
 }
 
 /** 영상이 4:3이라 가로 0.1과 세로 0.1의 실제 길이가 다르다. */
