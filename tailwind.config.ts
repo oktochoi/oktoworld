@@ -1,63 +1,63 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
+
+/** 색 값의 원본은 app/globals.css의 CSS 변수다. */
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {
-  darkMode: ["class"],
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{ts,tsx,mdx}",
+    "./components/**/*.{ts,tsx}",
+    "./content/**/*.{ts,tsx,mdx}",
+    "./features/**/*.{ts,tsx}",
+    "./mdx-components.tsx",
   ],
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
+        // 브랜드 토큰
+        paper: token("paper"),
+        ink: token("ink"),
+        blue: token("blue"),
+        lime: token("lime"),
+        apricot: token("apricot"),
+        lilac: token("lilac"),
+        line: token("line"),
+        // shadcn/ui 역할 토큰
+        background: token("paper"),
+        foreground: token("ink"),
+        primary: { DEFAULT: token("blue"), foreground: token("white") },
+        muted: { DEFAULT: token("muted"), foreground: token("muted-ink") },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: token("destructive"),
+          foreground: token("white"),
         },
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        chart: {
-          "1": "hsl(var(--chart-1))",
-          "2": "hsl(var(--chart-2))",
-          "3": "hsl(var(--chart-3))",
-          "4": "hsl(var(--chart-4))",
-          "5": "hsl(var(--chart-5))",
-        },
+        border: token("line"),
+        input: token("input"),
+        ring: token("blue"),
+      },
+      fontFamily: {
+        sans: [
+          '"Pretendard Variable"',
+          '"Apple SD Gothic Neo"',
+          '"Noto Sans KR"',
+          "system-ui",
+          "sans-serif",
+        ],
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        control: "12px",
+        cover: "18px",
+        panel: "26px",
+      },
+      maxWidth: {
+        prose: "720px",
+      },
+      transitionDuration: {
+        DEFAULT: "160ms",
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [animate],
 } satisfies Config;

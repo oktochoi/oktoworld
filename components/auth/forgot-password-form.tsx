@@ -1,24 +1,13 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { authErrorMessage } from "@/lib/auth/error-message";
+import { createClient } from "@/lib/supabase/client";
+import { AuthHeading, Field, FormError } from "./form-parts";
 
-export function ForgotPasswordForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -28,80 +17,62 @@ export function ForgotPasswordForm({
     e: React.SubmitEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
-    const supabase = createClient();
     setIsLoading(true);
     setError(null);
 
     try {
-      // The url which will be included in the email. This URL needs to be configured in your redirect URLs in the Supabase dashboard at https://supabase.com/dashboard/project/_/auth/url-configuration
+      const supabase = createClient();
+      // 이 주소는 Supabase 대시보드의 리디렉션 허용 목록에 있어야 한다.
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/update-password`,
       });
       if (error) throw error;
       setSuccess(true);
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(authErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
   };
 
+  if (success) {
+    return (
+      <div role="status">
+        <AuthHeading
+          title="메일을 확인하세요"
+          description="가입한 이메일이라면 비밀번호를 바꿀 수 있는 링크가 도착해요."
+        />
+        <Button asChild variant="outline">
+          <Link href="/auth/login">로그인으로 돌아가기</Link>
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      {success ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Check Your Email</CardTitle>
-            <CardDescription>Password reset instructions sent</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              If you registered using your email and password, you will receive
-              a password reset email.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Reset Your Password</CardTitle>
-            <CardDescription>
-              Type in your email and we&apos;ll send you a link to reset your
-              password
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleForgotPassword}>
-              <div className="flex flex-col gap-6">
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="m@example.com"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                {error && <p className="text-sm text-red-500">{error}</p>}
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? "Sending..." : "Send reset email"}
-                </Button>
-              </div>
-              <div className="mt-4 text-center text-sm">
-                Already have an account?{" "}
-                <Link
-                  href="/auth/login"
-                  className="underline underline-offset-4"
-                >
-                  Login
-                </Link>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+    <>
+      <AuthHeading
+        title="비밀번호 재설정"
+        description="가입한 이메일로 재설정 링크를 보내 드려요."
+      />
+      <form onSubmit={handleForgotPassword} className="grid gap-5">
+        <Field
+          id="email"
+          label="이메일"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onValueChange={setEmail}
+          aria-describedby="forgot-error"
+        />
+        <FormError id="forgot-error" message={error} />
+        <Button type="submit" size="lg" disabled={isLoading}>
+          {isLoading ? "보내는 중" : "재설정 메일 받기"}
+        </Button>
+      </form>
+      <Button asChild variant="link" className="mt-4 px-0">
+        <Link href="/auth/login">로그인으로 돌아가기</Link>
+      </Button>
+    </>
   );
 }
