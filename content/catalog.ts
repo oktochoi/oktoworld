@@ -12,6 +12,25 @@ import type { ContentEntry } from "@/lib/catalog/types";
 export const catalog: readonly ContentEntry[] = [
   {
     category: "games",
+    slug: "echo",
+    title: "ECHO 과거의 나를 피해라",
+    summary:
+      "10초마다 방금 전의 내가 나타나 지나온 길을 그대로 되풀이합니다. 보석을 모으려고 바쁘게 움직일수록 피해야 할 내가 늘어납니다.",
+    tags: ["아케이드", "생존", "분신"],
+    technologies: ["고정 시간 간격", "연속 충돌 검사", "입력 기록과 재생", "Canvas 2D"],
+    howTo: [
+      "방향키나 WASD로 움직이며 노란 보석을 모아요. 휴대폰에서는 아무 데나 대고 끌면 돼요.",
+      "10초마다 지난 10초의 내가 분신이 되어 같은 길을 되풀이해요. 닿으면 끝나요.",
+      "스페이스나 번개 단추로 대시하면 분신을 뚫고 지나가요. 3초마다 쓸 수 있어요.",
+    ],
+    artwork: "echo",
+    status: "published",
+    publishedAt: "2026-12-31T02:50:00+09:00",
+    featuredOrder: -6,
+    related: ["games/maze", "games/dont-move"],
+  },
+  {
+    category: "games",
     slug: "maze",
     title: "MAZE 인간은 AI보다 빠를까?",
     summary:

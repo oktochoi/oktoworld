@@ -144,6 +144,19 @@
   animation: match-in 320ms ease-out both;
 }
 
+/* ECHO: 뒤로 번지는 글자, 시작 카운트, 결과 판. */
+@keyframes echo-drift {
+  0%, 100% { transform: translate(var(--d), calc(var(--d) * 0.6)); }
+  50% { transform: translate(calc(var(--d) * 1.7), calc(var(--d) * 0.2)); }
+}
+@keyframes echo-count {
+  from { transform: scale(1.7); opacity: 0; }
+  40% { opacity: 1; }
+}
+@keyframes echo-rise {
+  from { transform: translateY(18px); opacity: 0; }
+}
+
 @keyframes match-in {
   from {
     opacity: 0;

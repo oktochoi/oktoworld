@@ -15,7 +15,46 @@ const color = {
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
-/** 첫 세대의 주저앉은 몸과 달리는 몸. EVOLUTION. */
+/** 앞서 달리는 나와 뒤따르는 과거의 나. ECHO. */
+function echo() {
+  const jelly = (x: number, y: number, turn: number, fill: string, line: string, me: boolean) => (
+    <g key={`${x}`} transform={`translate(${x} ${y}) rotate(${turn})`}>
+      {me && (
+        <>
+          <path d="M-4 -42Q-6 -64 -26 -70" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
+          <path d="M-4 -42Q-6 -64 -26 -70" fill="none" stroke="#7FBF35" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="-27" cy="-70" r="11" fill="#FFE667" stroke="#fff" strokeWidth="5" />
+        </>
+      )}
+      <ellipse rx="58" ry="46" fill={fill} fillOpacity={me ? 1 : 0.38} stroke={line} strokeWidth="7" />
+      {[-4, 26].map((e) => (
+        <g key={e}>
+          <ellipse cx={e} cy="-8" rx={me ? 14 : 10} ry={me ? 17 : 14} fill={me ? "#fff" : "#0C0F20"} />
+          {me && <ellipse cx={e + 5} cy="-7" rx="7.5" ry="9.5" fill="#1B2410" />}
+        </g>
+      ))}
+      {me && <path d="M8 18q8 8 17 1" fill="none" stroke="#1B2410" strokeWidth="5" strokeLinecap="round" />}
+    </g>
+  );
+  return (
+    <>
+      <rect width="400" height="300" fill="#101326" />
+      <rect x="-30" y="26" width="460" height="248" rx="34" fill="#1B2140" stroke="#343D68" strokeWidth="7" />
+      <path d="M200 26H396" stroke="#FF5577" strokeWidth="7" />
+      <path d="M20 250C60 120 120 90 178 150S270 236 330 118" fill="none" stroke="#fff" strokeOpacity="0.25" strokeWidth="6" strokeDasharray="2 17" strokeLinecap="round" />
+      {jelly(56, 208, -38, "#49DFFF", "#49DFFF", false)}
+      {jelly(128, 128, 14, "#AC80FF", "#AC80FF", false)}
+      {jelly(222, 186, 26, "#FF5577", "#FF5577", false)}
+      {jelly(318, 124, -20, "#D9FF72", "#fff", true)}
+      <g strokeLinejoin="round" stroke="#141225" strokeWidth="5">
+        <path d="M344 208h26l12 15-25 29-25-29z" fill="#FFE667" />
+        <path d="M350 208l-6 15 13 29 13-29-6-15z" fill="#FFF6B8" stroke="none" />
+      </g>
+    </>
+  );
+}
+
+/** 앞서가는 사람과 길을 따지는 상대. MAZE. */
 function maze() {
   const walls =
     "M56 24v36M164 24v36M272 24v36M56 60v36M92 60v36M128 60h36M200 60v36M236 60v36M272 60v36M308 60h36M344 60v36M56 96h36M56 96v36M92 96h36M128 96h36M128 96v36M164 96h36M236 96v36M272 96h36M308 96v36M344 96v36M92 132v36M164 132h36M164 132v36M200 132h36M236 132h36M272 132v36M308 132h36M344 132v36M20 168h36M56 168h36M92 168h36M128 168h36M128 168v36M164 168h36M236 168h36M236 168v36M272 168h36M308 168v36M56 204h36M92 204v36M164 204v36M200 204h36M200 204v36M272 204v36M308 204h36M20 240h36M92 240h36M128 240h36M164 240v36M236 240h36M272 240h36M308 240h36M344 240h36M20 24h360v252h-360z";
@@ -127,6 +166,7 @@ function thousand() {
   );
 }
 
+/** 첫 세대의 주저앉은 몸과 달리는 몸. EVOLUTION. */
 function walker() {
   const eye = (x: number, y: number) => (
     <g key={x}>
@@ -834,6 +874,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   dice,
   corridor,
   eye,
+  echo,
   maze,
   ripples,
   beacon,
@@ -874,6 +915,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   dice: onLilac,
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
+  echo: "on-dark bg-[#101326] text-paper",
   maze: "on-dark bg-[#080B14] text-paper",
   ripples: onInk,
   beacon: "on-dark bg-blue text-paper",
