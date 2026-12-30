@@ -92,7 +92,7 @@ const score = ({ tp, fp, fn, tn }) => {
 };
 const percent = (value) => `${(value * 100).toFixed(1)}%`;
 
-const report = { pipeline: {}, rules: {}, twitch: {}, temporal: {} };
+const report = { pipeline: {}, rules: {}, twitch: {}, temporal: {}, gap: {}, pixel: {} };
 
 console.log("\n[1] 처리 단계별: 멈춘 구간의 평균 비율 / 움직이는 구간의 평균 비율");
 for (const [name, options] of Object.entries(PIPELINES)) {
@@ -194,5 +194,27 @@ for (const [name, make] of Object.entries(FILTERS)) {
   }
   report.temporal[name] = { spikes, alarms, delay: median(delays), caught: delays.length };
   console.log(name, `튐 ${spikes}번 중 오탐 ${alarms}번, 알아챈 시간 중앙값 ${median(delays).toFixed(0)}ms, 알아챈 영상 ${delays.length}/${clips.length}`);
+}
+/** 멈춘 구간과 움직이는 구간의 평균 비율. 둘이 멀수록 기준을 정하기 쉽다. */
+function separation(options, condition = CONDITIONS["노이즈 σ=6"]) {
+  const still = [];
+  const moving = [];
+  for (const clip of clips) {
+    const { values } = series(clip, condition, options);
+    labelled(clip, values.length).forEach((truth, i) => {
+      if (truth !== null) (truth ? moving : still).push(values[i]);
+    });
+  }
+  return [mean(still), mean(moving)];
+}
+console.log("\n[5] 얼마나 지난 장면과 비교할까(노이즈 σ=6): 멈춤 / 움직임 / 배수");
+for (const gapMs of [40, 80, 120, 200, 320]) {
+  const [a, b] = (report.gap[gapMs] = separation({ gapMs }));
+  console.log(`${gapMs}ms`, percent(a), percent(b), (b / a).toFixed(1));
+}
+console.log("\n[6] 픽셀 문턱값(노이즈 σ=6): 멈춤 / 움직임 / 배수");
+for (const pixelThreshold of [3, 6, 12, 20, 40]) {
+  const [a, b] = (report.pixel[pixelThreshold] = separation({ pixelThreshold }));
+  console.log(pixelThreshold, percent(a), percent(b), (b / a).toFixed(1));
 }
 if (process.argv[3]) (await import("node:fs")).writeFileSync(process.argv[3], JSON.stringify(report, null, 1));
