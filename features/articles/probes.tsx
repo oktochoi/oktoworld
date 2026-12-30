@@ -55,3 +55,12 @@ export const UtilityProbe = dynamic(() => import("./nemesis/utility-probe").then
 export const CurveProbe = dynamic(() => import("./nemesis/utility-probe").then((mod) => mod.CurveProbe));
 export const AimProbe = dynamic(() => import("./nemesis/aim-probe").then((mod) => mod.AimProbe));
 export const DuelProbe = dynamic(() => import("./nemesis/duel-probe").then((mod) => mod.DuelProbe));
+export const HeatProbe = dynamic(() => import("./laser-escape/pose-probe").then((mod) => mod.HeatProbe));
+export const JointProbe = dynamic(() => import("./laser-escape/pose-probe").then((mod) => mod.JointProbe));
+export const TouchProbe = dynamic(() => import("./laser-escape/touch-probe").then((mod) => mod.TouchProbe));
+export const ShapeProbe = dynamic(() => import("./laser-escape/touch-probe").then((mod) => mod.ShapeProbe));
+export const NoiseProbe = dynamic(() => import("./laser-escape/noise-probe").then((mod) => mod.NoiseProbe));
+export const MatchProbe = dynamic(() => import("./laser-escape/match-probe").then((mod) => mod.MatchProbe));
+export const TimeProbe = dynamic(() => import("./laser-escape/match-probe").then((mod) => mod.TimeProbe));
+export const ShowProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.ShowProbe));
+export const LateProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.LateProbe));

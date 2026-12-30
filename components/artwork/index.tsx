@@ -92,6 +92,93 @@ function laserescape() {
   );
 }
 
+/** 관절 점이 차례로 이어진 몸. */
+function keypoints() {
+  const P = { h: [200, 88], l: [146, 142], r: [254, 142], el: [84, 170], er: [318, 118], wl: [52, 108], wr: [350, 56] };
+  const d = (list: number[][]) => `M${list.map((p) => p.join(" ")).join("L")}`;
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <g transform="translate(40 36) scale(0.8)">
+      <path d="M146 142H254L236 360H164z" fill={color.blue} fillOpacity="0.16" />
+      <path d={`${d([P.wl, P.el, P.l, P.r, P.er, P.wr])}M146 142L168 262M254 142L232 262`} fill="none" stroke={color.blue} strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="200" cy="84" r="42" fill={color.paper} stroke={color.blue} strokeWidth="13" />
+      {[P.l, P.r, P.el, P.er, P.wl, P.wr, [168, 254], [232, 254]].map(([x, y]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r="17" fill={color.lime} stroke={color.ink} strokeWidth="7" />
+      ))}
+      {[[185, 78], [215, 78], [200, 94]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="6" fill={color.ink} />)}
+      </g>
+    </>
+  );
+}
+
+/** 팔의 캡슐과 빛 사이의 가장 짧은 거리. */
+function capsule() {
+  return (
+    <>
+      <rect width="400" height="300" fill="#0A1020" />
+      <path d="M78 96L196 206L330 164" fill="none" stroke="#32508F" strokeWidth="74" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M78 96L196 206L330 164" fill="none" stroke={color.paper} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      {[[78, 96], [196, 206], [330, 164]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="13" fill={color.paper} />)}
+      <path d="M150 20L420 116" stroke="#FF2548" strokeOpacity="0.3" strokeWidth="36" strokeLinecap="round" />
+      <path d="M150 20L420 116" stroke="#FF2548" strokeWidth="13" strokeLinecap="round" />
+      <path d="M150 20L420 116" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+      <path d="M330 164L353 99" stroke={color.lime} strokeWidth="8" strokeDasharray="1 14" strokeLinecap="round" />
+    </>
+  );
+}
+
+/** 떨리는 값과 그 속을 지나는 고른 선. */
+function jitter() {
+  const y = [150, 128, 168, 140, 172, 134, 158, 146, 118, 132, 88, 104, 74, 98, 80, 112, 92, 150, 136, 190, 178, 214, 188, 206];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <path d={y.map((v, i) => `${i ? "L" : "M"}${8 + i * 17} ${v}`).join("")} fill="none" stroke={color.ink} strokeOpacity="0.45" strokeWidth="6" strokeLinejoin="round" />
+      {y.map((v, i) => <circle key={i} cx={8 + i * 17} cy={v} r="7" fill={color.ink} />)}
+      <path d="M-10 150C80 150 110 152 146 132S210 76 270 98 330 200 420 204" fill="none" stroke={color.blue} strokeWidth="15" strokeLinecap="round" />
+    </>
+  );
+}
+
+/** 크기와 자리가 다른 같은 자세 둘. */
+function posematch() {
+  const body = (x: number, y: number, s: number, fill: string, line: string) => (
+    <g transform={`translate(${x} ${y}) scale(${s})`} fill="none" stroke={line} strokeWidth="17" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M-78 -86L-66 -22L-34 0H34L66 -22L78 -86" />
+      <path d="M-34 0L-24 90H24L34 0z" fill={fill} />
+      <circle cx="0" cy="-46" r="25" fill={fill} />
+    </g>
+  );
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      <path d="M154 108L242 128M156 216L244 194" stroke={color.lilac} strokeWidth="6" strokeDasharray="1 14" strokeLinecap="round" />
+      {body(108, 164, 1.02, color.blue, color.lime)}
+      {body(296, 164, 0.66, color.blue, color.paper)}
+    </>
+  );
+}
+
+/** 드문드문 온 결과 사이를 촘촘한 화면이 채운다. */
+function between() {
+  const y = (x: number) => 150 + 58 * Math.sin((x - 20) / 58);
+  return (
+    <>
+      <rect width="400" height="300" fill={color.ink} />
+      {Array.from({ length: 19 }, (_, i) => 20 + i * 20).map((x) => (
+        <circle key={x} cx={x} cy={y(x)} r="7" fill={color.lilac} />
+      ))}
+      {[20, 100, 180, 260, 340].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 56V244`} stroke={color.paper} strokeOpacity="0.22" strokeWidth="4" />
+          <circle cx={x} cy={y(x)} r="21" fill={color.lime} stroke={color.ink} strokeWidth="7" />
+        </g>
+      ))}
+    </>
+  );
+}
+
 /** 작은 기체 하나와 마주 선 여섯 장갑의 핵. NEMESIS. */
 function nemesis() {
   return (
@@ -1281,6 +1368,11 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   levers,
   verdict,
   intercept,
+  keypoints,
+  capsule,
+  jitter,
+  posematch,
+  between,
   rivals,
   echo,
   maze,
@@ -1339,6 +1431,11 @@ export const artworkTone: Record<ArtworkId, string> = {
   levers: onInk,
   verdict: "bg-apricot text-ink",
   intercept: "on-dark bg-blue text-paper",
+  keypoints: onLilac,
+  capsule: "on-dark bg-[#0A1020] text-paper",
+  jitter: onLilac,
+  posematch: "on-dark bg-blue text-paper",
+  between: onInk,
   rivals: "on-dark bg-[#0B0F1E] text-paper",
   echo: "on-dark bg-[#101326] text-paper",
   maze: "on-dark bg-[#080B14] text-paper",

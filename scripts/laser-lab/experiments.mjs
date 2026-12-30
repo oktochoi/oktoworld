@@ -4,7 +4,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { beamsAt, ceaseAt, fireAt, gapAt, makeAttack } from "../../engines/laser/attacks.ts";
-import { J, N, PART, RADIUS, blendBody, clearance, copyBody, defaultFit, handOf, headOf, makeBody, pose } from "../../engines/laser/body.ts";
+import { N, PART, blendBody, clearance, copyBody, defaultFit, makeBody, pose } from "../../engines/laser/body.ts";
 import { Ema, Kalman, MovingAverage, OneEuro } from "../../engines/laser/filters.ts";
 import { pointSegment } from "../../engines/laser/geometry.ts";
 import { procrustes, similarity } from "../../engines/laser/match.ts";
@@ -248,7 +248,7 @@ out.speed = data.speed;
     온몸ns: time(() => (sink += clearance(body, beam, parts | PART.hands))),
     빛의자리ns: time((i) => (sink += beamsAt(a, 1.6 + (i % 50) / 100, list))),
   };
-  if (sink === 1) console.log(sink);
+  if (Number.isNaN(sink)) throw new Error();
 }
 
 // ── 5. 자세. 서로 다른 자세의 점수, 카메라가 옆에서 볼 때, 크기와 기울기
@@ -311,7 +311,6 @@ out.speed = data.speed;
   out.dtw = Object.fromEntries([["0.5초 늦게 시작", lift(1, 0.5)], ["두 배 빠르게", lift(0.5)], ["절반만 들기", lift(1, 0, 0.5)]].map(([name, b]) => [name, { 그대로: round(direct(b), 1), DTW: round(dtw(base, b), 1) }]));
 }
 writeFileSync(new URL("./results/tables.json", import.meta.url), JSON.stringify(out, null, 1));
-for (const n of [0, 8, 20]) console.log(n), console.table(out.filters[n]);
+for (const n of [0, 8, 20]) console.table(out.filters[n]);
 console.table(out.bare);
 console.log(JSON.stringify({ ...out, filters: undefined }, null, 0));
-void [J, RADIUS, handOf, headOf];

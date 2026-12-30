@@ -20,6 +20,11 @@ export const bodies: Partial<
   "articles/markov-prediction": () => import("@/content/articles/markov-prediction.mdx"),
   "articles/bandit-exploration": () => import("@/content/articles/bandit-exploration.mdx"),
   "articles/utility-ai": () => import("@/content/articles/utility-ai.mdx"),
+  "articles/pose-estimation": () => import("@/content/articles/pose-estimation.mdx"),
+  "articles/laser-body-collision": () => import("@/content/articles/laser-body-collision.mdx"),
+  "articles/pose-jitter-filters": () => import("@/content/articles/pose-jitter-filters.mdx"),
+  "articles/pose-similarity": () => import("@/content/articles/pose-similarity.mdx"),
+  "articles/inference-vs-render": () => import("@/content/articles/inference-vs-render.mdx"),
   "articles/predictive-aiming": () => import("@/content/articles/predictive-aiming.mdx"),
   "articles/adaptive-ai-experiment": () => import("@/content/articles/adaptive-ai-experiment.mdx"),
   "articles/change-blindness": () =>
