@@ -1,15 +1,8 @@
 import Link from "next/link";
 import { categoryPath } from "@/lib/catalog/categories";
 import { getActiveCategories } from "@/lib/catalog/queries";
-import { site } from "@/lib/site";
+import { INFO_PAGES, site } from "@/lib/site";
 import { Container } from "./container";
-
-const INFO_LINKS = [
-  { href: "/about", label: "소개" },
-  { href: "/contact", label: "문의" },
-  { href: "/terms", label: "이용약관" },
-  { href: "/privacy", label: "개인정보처리방침" },
-];
 
 export async function SiteFooter() {
   const categories = await getActiveCategories();
@@ -44,7 +37,7 @@ export async function SiteFooter() {
             </li>
           </ul>
           <ul className="flex flex-wrap gap-x-6 text-[15px] md:justify-end">
-            {INFO_LINKS.map(({ href, label }) => (
+            {INFO_PAGES.map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className={link}>
                   {label}

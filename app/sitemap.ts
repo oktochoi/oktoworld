@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { categoryPath, contentPath } from "@/lib/catalog/categories";
 import { getActiveCategories, getPublishedEntries } from "@/lib/catalog/queries";
-import { site } from "@/lib/site";
+import { INFO_PAGES, site } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [entries, categories] = await Promise.all([
@@ -12,9 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: absolute("/") },
-    ...["/about", "/contact", "/privacy", "/terms"].map((path) => ({
-      url: absolute(path),
-    })),
+    ...INFO_PAGES.map(({ href }) => ({ url: absolute(href) })),
     ...categories.map(({ id }) => ({ url: absolute(categoryPath(id)) })),
     ...entries.map((entry) => ({
       url: absolute(contentPath(entry)),

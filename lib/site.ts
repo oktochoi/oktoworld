@@ -21,6 +21,13 @@ export const site = {
   url: new URL(resolveSiteUrl()),
 } as const;
 
+export const INFO_PAGES = [
+  { href: "/about", label: "소개" },
+  { href: "/contact", label: "문의" },
+  { href: "/terms", label: "이용약관" },
+  { href: "/privacy", label: "개인정보처리방침" },
+] as const;
+
 /** 페이지의 openGraph는 상위 값을 통째로 덮어쓰므로 공통 값을 함께 펼쳐 넣는다. */
 export const openGraphBase = {
   siteName: site.name,

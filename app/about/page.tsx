@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Artwork } from "@/components/artwork";
+import { InfoNav } from "@/components/content/info-page";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
-import { categoryPath } from "@/lib/catalog/categories";
-import { getActiveCategories } from "@/lib/catalog/queries";
+import { categoryLabel, categoryPath, contentPath } from "@/lib/catalog/categories";
+import {
+  getActiveCategories,
+  getNextContent,
+  getPublishedEntries,
+} from "@/lib/catalog/queries";
+import type { ContentEntry } from "@/lib/catalog/types";
 import { openGraphBase, site } from "@/lib/site";
 
 const description = `${site.nameKo}는 컴퓨터 기술로 만든 놀거리를 모아 둔 곳입니다.`;
@@ -16,11 +23,23 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const categories = await getActiveCategories();
+  const [categories, entries] = await Promise.all([
+    getActiveCategories(),
+    getPublishedEntries(),
+  ]);
+  const pairs = await Promise.all(
+    entries
+      .filter((entry) => entry.category !== "articles")
+      .map(async (entry) => ({
+        entry,
+        article: (await getNextContent(entry)).pair,
+      })),
+  );
 
   return (
-    <Container className="pt-6 md:pt-8">
-      <div className="max-w-prose">
+    <Container className="pt-3 md:pt-5">
+      <InfoNav current="/about" />
+      <div className="mt-5 max-w-prose md:mt-7">
         <h1 className="text-[28px] font-extrabold leading-tight md:text-[34px]">
           {site.message}
         </h1>
@@ -53,6 +72,48 @@ export default async function AboutPage() {
           ))}
         </ul>
       </div>
+
+      <section aria-labelledby="pairs" className="mt-12">
+        <h2 id="pairs" className="text-xl font-extrabold">
+          즐기는 것과 읽는 것이 짝을 이뤄요
+        </h2>
+        <ul className="mt-3 divide-y border-y border-ink">
+          {pairs.map(
+            ({ entry, article }) =>
+              article && (
+                <li
+                  key={contentPath(entry)}
+                  className="grid gap-x-10 gap-y-3 py-4 md:grid-cols-2"
+                >
+                  <PairLink entry={entry} />
+                  <PairLink entry={article} />
+                </li>
+              ),
+          )}
+        </ul>
+      </section>
     </Container>
+  );
+}
+
+function PairLink({ entry }: { entry: ContentEntry }) {
+  return (
+    <Link
+      href={contentPath(entry)}
+      className="group grid grid-cols-[104px_1fr] items-center gap-4"
+    >
+      <Artwork
+        id={entry.artwork}
+        className="aspect-[4/3] w-full rounded-control"
+      />
+      <span>
+        <span className="block text-[13px] font-semibold text-blue">
+          {categoryLabel(entry.category)}
+        </span>
+        <span className="block text-lg font-bold leading-snug decoration-2 underline-offset-4 group-hover:underline">
+          {entry.title}
+        </span>
+      </span>
+    </Link>
   );
 }
