@@ -521,8 +521,9 @@ export function createStealthGame(deps: {
       toCountdown();
     },
     pause,
+    /** 멈췄던 판을 이어 간다. 기준을 다시 맞춘 뒤에도 기록은 그대로다. */
     resume() {
-      if (state.phase === "PAUSED") toCountdown();
+      if (state.phase === "PAUSED" || state.phase === "TUTORIAL") toCountdown();
     },
     /** 여기까지의 기록으로 끝낸다. */
     finish() {

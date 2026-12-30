@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createMotionAnalyzer, exposureRatio } from "../engines/vision/motion.ts";
+import { createMotionCalibration } from "../engines/vision/motion-calibration.ts";
 import { eigenvalues, lucasKanade } from "../engines/vision/optical-flow.ts";
 import {
   SUSPICION_MS,
@@ -190,4 +191,39 @@ test("한 방향 줄무늬는 작은 고윳값이 0이라 믿을 수 없다고 �
   const [{ confidence }] = lucasKanade(stripes, stripes, W, H, [{ x: 48, y: 36 }]);
   assert.ok(confidence < 1e-3);
   assert.deepEqual(eigenvalues(3, 0, 1), [3, 1]);
+});
+
+const calibrate = (feedStep, limit = 20000) => {
+  const calibration = createMotionCalibration();
+  for (let t = 0; t < limit && calibration.step !== "done"; t += 33) {
+    const [ratio, usable] = feedStep(calibration, t);
+    calibration.push(33, ratio, usable);
+  }
+  return calibration;
+};
+
+test("자리, 정지, 움직임 순서로 재고 개인 기준을 만든다", () => {
+  const calibration = calibrate(({ step }) => [step === "moving" ? 0.12 : 0.003, true]);
+  assert.equal(calibration.step, "done");
+  assert.ok(calibration.profile.freezeAt >= 0.012 && calibration.profile.fullAt > 0.1);
+});
+
+test("재는 도중 화면을 벗어나면 처음부터 다시 잰다", () => {
+  let left = false;
+  const seen = [];
+  calibrate((calibration) => {
+    if (seen.at(-1) !== calibration.step) seen.push(calibration.step);
+    if (calibration.step === "still" && calibration.progress > 0.5 && !left) {
+      left = true;
+      return [0, false];
+    }
+    return [calibration.step === "moving" ? 0.1 : 0.002, true];
+  });
+  assert.deepEqual(seen, ["position", "still", "position", "still", "moving"]);
+});
+
+test("가만히 있지 못하면 이유를 남기고 다시 잰다", () => {
+  const calibration = calibrate(() => [0.2, true], 9000);
+  assert.equal(calibration.profile, null);
+  assert.equal(calibration.problem, "noisy");
 });
