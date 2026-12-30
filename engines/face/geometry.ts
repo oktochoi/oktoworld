@@ -73,11 +73,8 @@ export function standardize(shape: Shape): Shape {
   return shape.map(([x, y]) => [(x - cx) / size, (y - cy) / size]);
 }
 
-/**
- * 두 모양의 프로크루스테스 거리. b를 돌려 a에 가장 잘 겹친 뒤 점끼리 떨어진
- * 거리의 제곱평균제곱근이다. 0이면 같은 모양이다.
- */
-export function shapeDistance(a: Shape, b: Shape): number {
+/** b를 옮기고 키우고 돌려 a에 가장 잘 겹친다. 둘 다 크기를 1로 맞춘 모양이다. */
+export function superimpose(a: Shape, b: Shape): [Shape, Shape] {
   const p = standardize(a);
   const q = standardize(b);
   let along = 0;
@@ -89,11 +86,19 @@ export function shapeDistance(a: Shape, b: Shape): number {
   const length = Math.hypot(along, across) || 1;
   const cos = along / length;
   const sin = across / length;
-  let sum = 0;
-  for (let i = 0; i < p.length; i++) {
-    const [x, y] = q[i];
-    sum += (cos * x - sin * y - p[i][0]) ** 2 + (sin * x + cos * y - p[i][1]) ** 2;
-  }
+  return [p, q.map(([x, y]) => [cos * x - sin * y, sin * x + cos * y])];
+}
+
+/**
+ * 두 모양의 프로크루스테스 거리. 가장 잘 겹친 뒤 점끼리 떨어진 거리의
+ * 제곱평균제곱근이다. 0이면 같은 모양이다.
+ */
+export function shapeDistance(a: Shape, b: Shape): number {
+  const [p, q] = superimpose(a, b);
+  const sum = p.reduce(
+    (total, [x, y], i) => total + (q[i][0] - x) ** 2 + (q[i][1] - y) ** 2,
+    0,
+  );
   return Math.sqrt(sum / p.length);
 }
 

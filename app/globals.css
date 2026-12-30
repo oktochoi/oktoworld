@@ -126,6 +126,23 @@
   animation: after-scream 500ms ease-out 1.7s both;
 }
 
+/* AI 닮은꼴 찾기. 얼굴을 찾으면 윤곽선이 그어진다. */
+.face-line {
+  stroke-dasharray: 1;
+  animation: star-draw 500ms ease-out both;
+}
+
+.match-in {
+  animation: match-in 320ms ease-out both;
+}
+
+@keyframes match-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @keyframes bell-light {
   0%,
   100% {

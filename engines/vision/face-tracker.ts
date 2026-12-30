@@ -1,17 +1,12 @@
 import type { FaceLandmarker } from "@mediapipe/tasks-vision";
+import { openCamera, type CameraErrorKind } from "./camera";
 
 /**
  * 카메라 영상에서 눈 감김 점수를 읽는다. 영상은 이 기기의 메모리에서만 쓰고
  * 저장하거나 보내지 않는다. 실행 파일과 모델도 이 사이트에서 내려받는다.
  * MediaPipe와 Face Landmarker 모델은 Google이 Apache-2.0으로 공개했다.
  */
-export type TrackerErrorKind =
-  | "unsupported"
-  | "denied"
-  | "no-camera"
-  | "busy"
-  | "download"
-  | "model";
+export type TrackerErrorKind = CameraErrorKind | "download" | "model";
 
 export class TrackerError extends Error {
   constructor(readonly kind: TrackerErrorKind) {
@@ -43,32 +38,6 @@ const BINARY = "/mediapipe/vision_wasm_internal.wasm";
 const MODEL = "/models/face_landmarker.task";
 /** 압축을 푼 크기. 진행률을 보여 줄 때만 쓴다. */
 const TOTAL_BYTES = 13_793_926 + 3_758_596;
-
-async function openCamera(): Promise<MediaStream> {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    throw new TrackerError("unsupported");
-  }
-  try {
-    return await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: "user",
-        width: { ideal: 640 },
-        height: { ideal: 480 },
-        frameRate: { ideal: 30 },
-      },
-    });
-  } catch (error) {
-    const name = error instanceof DOMException ? error.name : "";
-    if (name === "NotAllowedError" || name === "SecurityError") {
-      throw new TrackerError("denied");
-    }
-    if (name === "NotFoundError" || name === "OverconstrainedError") {
-      throw new TrackerError("no-camera");
-    }
-    throw new TrackerError("busy");
-  }
-}
 
 async function download(
   url: string,
