@@ -1,0 +1,19 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ContentKey } from "@/lib/catalog/types";
+
+/**
+ * 체험별 실행 화면. 항목마다 별도 청크로 나뉘어 해당 페이지에서만 내려받는다.
+ * 게임 엔진이나 AI 모델은 각 feature 안에서 시작 버튼을 누른 뒤에 불러온다.
+ */
+const runtimes: Partial<Record<ContentKey, React.ComponentType>> = {
+  "tests/reaction-time": dynamic(() =>
+    import("./reaction-time/reaction-time").then((mod) => mod.ReactionTime),
+  ),
+};
+
+export function Runtime({ contentKey }: { contentKey: ContentKey }) {
+  const Component = runtimes[contentKey];
+  return Component ? <Component /> : null;
+}

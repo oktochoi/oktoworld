@@ -1,0 +1,38 @@
+import type { ContentEntry } from "@/lib/catalog/types";
+
+/**
+ * 출시 콘텐츠 목록. 여기에 한 건을 등록하면 홈, 카테고리, 검색, 관련 콘텐츠,
+ * sitemap, SEO 메타데이터에 함께 반영된다.
+ *
+ * 등록 순서
+ * 1. 본문 MDX를 content/<카테고리>/<slug>.mdx에 쓰고 content/bodies.ts에 연결한다.
+ * 2. 체험이면 화면을 features/<slug>에 만들고 features/runtimes.tsx에 연결한다.
+ * 3. 아래 목록에 추가하고 npm test로 누락과 중복을 검사한다.
+ */
+export const catalog: readonly ContentEntry[] = [
+  {
+    category: "tests",
+    slug: "reaction-time",
+    title: "반응속도 테스트",
+    summary: "화면이 라임색으로 바뀌는 순간 누르세요. 몇 밀리초 만에 반응하는지 잽니다.",
+    tags: ["반응속도", "시간 측정", "감각"],
+    artwork: "buzzer",
+    status: "published",
+    publishedAt: "2026-12-30T00:00:00+09:00",
+    featuredOrder: 1,
+    minutes: 1,
+    related: ["articles/browser-timing"],
+  },
+  {
+    category: "articles",
+    slug: "browser-timing",
+    title: "브라우저는 0.1초를 어떻게 잴까?",
+    summary:
+      "반응속도 기록에는 내 손보다 화면과 마우스가 쓴 시간도 들어 있습니다. 브라우저의 시계와 프레임을 따라가 봅니다.",
+    tags: ["시간 측정", "브라우저", "JavaScript"],
+    artwork: "frames",
+    status: "published",
+    publishedAt: "2026-12-30T00:00:00+09:00",
+    minutes: 5,
+  },
+];

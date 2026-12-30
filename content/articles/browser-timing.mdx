@@ -1,0 +1,71 @@
+import { FrameProbe } from "@/features/browser-timing/frame-probe";
+
+[반응속도 테스트](/tests/reaction-time)에서 250ms가 나왔다면, 그 250ms는 전부 내 몸이 쓴 시간일까요? 아닙니다. 브라우저가 화면을 그리는 시간과 마우스가 신호를 보내는 시간도 섞여 있습니다. 어디까지 잴 수 있고 어디부터 알 수 없는지 순서대로 살펴보겠습니다.
+
+## 시계가 두 개 있습니다
+
+자바스크립트에서 시간을 읽는 가장 익숙한 방법은 `Date.now()`입니다. 지금이 몇 시인지 알려 주는 벽시계에 가깝습니다. 기기가 인터넷 시각에 맞춰 시계를 고치면 이 값도 앞뒤로 움직일 수 있습니다. 재는 도중에 시계가 바뀌면 기록이 음수가 될 수도 있습니다.
+
+길이를 잴 때는 `performance.now()`를 씁니다. 페이지가 열린 때부터 흐른 시간을 밀리초로 알려 주는 스톱워치입니다. 시스템 시각을 고쳐도 뒤로 가지 않고, 소수점 아래 값도 돌려줍니다.
+
+```js
+const start = performance.now();
+// 무언가를 하는 동안
+const elapsed = performance.now() - start;
+```
+
+값이 소수점까지 나온다고 그만큼 정확한 것은 아닙니다. 브라우저는 정밀한 시계를 악용해 다른 데이터를 엿보는 공격을 막으려고 값을 일부러 뭉툭하게 만듭니다. 얼마나 뭉툭한지는 브라우저와 페이지의 보안 설정에 따라 다릅니다.
+
+## 화면은 프레임 단위로 바뀝니다
+
+코드에서 배경색을 바꿔도 화면이 그 즉시 바뀌지는 않습니다. 브라우저는 변경 사항을 모아 두었다가 다음 프레임에 한꺼번에 그립니다. 60Hz 화면이라면 약 16.7ms마다 기회가 한 번 옵니다.
+
+`requestAnimationFrame()`은 다음 프레임을 그리기 직전에 함수를 실행해 달라고 부탁하는 API입니다. 반응속도 테스트는 이 함수 안에서 색을 바꾸고 바로 시각을 적습니다.
+
+```js
+requestAnimationFrame(() => {
+  showSignal(); // 화면을 라임색으로 바꾼다
+  signalAt = performance.now();
+});
+```
+
+이렇게 하면 색을 바꾸는 코드와 실제 그리기 사이의 간격이 줄어듭니다. 아래 버튼으로 지금 쓰는 화면의 프레임 간격을 재 보세요.
+
+<FrameProbe />
+
+## 누른 뒤에도 시간이 흐릅니다
+
+버튼을 누르면 이런 일이 차례로 일어납니다.
+
+1. 마우스나 터치 화면이 입력을 감지해 컴퓨터로 보냅니다.
+2. 운영체제가 입력을 브라우저에 넘깁니다.
+3. 브라우저가 하던 일을 마치고 우리가 만든 함수를 실행합니다.
+4. 함수가 `performance.now()`를 다시 읽어 차이를 구합니다.
+
+앞의 세 단계에 걸린 시간도 기록에 더해집니다. 또 `click` 이벤트는 손가락을 뗄 때 발생합니다. 누르는 순간을 재려면 `pointerdown`을 써야 합니다.
+
+```js
+button.addEventListener("pointerdown", () => {
+  const reaction = performance.now() - signalAt;
+});
+```
+
+키보드는 누르고 있으면 같은 입력이 반복해서 들어옵니다. 반복 입력인지는 `event.repeat`로 구별해 첫 번째만 셉니다.
+
+## 이 방법으로 알 수 없는 것
+
+브라우저는 화면의 픽셀이 실제로 빛난 순간을 알지 못합니다. 손가락이 닿은 정확한 순간도 모릅니다. 그 시간을 재려면 고속 카메라나 빛 센서가 필요합니다.
+
+탭을 숨기면 프레임이 멈추고 타이머도 느려집니다. 그래서 반응속도 테스트는 재는 도중에 화면을 벗어나면 그 기록을 버립니다.
+
+결국 이 숫자는 같은 기기에서 어제의 나와 비교할 때 가장 쓸모 있습니다. 다른 기기를 쓴 친구와 10ms 차이를 두고 겨루기에는 적당하지 않습니다.
+
+## 개인정보
+
+테스트 기록과 프레임 간격은 모두 브라우저 안에서 계산합니다. 서버로 보내거나 저장하지 않습니다.
+
+## 참고 문서
+
+- [MDN: performance.now()](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now)
+- [MDN: requestAnimationFrame()](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
+- [MDN: KeyboardEvent.repeat](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/repeat)
