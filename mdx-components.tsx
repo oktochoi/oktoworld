@@ -64,6 +64,17 @@ const components: MDXComponents = {
       {...props}
     />
   ),
+  // 옆으로 미는 수식에 키보드로도 갈 수 있게 한다.
+  span: (props) => (
+    <span
+      tabIndex={
+        props.className === "katex" && props.children?.props?.display === "block"
+          ? 0
+          : undefined
+      }
+      {...props}
+    />
+  ),
   blockquote: (props) => (
     <blockquote className="my-6 border-l-4 border-blue pl-4 font-medium" {...props} />
   ),
