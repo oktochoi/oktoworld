@@ -48,6 +48,8 @@ export function createStepper() {
 
 export interface SimulationOptions {
   onMerge?: (merge: Merge) => void;
+  /** 한 단계가 끝날 때마다 불린다. */
+  onStep?: (world: World) => void;
   now?: () => number;
 }
 
@@ -56,7 +58,7 @@ export interface SimulationOptions {
  * 지난 실제 시간을 모아 두었다가 STEP만큼 찰 때마다 한 단계를 계산한다.
  * 빠르게 돌려도 STEP은 커지지 않고 단계 수만 늘어난다.
  */
-export function createSimulation(world: World, { onMerge, now }: SimulationOptions = {}) {
+export function createSimulation(world: World, { onMerge, onStep, now }: SimulationOptions = {}) {
   const clock = now ?? (() => performance.now());
   const stepper = createStepper();
   let pool = 0;
@@ -87,6 +89,7 @@ export function createSimulation(world: World, { onMerge, now }: SimulationOptio
       let done = 0;
       while (pool >= STEP) {
         stepper.step(world, STEP, report);
+        onStep?.(world);
         pool -= STEP;
         done++;
         this.cost = clock() - started;

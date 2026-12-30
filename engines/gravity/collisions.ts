@@ -5,7 +5,7 @@ export const IGNITION_MASS = 80;
 /** 이보다 무거운 중성자별은 스스로를 버티지 못한다. 태양의 약 2.2배. */
 export const COLLAPSE_MASS = 2200;
 /** 블랙홀의 반지름은 질량에 비례한다. 실제 비율이 아니라 보이는 크기로 맞췄다. */
-export const HORIZON_PER_MASS = 0.0024;
+export const HORIZON_PER_MASS = 0.002;
 
 export interface Merge {
   /** 남은 천체와 사라진 천체. */
