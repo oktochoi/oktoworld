@@ -1,0 +1,60 @@
+{
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+ "rows": [
+  {
+   "name": "처리 없음",
+   "ms": 0.0163
+  },
+  {
+   "name": "lens",
+   "ms": 0.0173
+  },
+  {
+   "name": "split",
+   "ms": 0.0095
+  },
+  {
+   "name": "scan",
+   "ms": 0.0197
+  },
+  {
+   "name": "block",
+   "ms": 0.0095
+  },
+  {
+   "name": "grain",
+   "ms": 0.026
+  },
+  {
+   "name": "glitch",
+   "ms": 0.015
+  },
+  {
+   "name": "vignette",
+   "ms": 0.0167
+  },
+  {
+   "name": "all",
+   "ms": 0.0187
+  }
+ ],
+ "game": 0.0225,
+ "sizes": [
+  {
+   "size": "640x360",
+   "ms": 0.0067
+  },
+  {
+   "size": "1280x720",
+   "ms": 0.0225
+  },
+  {
+   "size": "1920x1080",
+   "ms": 0.0505
+  },
+  {
+   "size": "2560x1440",
+   "ms": 0.0865
+  }
+ ]
+}

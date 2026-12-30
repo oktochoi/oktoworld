@@ -15,6 +15,44 @@ const color = {
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
+/** 여섯 화면 가운데 하나에만 누가 서 있다. NIGHT SHIFT. */
+function monitors() {
+  const w = 116;
+  const h = 88;
+  const at = (i: number) => ({ x: 17 + (i % 3) * 125, y: 56 + Math.floor(i / 3) * 99 });
+  return (
+    <>
+      <rect width="400" height="300" fill="#07090B" />
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const { x, y } = at(i);
+        const odd = i === 4;
+        const tone = ["#1F4638", "#4A4130", "#1D3350", "#51371A", "#2C5A46", "#3A4048"][i];
+        return (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <rect x="-4" y="-4" width={w + 8} height={h + 8} rx="7" fill="#1A2024" />
+            <rect width={w} height={h} rx="3" fill={tone} />
+            <path d={`M0 0L42 30V54L0 ${h}zM${w} 0L74 30V54L${w} ${h}z`} fill="#000" fillOpacity="0.32" />
+            <path d={`M0 ${h}L42 54H74L${w} ${h}z`} fill="#fff" fillOpacity="0.12" />
+            <rect x="42" y="30" width="32" height="24" fill="#050709" fillOpacity={odd ? 0.55 : 0.75} />
+            <path d="M50 8h16" stroke="#EFFFF6" strokeWidth="4" strokeLinecap="round" />
+            {odd && (
+              <g fill="#030404">
+                <ellipse cx="58" cy="28" rx="5" ry="7" fill="#C9C2B2" />
+                <path d="M46 40q12-10 24 0l3 26h-6l-1 14h-16l-1-14h-6z" />
+              </g>
+            )}
+            <circle cx="10" cy="11" r="4" fill={odd ? "#D94A4A" : "#fff"} fillOpacity={odd ? 1 : 0.35} />
+          </g>
+        );
+      })}
+      <rect x={at(4).x - 6} y={at(4).y - 6} width={w + 12} height={h + 12} rx="9" fill="none" stroke="#85E6BA" strokeWidth="6" />
+      <path d="M22 30H118" stroke="#85E6BA" strokeWidth="9" strokeLinecap="round" />
+      <path d="M136 30H176" stroke="#fff" strokeOpacity="0.3" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="370" cy="30" r="8" fill="#D94A4A" />
+    </>
+  );
+}
+
 /** 앞서 달리는 나와 뒤따르는 과거의 나. ECHO. */
 function echo() {
   const jelly = (x: number, y: number, turn: number, fill: string, line: string, me: boolean) => (
@@ -942,6 +980,109 @@ function twoways() {
   );
 }
 
+/** 넷 가운데 하나가 사라졌다. 변화맹. */
+function absent() {
+  const chair = (x: number, fill: string, dashed = false) => (
+    <g key={x} transform={`translate(${x} 0)`} fill={dashed ? "none" : fill} stroke={color.ink} strokeWidth={dashed ? 5 : 0} strokeDasharray={dashed ? "9 9" : undefined} strokeLinejoin="round">
+      <rect x="0" y="86" width="60" height="66" rx="12" />
+      <rect x="-5" y="164" width="70" height="20" rx="8" />
+      {!dashed && <path d="M8 184V232M52 184V232" stroke={fill} strokeWidth="10" strokeLinecap="round" />}
+    </g>
+  );
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <rect y="226" width="400" height="74" fill={color.ink} fillOpacity="0.1" />
+      {chair(38, color.blue)}
+      {chair(126, color.blue)}
+      {chair(214, color.ink, true)}
+      {chair(302, color.blue)}
+    </>
+  );
+}
+
+/** 시간 위에 흩어진 사건과 그것을 정하는 주사위. */
+function schedule() {
+  const dots = [[70, 78], [118, 192], [158, 116], [206, 230], [248, 78], [286, 154], [322, 230], [352, 116]];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      {[78, 116, 154, 192, 230].map((y) => (
+        <path key={y} d={`M34 ${y}H366`} stroke="#fff" strokeOpacity="0.28" strokeWidth="4" strokeLinecap="round" />
+      ))}
+      {dots.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={i === 5 ? 20 : 13} fill={i === 5 ? color.apricot : color.lime} />
+      ))}
+      <g transform="translate(66 236) rotate(-14)">
+        <rect x="-40" y="-40" width="80" height="80" rx="18" fill={color.paper} stroke={color.ink} strokeWidth="6" />
+        {[[-18, -18], [18, 18], [0, 0], [18, -18], [-18, 18]].map(([x, y]) => (
+          <circle key={`${x}${y}`} cx={x} cy={y} r="7.5" fill={color.ink} />
+        ))}
+      </g>
+    </>
+  );
+}
+
+/** 볼록하게 휜 화면과 갈라진 세 색. */
+function tube() {
+  return (
+    <>
+      <rect width="400" height="300" fill="#0B1512" />
+      <path d="M52 48Q200 22 348 48Q372 150 348 252Q200 278 52 252Q28 150 52 48Z" fill="#1B3A2E" stroke="#38775C" strokeWidth="7" />
+      <g fill="none" stroke="#85E6BA" strokeOpacity="0.4" strokeWidth="3">
+        <path d="M43 100Q200 86 357 100M40 150H360M43 200Q200 214 357 200" />
+        <path d="M126 37Q112 150 126 263M200 35V265M274 37Q288 150 274 263" />
+      </g>
+      {[[-9, "#FF5A5A"], [0, "#7CFFB2"], [9, "#5A8CFF"]].map(([dx, fill]) => (
+        <g key={fill} transform={`translate(${dx} 0)`} fill={fill as string} fillOpacity="0.72">
+          <ellipse cx="200" cy="112" rx="20" ry="26" />
+          <path d="M156 228V178Q156 146 200 146T244 178V228Z" />
+        </g>
+      ))}
+      <path d="M46 176H354" stroke="#fff" strokeOpacity="0.5" strokeWidth="6" strokeDasharray="60 12 24 9" />
+    </>
+  );
+}
+
+/** 두 장을 겹쳐 남은 것만 네모로 짚는다. */
+function residue() {
+  const cells = [[4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [3, 4], [4, 4], [5, 4], [6, 4], [4, 5], [5, 5]];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <rect x="54" y="34" width="250" height="196" rx="14" fill={color.paper} stroke={color.ink} strokeWidth="6" />
+      <rect x="96" y="70" width="250" height="196" rx="14" fill={color.ink} />
+      {Array.from({ length: 54 }, (_, i) => {
+        const x = i % 9;
+        const y = Math.floor(i / 9);
+        const on = cells.some(([a, b]) => a === x && b === y + 1);
+        return <rect key={i} x={109 + x * 25} y={85 + y * 28} width="21" height="23" rx="4" fill={on ? color.lime : "#fff"} fillOpacity={on ? 1 : 0.1} />;
+      })}
+      <rect x="176" y="105" width="116" height="126" rx="8" fill="none" stroke="#6BE8FF" strokeWidth="6" />
+    </>
+  );
+}
+
+/** 보이지 않는 곳에서 다가오는 소리. */
+function hearing() {
+  return (
+    <>
+      <rect width="400" height="300" fill="#1E2132" />
+      <g fill="none" strokeLinecap="round" strokeWidth="9">
+        <path d="M262 98Q292 150 262 202" stroke={color.apricot} />
+        <path d="M298 72Q342 150 298 228" stroke={color.apricot} strokeOpacity="0.72" />
+        <path d="M334 46Q392 150 334 254" stroke={color.apricot} strokeOpacity="0.42" />
+        <path d="M62 122Q48 150 62 178" stroke={color.lilac} strokeOpacity="0.45" />
+      </g>
+      <circle cx="160" cy="150" r="74" fill={color.lilac} />
+      <path d="M142 78L160 54L178 78Z" fill={color.lilac} />
+      <rect x="74" y="126" width="24" height="48" rx="12" fill={color.blue} />
+      <rect x="222" y="126" width="24" height="48" rx="12" fill={color.apricot} />
+      <path d="M128 140h20M172 140h20" stroke="#1E2132" strokeWidth="8" strokeLinecap="round" />
+    </>
+  );
+}
+
 const artworks: Record<ArtworkId, () => React.ReactNode> = {
   buzzer,
   frames,
@@ -949,6 +1090,12 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   dice,
   corridor,
   eye,
+  monitors,
+  absent,
+  schedule,
+  tube,
+  residue,
+  hearing,
   echo,
   maze,
   ripples,
@@ -994,6 +1141,12 @@ export const artworkTone: Record<ArtworkId, string> = {
   dice: onLilac,
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
+  monitors: "on-dark bg-[#07090B] text-paper",
+  absent: onLilac,
+  schedule: "on-dark bg-blue text-paper",
+  tube: "on-dark bg-[#0B1512] text-paper",
+  residue: "bg-apricot text-ink",
+  hearing: "on-dark bg-[#1E2132] text-paper",
   echo: "on-dark bg-[#101326] text-paper",
   maze: "on-dark bg-[#080B14] text-paper",
   ripples: onInk,

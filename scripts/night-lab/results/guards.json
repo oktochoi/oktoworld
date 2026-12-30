@@ -1,0 +1,128 @@
+[
+ {
+  "level": "easy",
+  "skill": 0,
+  "survived": 0,
+  "found": 0,
+  "missed": 5.2
+ },
+ {
+  "level": "easy",
+  "skill": 0.3,
+  "survived": 99.5,
+  "found": 10,
+  "missed": 1.7
+ },
+ {
+  "level": "easy",
+  "skill": 0.5,
+  "survived": 100,
+  "found": 11.1,
+  "missed": 0.9
+ },
+ {
+  "level": "easy",
+  "skill": 0.7,
+  "survived": 100,
+  "found": 11.7,
+  "missed": 0.4
+ },
+ {
+  "level": "easy",
+  "skill": 0.85,
+  "survived": 100,
+  "found": 11.9,
+  "missed": 0.2
+ },
+ {
+  "level": "easy",
+  "skill": 1,
+  "survived": 100,
+  "found": 12,
+  "missed": 0.2
+ },
+ {
+  "level": "normal",
+  "skill": 0,
+  "survived": 0,
+  "found": 0,
+  "missed": 4.4
+ },
+ {
+  "level": "normal",
+  "skill": 0.3,
+  "survived": 31.5,
+  "found": 11.4,
+  "missed": 4.8
+ },
+ {
+  "level": "normal",
+  "skill": 0.5,
+  "survived": 86.5,
+  "found": 18,
+  "missed": 3.3
+ },
+ {
+  "level": "normal",
+  "skill": 0.7,
+  "survived": 98.5,
+  "found": 20.2,
+  "missed": 2.3
+ },
+ {
+  "level": "normal",
+  "skill": 0.85,
+  "survived": 99.5,
+  "found": 20.6,
+  "missed": 1.9
+ },
+ {
+  "level": "normal",
+  "skill": 1,
+  "survived": 100,
+  "found": 21,
+  "missed": 1.6
+ },
+ {
+  "level": "hard",
+  "skill": 0,
+  "survived": 0,
+  "found": 0,
+  "missed": 3.2
+ },
+ {
+  "level": "hard",
+  "skill": 0.3,
+  "survived": 0,
+  "found": 4.2,
+  "missed": 3.5
+ },
+ {
+  "level": "hard",
+  "skill": 0.5,
+  "survived": 17.5,
+  "found": 11,
+  "missed": 3.4
+ },
+ {
+  "level": "hard",
+  "skill": 0.7,
+  "survived": 59.5,
+  "found": 18,
+  "missed": 2.9
+ },
+ {
+  "level": "hard",
+  "skill": 0.85,
+  "survived": 79.5,
+  "found": 20.8,
+  "missed": 2.2
+ },
+ {
+  "level": "hard",
+  "skill": 1,
+  "survived": 95.5,
+  "found": 22.7,
+  "missed": 1.7
+ }
+]

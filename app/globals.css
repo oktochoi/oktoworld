@@ -176,6 +176,11 @@
   from { transform: translateY(18px); opacity: 0; }
 }
 
+/* NIGHT SHIFT: 녹화 표시. */
+@keyframes night-rec {
+  50% { opacity: 0; }
+}
+
 @keyframes match-in {
   from {
     opacity: 0;

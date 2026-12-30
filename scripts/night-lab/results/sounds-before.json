@@ -1,0 +1,5 @@
+{
+ "note": "소리 크기를 고치기 전에 browser.mjs sounds로 잰 값. loudest는 50ms 창 RMS의 최댓값(dBFS)",
+ "hum": -24.9, "drag": -51.3, "door": -48.8, "hum-off": -46.4, "steps": -50.1, "static": -37.1, "drip": -49.7, "knock": -45.7, "whisper": -47.6, "glass": -46.8, "paper": -45.3,
+ "ui:found": -29.7, "ui:wrong": -32.8, "ui:missed": -24.7, "ui:alarm": -31.6, "ui:lock": -46.2, "ui:cut": -29.3, "ui:end": -16.9
+}

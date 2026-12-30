@@ -1,0 +1,26 @@
+[
+ {
+  "name": "의자",
+  "weight": 1,
+  "expected": 21.98,
+  "drawn": 22.13
+ },
+ {
+  "name": "조명",
+  "weight": 1,
+  "expected": 21.98,
+  "drawn": 21.89
+ },
+ {
+  "name": "방문자",
+  "weight": 0.55,
+  "expected": 12.09,
+  "drawn": 12.06
+ },
+ {
+  "name": "멈춘 화면",
+  "weight": 2,
+  "expected": 43.96,
+  "drawn": 43.92
+ }
+]

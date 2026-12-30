@@ -7,6 +7,7 @@ export const bodies: Partial<
 > = {
   "ai/face-match": () => import("@/content/ai/face-match.mdx"),
   "tests/reaction-time": () => import("@/content/tests/reaction-time.mdx"),
+  "games/night-shift": () => import("@/content/games/night-shift.mdx"),
   "games/echo": () => import("@/content/games/echo.mdx"),
   "games/maze": () => import("@/content/games/maze.mdx"),
   "games/dont-move": () => import("@/content/games/dont-move.mdx"),
@@ -14,6 +15,16 @@ export const bodies: Partial<
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
   "lab/evolution": () => import("@/content/lab/evolution.mdx"),
   "lab/gravity": () => import("@/content/lab/gravity.mdx"),
+  "articles/change-blindness": () =>
+    import("@/content/articles/change-blindness.mdx"),
+  "articles/event-generation": () =>
+    import("@/content/articles/event-generation.mdx"),
+  "articles/cctv-shader": () =>
+    import("@/content/articles/cctv-shader.mdx"),
+  "articles/image-difference": () =>
+    import("@/content/articles/image-difference.mdx"),
+  "articles/spatial-audio": () =>
+    import("@/content/articles/spatial-audio.mdx"),
   "articles/bfs-and-dfs": () =>
     import("@/content/articles/bfs-and-dfs.mdx"),
   "articles/a-star-search": () =>

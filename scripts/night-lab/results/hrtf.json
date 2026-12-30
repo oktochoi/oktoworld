@@ -1,0 +1,116 @@
+{
+ "out": [
+  {
+   "azimuth": 0,
+   "itd": 0,
+   "woodworth": 0,
+   "ild500": 0,
+   "ild6000": 0
+  },
+  {
+   "azimuth": 15,
+   "itd": 211,
+   "woodworth": 133,
+   "ild500": 2.5,
+   "ild6000": 7.4
+  },
+  {
+   "azimuth": 30,
+   "itd": 396,
+   "woodworth": 261,
+   "ild500": 4,
+   "ild6000": 12.6
+  },
+  {
+   "azimuth": 45,
+   "itd": 550,
+   "woodworth": 381,
+   "ild500": 5,
+   "ild6000": 18.9
+  },
+  {
+   "azimuth": 60,
+   "itd": 679,
+   "woodworth": 488,
+   "ild500": 5.2,
+   "ild6000": 21.9
+  },
+  {
+   "azimuth": 75,
+   "itd": 760,
+   "woodworth": 580,
+   "ild500": 5.2,
+   "ild6000": 25
+  },
+  {
+   "azimuth": 90,
+   "itd": 784,
+   "woodworth": 656,
+   "ild500": 5.3,
+   "ild6000": 25.2
+  },
+  {
+   "azimuth": 120,
+   "itd": 695,
+   "woodworth": 488,
+   "ild500": 6,
+   "ild6000": 23.9
+  },
+  {
+   "azimuth": 180,
+   "itd": 0,
+   "woodworth": 0,
+   "ild500": 0,
+   "ild6000": 0
+  }
+ ],
+ "frontBack": [
+  {
+   "band": 500,
+   "near": 0.3,
+   "far": -0.5
+  },
+  {
+   "band": 1000,
+   "near": 1.4,
+   "far": 1
+  },
+  {
+   "band": 2000,
+   "near": -3.4,
+   "far": -1.2
+  },
+  {
+   "band": 4000,
+   "near": -8.5,
+   "far": -1.8
+  },
+  {
+   "band": 8000,
+   "near": -2.2,
+   "far": -0.1
+  }
+ ],
+ "distance": [
+  {
+   "far": 1,
+   "db": 0,
+   "formula": 0
+  },
+  {
+   "far": 2,
+   "db": -6.02,
+   "formula": -6.02
+  },
+  {
+   "far": 4,
+   "db": -12.04,
+   "formula": -12.04
+  },
+  {
+   "far": 8,
+   "db": -18.06,
+   "formula": -18.06
+  }
+ ]
+}

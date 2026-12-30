@@ -1,0 +1,110 @@
+{
+ "easy": {
+  "rules": {
+   "nights": 2000,
+   "perNight": 12.1,
+   "sameCamera": 0,
+   "sameKind": 2.2,
+   "repeatPerNight": 0,
+   "gapMedian": 27.2,
+   "busiest40s": {
+    "mean": 2.24,
+    "max": 3
+   },
+   "longestSilence": {
+    "mean": 37.2,
+    "max": 42.2
+   },
+   "nightsWithin3s": 0
+  },
+  "loose": {
+   "nights": 2000,
+   "perNight": 12.1,
+   "sameCamera": 24.6,
+   "sameKind": 10.3,
+   "repeatPerNight": 0.86,
+   "gapMedian": 17.6,
+   "busiest40s": {
+    "mean": 4.16,
+    "max": 8
+   },
+   "longestSilence": {
+    "mean": 74.1,
+    "max": 184.1
+   },
+   "nightsWithin3s": 74.3
+  }
+ },
+ "normal": {
+  "rules": {
+   "nights": 2000,
+   "perNight": 19.6,
+   "sameCamera": 0,
+   "sameKind": 3,
+   "repeatPerNight": 0,
+   "gapMedian": 22.7,
+   "busiest40s": {
+    "mean": 3,
+    "max": 4
+   },
+   "longestSilence": {
+    "mean": 33.5,
+    "max": 37.5
+   },
+   "nightsWithin3s": 1.9
+  },
+  "loose": {
+   "nights": 2000,
+   "perNight": 19.6,
+   "sameCamera": 16.8,
+   "sameKind": 10.9,
+   "repeatPerNight": 1.72,
+   "gapMedian": 15.1,
+   "busiest40s": {
+    "mean": 4.96,
+    "max": 9
+   },
+   "longestSilence": {
+    "mean": 75.5,
+    "max": 187.7
+   },
+   "nightsWithin3s": 92.9
+  }
+ },
+ "hard": {
+  "rules": {
+   "nights": 2000,
+   "perNight": 21.6,
+   "sameCamera": 0,
+   "sameKind": 3.6,
+   "repeatPerNight": 0,
+   "gapMedian": 26.4,
+   "busiest40s": {
+    "mean": 2.61,
+    "max": 4
+   },
+   "longestSilence": {
+    "mean": 37.7,
+    "max": 41.6
+   },
+   "nightsWithin3s": 2.9
+  },
+  "loose": {
+   "nights": 2000,
+   "perNight": 21.6,
+   "sameCamera": 12.7,
+   "sameKind": 11.9,
+   "repeatPerNight": 1.64,
+   "gapMedian": 17.5,
+   "busiest40s": {
+    "mean": 4.76,
+    "max": 9
+   },
+   "longestSilence": {
+    "mean": 90.5,
+    "max": 219.6
+   },
+   "nightsWithin3s": 92
+  }
+ }
+}

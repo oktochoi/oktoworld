@@ -1,0 +1,110 @@
+{
+ "perNight": 21.7,
+ "thirds": [
+  6.18,
+  7.48,
+  7.99
+ ],
+ "kinds": [
+  {
+   "kind": "move",
+   "listed": 24,
+   "share": 16.7
+  },
+  {
+   "kind": "gone",
+   "listed": 19,
+   "share": 14.8
+  },
+  {
+   "kind": "light",
+   "listed": 16,
+   "share": 13.4
+  },
+  {
+   "kind": "text",
+   "listed": 8,
+   "share": 9.7
+  },
+  {
+   "kind": "door",
+   "listed": 11,
+   "share": 9.6
+  },
+  {
+   "kind": "extra",
+   "listed": 11,
+   "share": 8.5
+  },
+  {
+   "kind": "intruder",
+   "listed": 14,
+   "share": 8.2
+  },
+  {
+   "kind": "camera",
+   "listed": 5,
+   "share": 7.2
+  },
+  {
+   "kind": "space",
+   "listed": 7,
+   "share": 5.4
+  },
+  {
+   "kind": "image",
+   "listed": 4,
+   "share": 5.1
+  },
+  {
+   "kind": "mirror",
+   "listed": 2,
+   "share": 1.5
+  }
+ ],
+ "never": [],
+ "rarest": [
+  [
+   "entrance/visitor",
+   322
+  ],
+  [
+   "office/photo-empty",
+   420
+  ],
+  [
+   "office/sitter",
+   422
+  ],
+  [
+   "hallway/walker",
+   435
+  ],
+  [
+   "office/chairs-turn",
+   441
+  ]
+ ],
+ "commonest": [
+  [
+   "office/screens-guard",
+   5000
+  ],
+  [
+   "any/freeze",
+   1824
+  ],
+  [
+   "any/static",
+   1807
+  ],
+  [
+   "any/mirror",
+   1515
+  ],
+  [
+   "any/label",
+   1427
+  ]
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "frames": 135,
+ "basesKB": 345,
+ "patchesKB": 1742,
+ "wholeKB": 4818,
+ "noise": [
+  {
+   "sigma": 0,
+   "kb": 30
+  },
+  {
+   "sigma": 2,
+   "kb": 32.5
+  },
+  {
+   "sigma": 4,
+   "kb": 62.8
+  },
+  {
+   "sigma": 8,
+   "kb": 182
+  },
+  {
+   "sigma": 12,
+   "kb": 266.4
+  }
+ ]
+}

@@ -40,3 +40,10 @@ export const JankProbe = dynamic(() => import("./motion/jank-probe").then((mod) 
 export const NoiseMeter = dynamic(() => import("./motion/noise-meter").then((mod) => mod.NoiseMeter));
 export const RuleProbe = dynamic(() => import("./motion/rule-probe").then((mod) => mod.RuleProbe));
 export const DrawProbe = dynamic(() => import("./random-numbers/draw-probe").then((mod) => mod.DrawProbe));
+export const SwapProbe = dynamic(() => import("./night/swap-probe").then((mod) => mod.SwapProbe));
+export const PlanProbe = dynamic(() => import("./night/plan-probe").then((mod) => mod.PlanProbe));
+export const WeightProbe = dynamic(() => import("./night/plan-probe").then((mod) => mod.WeightProbe));
+export const CctvProbe = dynamic(() => import("./night/cctv-probe").then((mod) => mod.CctvProbe));
+export const CompareProbe = dynamic(() => import("./night/diff-probe").then((mod) => mod.CompareProbe));
+export const MorphProbe = dynamic(() => import("./night/diff-probe").then((mod) => mod.MorphProbe));
+export const PanProbe = dynamic(() => import("./night/pan-probe").then((mod) => mod.PanProbe));

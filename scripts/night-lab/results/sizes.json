@@ -1,0 +1,1056 @@
+{
+ "count": 116,
+ "median": {
+  "changed": 1.739,
+  "mse": 39.16
+ },
+ "under1percent": 44,
+ "rankMseSsim": 0.918,
+ "rankMseChanged": 0.892,
+ "rows": [
+  {
+   "id": "entrance/visitor-1",
+   "name": "방문자",
+   "kind": "intruder",
+   "changed": 0.048,
+   "mse": 1.23,
+   "psnr": 47.2,
+   "ssim": 0.9932
+  },
+  {
+   "id": "entrance/visitor-2",
+   "name": "방문자",
+   "kind": "intruder",
+   "changed": 0.241,
+   "mse": 2.26,
+   "psnr": 44.6,
+   "ssim": 0.9919
+  },
+  {
+   "id": "hallway/exit-text",
+   "name": "출구 없음",
+   "kind": "text",
+   "changed": 0.1,
+   "mse": 2.74,
+   "psnr": 43.8,
+   "ssim": 0.9934
+  },
+  {
+   "id": "parking/barrier-up",
+   "name": "열린 차단기",
+   "kind": "door",
+   "changed": 0.12,
+   "mse": 2.76,
+   "psnr": 43.7,
+   "ssim": 0.9909
+  },
+  {
+   "id": "parking/stair-man",
+   "name": "계단실의 사람",
+   "kind": "intruder",
+   "changed": 0.195,
+   "mse": 3.63,
+   "psnr": 42.5,
+   "ssim": 0.9915
+  },
+  {
+   "id": "hallway/walker-1",
+   "name": "걸어오는 사람",
+   "kind": "intruder",
+   "changed": 0.172,
+   "mse": 3.81,
+   "psnr": 42.3,
+   "ssim": 0.9919
+  },
+  {
+   "id": "entrance/extra-guard",
+   "name": "또 하나의 경비실",
+   "kind": "space",
+   "changed": 0.199,
+   "mse": 4.51,
+   "psnr": 41.6,
+   "ssim": 0.9923
+  },
+  {
+   "id": "laboratory/hazard-text",
+   "name": "나가지 마시오",
+   "kind": "text",
+   "changed": 0.295,
+   "mse": 4.61,
+   "psnr": 41.5,
+   "ssim": 0.989
+  },
+  {
+   "id": "parking/behind-pillar",
+   "name": "기둥 뒤의 사람",
+   "kind": "intruder",
+   "changed": 0.267,
+   "mse": 4.92,
+   "psnr": 41.2,
+   "ssim": 0.9904
+  },
+  {
+   "id": "hallway/vent-open",
+   "name": "떨어진 환풍구 덮개",
+   "kind": "move",
+   "changed": 0.249,
+   "mse": 5.05,
+   "psnr": 41.1,
+   "ssim": 0.9909
+  },
+  {
+   "id": "lobby/visitor-outside",
+   "name": "유리문 밖의 사람",
+   "kind": "intruder",
+   "changed": 0.406,
+   "mse": 5.39,
+   "psnr": 40.8,
+   "ssim": 0.988
+  },
+  {
+   "id": "cafeteria/kitchen-open",
+   "name": "열린 주방",
+   "kind": "door",
+   "changed": 0.714,
+   "mse": 5.67,
+   "psnr": 40.6,
+   "ssim": 0.9862
+  },
+  {
+   "id": "parking/car-gone",
+   "name": "빠져나간 차",
+   "kind": "gone",
+   "changed": 0.671,
+   "mse": 5.79,
+   "psnr": 40.5,
+   "ssim": 0.9894
+  },
+  {
+   "id": "lobby/footprints",
+   "name": "젖은 발자국",
+   "kind": "extra",
+   "changed": 0.157,
+   "mse": 5.81,
+   "psnr": 40.5,
+   "ssim": 0.9892
+  },
+  {
+   "id": "office/photo-empty",
+   "name": "아무도 없는 단체 사진",
+   "kind": "gone",
+   "changed": 0.578,
+   "mse": 7.25,
+   "psnr": 39.5,
+   "ssim": 0.989
+  },
+  {
+   "id": "office/board-text",
+   "name": "보고 있다",
+   "kind": "text",
+   "changed": 0.777,
+   "mse": 7.63,
+   "psnr": 39.3,
+   "ssim": 0.9829
+  },
+  {
+   "id": "cafeteria/menu-you",
+   "name": "이번 주 식단",
+   "kind": "text",
+   "changed": 0.189,
+   "mse": 7.7,
+   "psnr": 39.3,
+   "ssim": 0.9911
+  },
+  {
+   "id": "storage/ladder-gone",
+   "name": "사라진 사다리",
+   "kind": "gone",
+   "changed": 0.891,
+   "mse": 7.72,
+   "psnr": 39.3,
+   "ssim": 0.9811
+  },
+  {
+   "id": "office/photo-gone",
+   "name": "떼어 간 액자",
+   "kind": "gone",
+   "changed": 0.887,
+   "mse": 8.16,
+   "psnr": 39,
+   "ssim": 0.986
+  },
+  {
+   "id": "entrance/umbrellas",
+   "name": "펼쳐진 우산",
+   "kind": "extra",
+   "changed": 1.543,
+   "mse": 8.72,
+   "psnr": 38.7,
+   "ssim": 0.9858
+  },
+  {
+   "id": "hallway/extinguisher-gone",
+   "name": "사라진 소화기",
+   "kind": "gone",
+   "changed": 0.529,
+   "mse": 9.14,
+   "psnr": 38.5,
+   "ssim": 0.9901
+  },
+  {
+   "id": "parking/cart",
+   "name": "유모차",
+   "kind": "extra",
+   "changed": 0.392,
+   "mse": 9.81,
+   "psnr": 38.2,
+   "ssim": 0.9892
+  },
+  {
+   "id": "hallway/walker-2",
+   "name": "걸어오는 사람",
+   "kind": "intruder",
+   "changed": 0.593,
+   "mse": 9.82,
+   "psnr": 38.2,
+   "ssim": 0.9886
+  },
+  {
+   "id": "lobby/notice-stay",
+   "name": "아직 있음",
+   "kind": "text",
+   "changed": 0.286,
+   "mse": 9.89,
+   "psnr": 38.2,
+   "ssim": 0.9886
+  },
+  {
+   "id": "laboratory/suits-turn",
+   "name": "돌아선 보호복",
+   "kind": "move",
+   "changed": 0.304,
+   "mse": 10.08,
+   "psnr": 38.1,
+   "ssim": 0.9884
+  },
+  {
+   "id": "office/sitter",
+   "name": "야근하는 사람",
+   "kind": "intruder",
+   "changed": 0.739,
+   "mse": 13.23,
+   "psnr": 36.9,
+   "ssim": 0.9873
+  },
+  {
+   "id": "laboratory/monitor-eye",
+   "name": "눈이 비친 화면",
+   "kind": "text",
+   "changed": 0.16,
+   "mse": 14.01,
+   "psnr": 36.7,
+   "ssim": 0.9903
+  },
+  {
+   "id": "office/window-figure",
+   "name": "2층 창밖의 사람",
+   "kind": "intruder",
+   "changed": 1.739,
+   "mse": 14.04,
+   "psnr": 36.7,
+   "ssim": 0.9869
+  },
+  {
+   "id": "hallway/wheelchair",
+   "name": "빈 휠체어",
+   "kind": "extra",
+   "changed": 0.813,
+   "mse": 14.34,
+   "psnr": 36.6,
+   "ssim": 0.9865
+  },
+  {
+   "id": "storage/heads",
+   "name": "바닥에 놓인 머리",
+   "kind": "extra",
+   "changed": 0.358,
+   "mse": 14.57,
+   "psnr": 36.5,
+   "ssim": 0.9882
+  },
+  {
+   "id": "lobby/visitor-seat",
+   "name": "기다리는 사람",
+   "kind": "intruder",
+   "changed": 0.674,
+   "mse": 14.7,
+   "psnr": 36.5,
+   "ssim": 0.9835
+  },
+  {
+   "id": "storage/mannequin-gone",
+   "name": "머리 없는 마네킹의 외출",
+   "kind": "gone",
+   "changed": 0.472,
+   "mse": 15.08,
+   "psnr": 36.3,
+   "ssim": 0.9893
+  },
+  {
+   "id": "storage/mannequin-turn",
+   "name": "돌아본 마네킹",
+   "kind": "move",
+   "changed": 0.415,
+   "mse": 15.52,
+   "psnr": 36.2,
+   "ssim": 0.9882
+  },
+  {
+   "id": "storage/lurker",
+   "name": "구석에 선 사람",
+   "kind": "intruder",
+   "changed": 1.845,
+   "mse": 16.72,
+   "psnr": 35.9,
+   "ssim": 0.9758
+  },
+  {
+   "id": "laboratory/case-empty",
+   "name": "비워진 약품장",
+   "kind": "gone",
+   "changed": 0.945,
+   "mse": 17.48,
+   "psnr": 35.7,
+   "ssim": 0.9825
+  },
+  {
+   "id": "entrance/seat-block",
+   "name": "문 앞의 의자",
+   "kind": "move",
+   "changed": 0.929,
+   "mse": 18.24,
+   "psnr": 35.5,
+   "ssim": 0.9832
+  },
+  {
+   "id": "entrance/boiler-open",
+   "name": "열린 보일러실",
+   "kind": "door",
+   "changed": 1.966,
+   "mse": 21.31,
+   "psnr": 34.8,
+   "ssim": 0.9843
+  },
+  {
+   "id": "laboratory/suit-gone",
+   "name": "한 벌 모자란 보호복",
+   "kind": "gone",
+   "changed": 0.657,
+   "mse": 22.12,
+   "psnr": 34.7,
+   "ssim": 0.9868
+  },
+  {
+   "id": "entrance/alarm-off",
+   "name": "꺼진 비상등",
+   "kind": "light",
+   "changed": 2.112,
+   "mse": 22.12,
+   "psnr": 34.7,
+   "ssim": 0.9771
+  },
+  {
+   "id": "storage/door",
+   "name": "창고의 새 문",
+   "kind": "space",
+   "changed": 1.817,
+   "mse": 22.76,
+   "psnr": 34.6,
+   "ssim": 0.9847
+  },
+  {
+   "id": "entrance/walled",
+   "name": "막다른 복도",
+   "kind": "space",
+   "changed": 2.359,
+   "mse": 23.41,
+   "psnr": 34.4,
+   "ssim": 0.981
+  },
+  {
+   "id": "entrance/pad-green",
+   "name": "풀린 도어락",
+   "kind": "door",
+   "changed": 1.241,
+   "mse": 23.86,
+   "psnr": 34.4,
+   "ssim": 0.9835
+  },
+  {
+   "id": "entrance/sticker-text",
+   "name": "너를 녹화 중",
+   "kind": "text",
+   "changed": 0.462,
+   "mse": 25.49,
+   "psnr": 34.1,
+   "ssim": 0.9904
+  },
+  {
+   "id": "storage/cart-tipped",
+   "name": "쓰러진 손수레",
+   "kind": "move",
+   "changed": 3.526,
+   "mse": 26.93,
+   "psnr": 33.8,
+   "ssim": 0.9648
+  },
+  {
+   "id": "entrance/rule-gone",
+   "name": "사라진 근무 수칙",
+   "kind": "gone",
+   "changed": 0.498,
+   "mse": 27.2,
+   "psnr": 33.8,
+   "ssim": 0.9866
+  },
+  {
+   "id": "cafeteria/diner",
+   "name": "식사하는 사람",
+   "kind": "intruder",
+   "changed": 1.086,
+   "mse": 28.29,
+   "psnr": 33.6,
+   "ssim": 0.9817
+  },
+  {
+   "id": "lobby/elevator-open",
+   "name": "아무도 부르지 않은 승강기",
+   "kind": "door",
+   "changed": 1.412,
+   "mse": 28.43,
+   "psnr": 33.6,
+   "ssim": 0.98
+  },
+  {
+   "id": "parking/pillar-gone",
+   "name": "사라진 기둥",
+   "kind": "space",
+   "changed": 0.99,
+   "mse": 28.77,
+   "psnr": 33.5,
+   "ssim": 0.985
+  },
+  {
+   "id": "cafeteria/server",
+   "name": "배식하는 사람",
+   "kind": "intruder",
+   "changed": 0.606,
+   "mse": 29.78,
+   "psnr": 33.4,
+   "ssim": 0.987
+  },
+  {
+   "id": "storage/shelf-empty",
+   "name": "빈 선반",
+   "kind": "gone",
+   "changed": 4.197,
+   "mse": 30.55,
+   "psnr": 33.3,
+   "ssim": 0.9544
+  },
+  {
+   "id": "cafeteria/vend-empty",
+   "name": "텅 빈 자판기",
+   "kind": "gone",
+   "changed": 0.568,
+   "mse": 30.68,
+   "psnr": 33.3,
+   "ssim": 0.9879
+  },
+  {
+   "id": "lobby/plants-dead",
+   "name": "하룻밤 새 시든 화분",
+   "kind": "move",
+   "changed": 1.566,
+   "mse": 32.22,
+   "psnr": 33,
+   "ssim": 0.9774
+  },
+  {
+   "id": "hallway/extra-door",
+   "name": "일곱 번째 문",
+   "kind": "space",
+   "changed": 1.128,
+   "mse": 33.27,
+   "psnr": 32.9,
+   "ssim": 0.9835
+  },
+  {
+   "id": "hallway/cart-near",
+   "name": "다가온 손수레",
+   "kind": "move",
+   "changed": 1.755,
+   "mse": 33.66,
+   "psnr": 32.9,
+   "ssim": 0.9802
+  },
+  {
+   "id": "storage/mannequin-point",
+   "name": "가리키는 마네킹",
+   "kind": "move",
+   "changed": 0.708,
+   "mse": 33.91,
+   "psnr": 32.8,
+   "ssim": 0.9853
+  },
+  {
+   "id": "lobby/plant-gone",
+   "name": "비어 있는 화분 자리",
+   "kind": "gone",
+   "changed": 1.273,
+   "mse": 36.38,
+   "psnr": 32.5,
+   "ssim": 0.9811
+  },
+  {
+   "id": "entrance/visitor-3",
+   "name": "방문자",
+   "kind": "intruder",
+   "changed": 2.181,
+   "mse": 37.79,
+   "psnr": 32.4,
+   "ssim": 0.9829
+  },
+  {
+   "id": "laboratory/door-open",
+   "name": "열린 실험실 문",
+   "kind": "door",
+   "changed": 2.938,
+   "mse": 38.65,
+   "psnr": 32.3,
+   "ssim": 0.969
+  },
+  {
+   "id": "parking/lane-man",
+   "name": "통로에 선 사람",
+   "kind": "intruder",
+   "changed": 0.773,
+   "mse": 39.16,
+   "psnr": 32.2,
+   "ssim": 0.986
+  },
+  {
+   "id": "hallway/door-ajar",
+   "name": "조금 열린 302호",
+   "kind": "door",
+   "changed": 2.921,
+   "mse": 42.06,
+   "psnr": 31.9,
+   "ssim": 0.9718
+  },
+  {
+   "id": "laboratory/machine-gone",
+   "name": "치워진 장비",
+   "kind": "gone",
+   "changed": 0.591,
+   "mse": 42.5,
+   "psnr": 31.8,
+   "ssim": 0.9859
+  },
+  {
+   "id": "parking/car-lights",
+   "name": "켜진 전조등",
+   "kind": "light",
+   "changed": 4.196,
+   "mse": 43.34,
+   "psnr": 31.8,
+   "ssim": 0.9687
+  },
+  {
+   "id": "office/chair-desk",
+   "name": "책상 위의 의자",
+   "kind": "move",
+   "changed": 2.399,
+   "mse": 44.15,
+   "psnr": 31.7,
+   "ssim": 0.9664
+  },
+  {
+   "id": "parking/cones",
+   "name": "겹쳐 쌓인 고깔",
+   "kind": "move",
+   "changed": 0.954,
+   "mse": 46.86,
+   "psnr": 31.4,
+   "ssim": 0.9813
+  },
+  {
+   "id": "laboratory/flask-glow",
+   "name": "빛나는 플라스크",
+   "kind": "light",
+   "changed": 2.405,
+   "mse": 46.87,
+   "psnr": 31.4,
+   "ssim": 0.9785
+  },
+  {
+   "id": "storage/ladder-mid",
+   "name": "홀로 선 사다리",
+   "kind": "move",
+   "changed": 4.329,
+   "mse": 49.89,
+   "psnr": 31.2,
+   "ssim": 0.952
+  },
+  {
+   "id": "laboratory/stools-gone",
+   "name": "사라진 의자",
+   "kind": "gone",
+   "changed": 1.817,
+   "mse": 53.93,
+   "psnr": 30.8,
+   "ssim": 0.9742
+  },
+  {
+   "id": "lobby/bench-gone",
+   "name": "치워진 대기 의자",
+   "kind": "gone",
+   "changed": 2.092,
+   "mse": 57.34,
+   "psnr": 30.5,
+   "ssim": 0.9759
+  },
+  {
+   "id": "lobby/chair-turn-1",
+   "name": "돌아앉는 의자",
+   "kind": "move",
+   "changed": 1.155,
+   "mse": 59.84,
+   "psnr": 30.4,
+   "ssim": 0.9784
+  },
+  {
+   "id": "hallway/walled",
+   "name": "막힌 복도",
+   "kind": "space",
+   "changed": 4.49,
+   "mse": 60.77,
+   "psnr": 30.3,
+   "ssim": 0.9676
+  },
+  {
+   "id": "laboratory/technician",
+   "name": "실험하는 사람",
+   "kind": "intruder",
+   "changed": 0.731,
+   "mse": 61.49,
+   "psnr": 30.2,
+   "ssim": 0.9856
+  },
+  {
+   "id": "office/door-open",
+   "name": "열린 행정실 문",
+   "kind": "door",
+   "changed": 2.9,
+   "mse": 69.18,
+   "psnr": 29.7,
+   "ssim": 0.9671
+  },
+  {
+   "id": "lobby/chair-turn-2",
+   "name": "돌아앉는 의자",
+   "kind": "move",
+   "changed": 1.587,
+   "mse": 70.55,
+   "psnr": 29.6,
+   "ssim": 0.9755
+  },
+  {
+   "id": "laboratory/ceiling-gap",
+   "name": "천장에 선 사람",
+   "kind": "intruder",
+   "changed": 1.68,
+   "mse": 72.49,
+   "psnr": 29.5,
+   "ssim": 0.9773
+  },
+  {
+   "id": "cafeteria/trays",
+   "name": "차려진 식판",
+   "kind": "extra",
+   "changed": 1.226,
+   "mse": 85.81,
+   "psnr": 28.8,
+   "ssim": 0.9783
+  },
+  {
+   "id": "office/chairs-turn",
+   "name": "이쪽을 보는 의자들",
+   "kind": "move",
+   "changed": 3.64,
+   "mse": 86.07,
+   "psnr": 28.8,
+   "ssim": 0.9553
+  },
+  {
+   "id": "cafeteria/stacked",
+   "name": "탁자 위의 의자들",
+   "kind": "move",
+   "changed": 5.035,
+   "mse": 87.24,
+   "psnr": 28.7,
+   "ssim": 0.9416
+  },
+  {
+   "id": "hallway/walker-3",
+   "name": "걸어오는 사람",
+   "kind": "intruder",
+   "changed": 3.734,
+   "mse": 88.53,
+   "psnr": 28.7,
+   "ssim": 0.9721
+  },
+  {
+   "id": "storage/mannequin-near",
+   "name": "다가온 마네킹",
+   "kind": "move",
+   "changed": 2.911,
+   "mse": 96.16,
+   "psnr": 28.3,
+   "ssim": 0.9647
+  },
+  {
+   "id": "laboratory/suit-walk",
+   "name": "걸어 나온 보호복",
+   "kind": "move",
+   "changed": 3.195,
+   "mse": 96.83,
+   "psnr": 28.3,
+   "ssim": 0.9662
+  },
+  {
+   "id": "office/screens-guard",
+   "name": "경비실이 나오는 모니터",
+   "kind": "text",
+   "changed": 1.452,
+   "mse": 98,
+   "psnr": 28.2,
+   "ssim": 0.9794
+  },
+  {
+   "id": "cafeteria/seats-face",
+   "name": "모두 이쪽을 보는 자리",
+   "kind": "move",
+   "changed": 5.414,
+   "mse": 101.85,
+   "psnr": 28.1,
+   "ssim": 0.9359
+  },
+  {
+   "id": "lobby/chair-turn-3",
+   "name": "돌아앉는 의자",
+   "kind": "move",
+   "changed": 1.677,
+   "mse": 108.77,
+   "psnr": 27.8,
+   "ssim": 0.9756
+  },
+  {
+   "id": "cafeteria/seats-gone",
+   "name": "의자 없는 식당",
+   "kind": "gone",
+   "changed": 5.127,
+   "mse": 112.11,
+   "psnr": 27.6,
+   "ssim": 0.9457
+  },
+  {
+   "id": "storage/sheet-tall",
+   "name": "자라난 천",
+   "kind": "move",
+   "changed": 2.998,
+   "mse": 127.61,
+   "psnr": 27.1,
+   "ssim": 0.9665
+  },
+  {
+   "id": "laboratory/case-open",
+   "name": "열린 약품장",
+   "kind": "door",
+   "changed": 6.715,
+   "mse": 128.49,
+   "psnr": 27,
+   "ssim": 0.9448
+  },
+  {
+   "id": "cafeteria/table-hang",
+   "name": "천장에 붙은 탁자",
+   "kind": "move",
+   "changed": 4.903,
+   "mse": 130.08,
+   "psnr": 27,
+   "ssim": 0.9465
+  },
+  {
+   "id": "lobby/chair-door",
+   "name": "마중 나간 의자",
+   "kind": "move",
+   "changed": 2.112,
+   "mse": 134.5,
+   "psnr": 26.8,
+   "ssim": 0.9714
+  },
+  {
+   "id": "storage/sheet-gone",
+   "name": "천 아래 있던 것",
+   "kind": "gone",
+   "changed": 2.102,
+   "mse": 138.53,
+   "psnr": 26.7,
+   "ssim": 0.9782
+  },
+  {
+   "id": "office/desk-gone",
+   "name": "빈자리",
+   "kind": "gone",
+   "changed": 6.536,
+   "mse": 142.03,
+   "psnr": 26.6,
+   "ssim": 0.9389
+  },
+  {
+   "id": "hallway/doors-all",
+   "name": "모두 열린 문",
+   "kind": "door",
+   "changed": 10.154,
+   "mse": 146.74,
+   "psnr": 26.5,
+   "ssim": 0.9265
+  },
+  {
+   "id": "parking/car-extra",
+   "name": "번호 없는 차",
+   "kind": "extra",
+   "changed": 1.632,
+   "mse": 154.39,
+   "psnr": 26.2,
+   "ssim": 0.9779
+  },
+  {
+   "id": "laboratory/stools-line",
+   "name": "줄 선 의자",
+   "kind": "move",
+   "changed": 4.378,
+   "mse": 161.43,
+   "psnr": 26.1,
+   "ssim": 0.9444
+  },
+  {
+   "id": "cafeteria/table-gone",
+   "name": "사라진 탁자",
+   "kind": "gone",
+   "changed": 7.613,
+   "mse": 181.37,
+   "psnr": 25.5,
+   "ssim": 0.9314
+  },
+  {
+   "id": "cafeteria/fridge-open",
+   "name": "열린 냉장고",
+   "kind": "door",
+   "changed": 4.219,
+   "mse": 186.5,
+   "psnr": 25.4,
+   "ssim": 0.9587
+  },
+  {
+   "id": "parking/car-turned",
+   "name": "길을 막은 차",
+   "kind": "move",
+   "changed": 4.415,
+   "mse": 256.36,
+   "psnr": 24,
+   "ssim": 0.9564
+  },
+  {
+   "id": "laboratory/gurney",
+   "name": "천을 덮은 침대",
+   "kind": "extra",
+   "changed": 7.586,
+   "mse": 269.72,
+   "psnr": 23.8,
+   "ssim": 0.9533
+  },
+  {
+   "id": "office/papers-floor",
+   "name": "흩어진 서류",
+   "kind": "extra",
+   "changed": 5.157,
+   "mse": 277.88,
+   "psnr": 23.7,
+   "ssim": 0.9353
+  },
+  {
+   "id": "office/chairs-wall",
+   "name": "벽을 보고 선 의자들",
+   "kind": "move",
+   "changed": 8.408,
+   "mse": 283.74,
+   "psnr": 23.6,
+   "ssim": 0.927
+  },
+  {
+   "id": "storage/mannequins",
+   "name": "늘어난 마네킹",
+   "kind": "extra",
+   "changed": 6.02,
+   "mse": 299.28,
+   "psnr": 23.4,
+   "ssim": 0.9267
+  },
+  {
+   "id": "cafeteria/vend-off",
+   "name": "꺼진 자판기",
+   "kind": "light",
+   "changed": 3.063,
+   "mse": 402.31,
+   "psnr": 22.1,
+   "ssim": 0.9602
+  },
+  {
+   "id": "entrance/shadow",
+   "name": "붉은 그림자",
+   "kind": "mirror",
+   "changed": 27.222,
+   "mse": 422.11,
+   "psnr": 21.9,
+   "ssim": 0.8736
+  },
+  {
+   "id": "office/daylight",
+   "name": "한밤의 노을",
+   "kind": "space",
+   "changed": 36.421,
+   "mse": 464.69,
+   "psnr": 21.5,
+   "ssim": 0.9112
+  },
+  {
+   "id": "hallway/lights-out",
+   "name": "꺼진 복도 안쪽",
+   "kind": "light",
+   "changed": 31.884,
+   "mse": 778.35,
+   "psnr": 19.2,
+   "ssim": 0.8618
+  },
+  {
+   "id": "office/cartons",
+   "name": "쌓인 상자",
+   "kind": "extra",
+   "changed": 14.394,
+   "mse": 844.47,
+   "psnr": 18.9,
+   "ssim": 0.9249
+  },
+  {
+   "id": "hallway/shadow-only",
+   "name": "주인 없는 그림자",
+   "kind": "mirror",
+   "changed": 75.931,
+   "mse": 1070.14,
+   "psnr": 17.8,
+   "ssim": 0.8178
+  },
+  {
+   "id": "storage/red-light",
+   "name": "붉은 전구",
+   "kind": "light",
+   "changed": 68.579,
+   "mse": 1081.29,
+   "psnr": 17.8,
+   "ssim": 0.6389
+  },
+  {
+   "id": "parking/red-light",
+   "name": "붉은 주차장",
+   "kind": "light",
+   "changed": 71.806,
+   "mse": 2241.98,
+   "psnr": 14.6,
+   "ssim": 0.6315
+  },
+  {
+   "id": "storage/light-out",
+   "name": "꺼진 전구",
+   "kind": "light",
+   "changed": 75.902,
+   "mse": 2524.63,
+   "psnr": 14.1,
+   "ssim": 0.2157
+  },
+  {
+   "id": "entrance/light-out",
+   "name": "꺼진 문 앞",
+   "kind": "light",
+   "changed": 86.356,
+   "mse": 3088.72,
+   "psnr": 13.2,
+   "ssim": 0.1478
+  },
+  {
+   "id": "hallway/red-light",
+   "name": "붉은 복도",
+   "kind": "light",
+   "changed": 96.112,
+   "mse": 4135.66,
+   "psnr": 12,
+   "ssim": 0.4109
+  },
+  {
+   "id": "office/light-out",
+   "name": "꺼진 천장등",
+   "kind": "light",
+   "changed": 62.252,
+   "mse": 4213.29,
+   "psnr": 11.9,
+   "ssim": 0.4764
+  },
+  {
+   "id": "parking/lights-out",
+   "name": "꺼진 주차장",
+   "kind": "light",
+   "changed": 82.958,
+   "mse": 5263.34,
+   "psnr": 10.9,
+   "ssim": 0.2106
+  },
+  {
+   "id": "laboratory/lights-out",
+   "name": "꺼진 실험실",
+   "kind": "light",
+   "changed": 94.429,
+   "mse": 5598.29,
+   "psnr": 10.7,
+   "ssim": 0.3011
+  },
+  {
+   "id": "cafeteria/lights-out",
+   "name": "꺼진 식당",
+   "kind": "light",
+   "changed": 72.651,
+   "mse": 6142.76,
+   "psnr": 10.2,
+   "ssim": 0.3456
+  },
+  {
+   "id": "lobby/lights-out",
+   "name": "로비 소등",
+   "kind": "light",
+   "changed": 94.931,
+   "mse": 6992.54,
+   "psnr": 9.7,
+   "ssim": 0.1704
+  }
+ ]
+}

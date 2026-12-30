@@ -1,0 +1,302 @@
+{
+ "sigma": 6,
+ "scenes": 116,
+ "rows": [
+  {
+   "name": "문턱만",
+   "threshold": 6,
+   "found": 12.1,
+   "precision": 17.7,
+   "recall": 82.9,
+   "falseScenes": 100,
+   "falseBlobs": 1430,
+   "missed": 102
+  },
+  {
+   "name": "문턱만",
+   "threshold": 10,
+   "found": 12.1,
+   "precision": 21,
+   "recall": 72,
+   "falseScenes": 100,
+   "falseBlobs": 15158.9,
+   "missed": 102
+  },
+  {
+   "name": "문턱만",
+   "threshold": 14,
+   "found": 15.5,
+   "precision": 27.1,
+   "recall": 62.2,
+   "falseScenes": 100,
+   "falseBlobs": 14232.1,
+   "missed": 98
+  },
+  {
+   "name": "문턱만",
+   "threshold": 20,
+   "found": 41.4,
+   "precision": 45.5,
+   "recall": 50,
+   "falseScenes": 100,
+   "falseBlobs": 3680.6,
+   "missed": 68
+  },
+  {
+   "name": "문턱만",
+   "threshold": 28,
+   "found": 89.7,
+   "precision": 81.8,
+   "recall": 38.6,
+   "falseScenes": 100,
+   "falseBlobs": 199.4,
+   "missed": [
+    "lobby/footprints",
+    "hallway/exit-text",
+    "hallway/walker-1",
+    "office/photo-empty",
+    "office/sitter",
+    "cafeteria/menu-you",
+    "parking/barrier-up",
+    "parking/stair-man",
+    "laboratory/monitor-eye",
+    "entrance/extra-guard",
+    "entrance/visitor-1",
+    "entrance/visitor-2"
+   ]
+  },
+  {
+   "name": "문턱만",
+   "threshold": 40,
+   "found": 100,
+   "precision": 99.4,
+   "recall": 27.4,
+   "falseScenes": 38.8,
+   "falseBlobs": 0.5,
+   "missed": []
+  },
+  {
+   "name": "흐린 뒤 문턱",
+   "threshold": 6,
+   "found": 100,
+   "precision": 98.1,
+   "recall": 88.4,
+   "falseScenes": 100,
+   "falseBlobs": 15,
+   "missed": []
+  },
+  {
+   "name": "흐린 뒤 문턱",
+   "threshold": 10,
+   "found": 100,
+   "precision": 100,
+   "recall": 71,
+   "falseScenes": 11.2,
+   "falseBlobs": 0.1,
+   "missed": []
+  },
+  {
+   "name": "흐린 뒤 문턱",
+   "threshold": 14,
+   "found": 100,
+   "precision": 100,
+   "recall": 58.7,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": []
+  },
+  {
+   "name": "흐린 뒤 문턱",
+   "threshold": 20,
+   "found": 99.1,
+   "precision": 99.1,
+   "recall": 46,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "entrance/visitor-1"
+   ]
+  },
+  {
+   "name": "흐린 뒤 문턱",
+   "threshold": 28,
+   "found": 98.3,
+   "precision": 99.1,
+   "recall": 34.8,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "entrance/visitor-1",
+    "entrance/visitor-2"
+   ]
+  },
+  {
+   "name": "흐린 뒤 문턱",
+   "threshold": 40,
+   "found": 92.2,
+   "precision": 92.2,
+   "recall": 23.2,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "hallway/exit-text",
+    "office/board-text",
+    "cafeteria/kitchen-open",
+    "parking/barrier-up",
+    "laboratory/hazard-text",
+    "storage/ladder-gone",
+    "entrance/umbrellas",
+    "entrance/visitor-1",
+    "entrance/visitor-2"
+   ]
+  },
+  {
+   "name": "문턱과 열기·닫기",
+   "threshold": 6,
+   "found": 63.8,
+   "precision": 60.1,
+   "recall": 69.3,
+   "falseScenes": 100,
+   "falseBlobs": 209.7,
+   "missed": 42
+  },
+  {
+   "name": "문턱과 열기·닫기",
+   "threshold": 10,
+   "found": 100,
+   "precision": 97.5,
+   "recall": 54.9,
+   "falseScenes": 36.2,
+   "falseBlobs": 0.5,
+   "missed": []
+  },
+  {
+   "name": "문턱과 열기·닫기",
+   "threshold": 14,
+   "found": 99.1,
+   "precision": 98.4,
+   "recall": 46.7,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "entrance/visitor-1"
+   ]
+  },
+  {
+   "name": "문턱과 열기·닫기",
+   "threshold": 20,
+   "found": 99.1,
+   "precision": 99.1,
+   "recall": 38.3,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "entrance/visitor-1"
+   ]
+  },
+  {
+   "name": "문턱과 열기·닫기",
+   "threshold": 28,
+   "found": 99.1,
+   "precision": 99.1,
+   "recall": 30.1,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "entrance/visitor-1"
+   ]
+  },
+  {
+   "name": "문턱과 열기·닫기",
+   "threshold": 40,
+   "found": 91.4,
+   "precision": 91.4,
+   "recall": 21.3,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "hallway/vent-open",
+    "hallway/exit-text",
+    "office/board-text",
+    "cafeteria/kitchen-open",
+    "parking/stair-man",
+    "laboratory/hazard-text",
+    "storage/ladder-gone",
+    "entrance/umbrellas",
+    "entrance/visitor-1",
+    "entrance/visitor-2"
+   ]
+  },
+  {
+   "name": "흐리고 열고 닫고 작은 덩어리 버리기",
+   "threshold": 6,
+   "found": 100,
+   "precision": 99.9,
+   "recall": 89.9,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": []
+  },
+  {
+   "name": "흐리고 열고 닫고 작은 덩어리 버리기",
+   "threshold": 10,
+   "found": 100,
+   "precision": 100,
+   "recall": 72.1,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": []
+  },
+  {
+   "name": "흐리고 열고 닫고 작은 덩어리 버리기",
+   "threshold": 14,
+   "found": 99.1,
+   "precision": 99.1,
+   "recall": 59.7,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "entrance/visitor-1"
+   ]
+  },
+  {
+   "name": "흐리고 열고 닫고 작은 덩어리 버리기",
+   "threshold": 20,
+   "found": 98.3,
+   "precision": 98.3,
+   "recall": 46.4,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "office/board-text",
+    "entrance/visitor-1"
+   ]
+  },
+  {
+   "name": "흐리고 열고 닫고 작은 덩어리 버리기",
+   "threshold": 28,
+   "found": 95.7,
+   "precision": 95.7,
+   "recall": 35,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": [
+    "hallway/exit-text",
+    "office/board-text",
+    "parking/barrier-up",
+    "entrance/visitor-1",
+    "entrance/visitor-2"
+   ]
+  },
+  {
+   "name": "흐리고 열고 닫고 작은 덩어리 버리기",
+   "threshold": 40,
+   "found": 87.9,
+   "precision": 87.9,
+   "recall": 23.1,
+   "falseScenes": 0,
+   "falseBlobs": 0,
+   "missed": 14
+  }
+ ]
+}

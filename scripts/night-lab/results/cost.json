@@ -1,0 +1,12 @@
+{
+ "cpu": "Apple M4",
+ "node": "v26.15.1",
+ "ms": {
+  "mse": 0.17,
+  "ssim": 45.55,
+  "blur": 7.71,
+  "difference": 7.58,
+  "clean": 19.64,
+  "components": 0.44
+ }
+}

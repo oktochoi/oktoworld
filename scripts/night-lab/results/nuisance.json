@@ -1,0 +1,134 @@
+[
+ {
+  "room": "lobby",
+  "shift1px": {
+   "changed": 4.48,
+   "mse": 66.24
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0.01
+  },
+  "flicker": {
+   "changed": 51.09,
+   "mse": 1886.57,
+   "changedAfterGain": 74.49,
+   "mseAfterGain": 1466.83
+  }
+ },
+ {
+  "room": "hallway",
+  "shift1px": {
+   "changed": 3.8,
+   "mse": 49.95
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0.01
+  },
+  "flicker": {
+   "changed": 28.29,
+   "mse": 430.78,
+   "changedAfterGain": 44.95,
+   "mseAfterGain": 385.38
+  }
+ },
+ {
+  "room": "office",
+  "shift1px": {
+   "changed": 4.32,
+   "mse": 63.71
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0.01
+  }
+ },
+ {
+  "room": "cafeteria",
+  "shift1px": {
+   "changed": 6.15,
+   "mse": 78.97
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0
+  },
+  "flicker": {
+   "changed": 84.18,
+   "mse": 7519.16,
+   "changedAfterGain": 83,
+   "mseAfterGain": 8694.85
+  }
+ },
+ {
+  "room": "parking",
+  "shift1px": {
+   "changed": 2.34,
+   "mse": 43.2
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0
+  },
+  "flicker": {
+   "changed": 17.3,
+   "mse": 389.8,
+   "changedAfterGain": 26.17,
+   "mseAfterGain": 332.99
+  }
+ },
+ {
+  "room": "laboratory",
+  "shift1px": {
+   "changed": 3.79,
+   "mse": 45.35
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0.03
+  },
+  "flicker": {
+   "changed": 92.77,
+   "mse": 2095.86,
+   "changedAfterGain": 60.8,
+   "mseAfterGain": 1454.05
+  }
+ },
+ {
+  "room": "storage",
+  "shift1px": {
+   "changed": 3.01,
+   "mse": 26.37
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0
+  }
+ },
+ {
+  "room": "entrance",
+  "shift1px": {
+   "changed": 1.79,
+   "mse": 34.13
+  },
+  "aligned": {
+   "dx": -1,
+   "dy": 0,
+   "mse": 0
+  },
+  "flicker": {
+   "changed": 87.88,
+   "mse": 3278.58,
+   "changedAfterGain": 81.99,
+   "mseAfterGain": 4417.13
+  }
+ }
+]
