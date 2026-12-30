@@ -16,13 +16,13 @@ export function SearchBar() {
         autoComplete="off"
         enterKeyHint="search"
         placeholder="제목이나 주제로 찾기"
-        className="h-14 w-full rounded-control border border-ink bg-white pl-4 pr-16 text-base placeholder:text-muted-foreground"
+        className="h-12 w-full rounded-control border border-ink bg-white pl-4 pr-16 text-base placeholder:text-muted-foreground"
       />
       <Button
         type="submit"
         size="icon"
         aria-label="검색하기"
-        className="absolute right-1.5 top-1.5"
+        className="absolute right-0.5 top-0.5 rounded-[10px]"
       >
         <Search aria-hidden="true" />
       </Button>

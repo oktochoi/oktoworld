@@ -20,10 +20,9 @@ export const sampleEntries: readonly ContentEntry[] = [
   sample({
     category: "games",
     slug: "sample-sequence",
-    title: "순서 기억",
+    title: "짝 맞추기",
     artwork: "sequence",
     featuredOrder: 2,
-    minutes: 3,
   }),
   sample({
     category: "tests",
@@ -31,7 +30,6 @@ export const sampleEntries: readonly ContentEntry[] = [
     title: "색 구별",
     artwork: "hue",
     featuredOrder: 3,
-    minutes: 2,
   }),
   sample({
     category: "lab",

@@ -6,37 +6,31 @@ import { buttonVariants } from "@/components/ui/button";
 import { contentPath } from "@/lib/catalog/categories";
 import type { ContentEntry } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
-import { minutesLabel } from "./content-card";
 
 /** 홈에서 가장 큰 요소. 배너 전체가 링크 하나이고 버튼은 그 안의 표시다. */
 export function FeaturedBanner({ entry }: { entry: ContentEntry }) {
-  const minutes = minutesLabel(entry);
-
   return (
     <Link
       href={contentPath(entry)}
-      className="group grid overflow-hidden rounded-panel bg-blue text-white sm:min-h-[420px] sm:grid-cols-[1.05fr_1fr]"
+      className="group grid overflow-hidden rounded-panel bg-blue text-white grid-cols-[1fr_128px] sm:grid-cols-[1fr_300px] md:grid-cols-[1fr_340px]"
     >
-      <div className="flex flex-col items-start px-6 pt-7 sm:justify-center sm:py-12 sm:pr-4 md:pl-12">
+      <div className="flex flex-col items-start justify-center py-5 pl-5 sm:py-7 sm:pl-8">
         <Badge variant="inverse">대표 체험</Badge>
-        <h2 className="mt-4 text-[clamp(36px,5.6vw,64px)] font-extrabold leading-[1.12]">
+        <h2 className="mt-2 text-[26px] font-extrabold leading-tight sm:text-[36px]">
           {entry.title}
         </h2>
-        <p className="mt-4 max-w-[26em] text-white/90 md:text-lg md:leading-[1.6]">
+        <p className="mt-1.5 max-w-[34em] text-[15px] leading-normal text-white/90 sm:text-base">
           {entry.summary}
         </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span
-            className={cn(
-              buttonVariants({ variant: "signal", size: "lg" }),
-              "group-hover:bg-white",
-            )}
-          >
-            바로 해 보기
-            <ArrowRight aria-hidden="true" />
-          </span>
-          {minutes && <span className="text-white/90">{minutes}</span>}
-        </div>
+        <span
+          className={cn(
+            buttonVariants({ variant: "signal" }),
+            "mt-4 group-hover:bg-white",
+          )}
+        >
+          바로 해 보기
+          <ArrowRight aria-hidden="true" />
+        </span>
       </div>
       <Artwork
         id={entry.artwork}

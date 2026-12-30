@@ -12,8 +12,8 @@ export function SectionHeader({
   href?: string;
 }) {
   return (
-    <div className="mb-6 flex items-center justify-between gap-4">
-      <h2 id={id} className="text-[28px] font-extrabold leading-tight">
+    <div className="mb-3 flex items-center justify-between gap-4">
+      <h2 id={id} className="text-xl font-extrabold leading-tight">
         {title}
       </h2>
       {href && (

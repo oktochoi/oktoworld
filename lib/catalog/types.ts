@@ -6,7 +6,7 @@ export type CategoryId =
   | "lab"
   | "articles";
 
-export type ArtworkId = "buzzer" | "frames" | "sequence" | "hue" | "wave";
+export type ArtworkId = "buzzer" | "frames" | "sequence" | "dice" | "hue" | "wave";
 
 /** "tests/reaction-time"처럼 카테고리와 slug를 묶은 고유 키. */
 export type ContentKey = `${CategoryId}/${string}`;
@@ -29,8 +29,6 @@ export interface ContentEntry {
   updatedAt?: string;
   /** 작을수록 먼저 추천한다. 가장 작은 체험이 홈 대표 콘텐츠가 된다. */
   featuredOrder?: number;
-  /** 예상 소요 시간(분). */
-  minutes?: number;
   /** 한쪽에만 적으면 반대쪽에서도 관련 콘텐츠로 조회된다. */
   related?: ContentKey[];
   /** 개발용 샘플 여부. 출시 데이터에는 쓰지 않는다. */

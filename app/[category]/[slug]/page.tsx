@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Artwork } from "@/components/artwork";
 import { Breadcrumb } from "@/components/content/breadcrumb";
-import { ContentGrid, minutesLabel } from "@/components/content/content-card";
+import { ContentGrid } from "@/components/content/content-card";
 import { EmptyState } from "@/components/content/empty-state";
 import { SectionHeader } from "@/components/content/section-header";
 import { Container } from "@/components/layout/container";
@@ -68,30 +68,30 @@ export default async function ContentPage({ params }: Props) {
   const isArticle = entry.category === "articles";
 
   return (
-    <Container className="pt-4 md:pt-8">
+    <Container className="pt-2 md:pt-4">
       <article>
         <header className={isArticle ? "mx-auto max-w-prose" : undefined}>
           <Breadcrumb category={entry.category} />
-          <h1 className="mt-2 text-[34px] font-extrabold leading-[1.2] md:text-5xl md:leading-[1.15]">
+          <h1 className="text-[28px] font-extrabold leading-tight md:text-[34px]">
             {entry.title}
           </h1>
-          <p className="mt-3 text-muted-foreground md:text-lg">
+          <p className="mt-2 text-muted-foreground">
             {entry.summary}
           </p>
           {isArticle && <ArticleMeta entry={entry} />}
         </header>
 
         {isArticle ? (
-          <div className="mx-auto mt-8 aspect-[3/2] max-w-prose overflow-hidden rounded-cover">
+          <div className="mx-auto mt-6 aspect-[2/1] max-w-prose overflow-hidden rounded-cover">
             <Artwork id={entry.artwork} className="size-full" />
           </div>
         ) : (
-          <div className="mt-6">
+          <div className="mt-4">
             <Runtime contentKey={contentKey(entry)} />
           </div>
         )}
 
-        <div className="mx-auto mt-10 max-w-prose md:mt-14">
+        <div className="mx-auto mt-8 max-w-prose md:mt-10">
           {Body ? (
             <Body />
           ) : (
@@ -106,12 +106,9 @@ export default async function ContentPage({ params }: Props) {
       {related.length > 0 && (
         <section
           aria-labelledby="related"
-          className="mt-16 border-t border-ink pt-10 md:mt-20"
+          className="mt-12 border-t border-ink pt-6"
         >
-          <SectionHeader
-            id="related"
-            title={isArticle ? "직접 해 보기" : "이어서 읽기"}
-          />
+          <SectionHeader id="related" title="이어서 보기" />
           <ContentGrid entries={related} />
         </section>
       )}
@@ -129,12 +126,11 @@ function ArticleMeta({ entry }: { entry: ContentEntry }) {
   }).format(new Date(date));
 
   return (
-    <p className="mt-4 flex gap-3 text-sm text-muted-foreground">
+    <p className="mt-2 text-sm text-muted-foreground">
       <time dateTime={date}>
         {label}
         {entry.updatedAt && " 고침"}
       </time>
-      <span>{minutesLabel(entry)}</span>
     </p>
   );
 }

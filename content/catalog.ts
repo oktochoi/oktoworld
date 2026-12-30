@@ -20,8 +20,30 @@ export const catalog: readonly ContentEntry[] = [
     status: "published",
     publishedAt: "2026-12-30T00:00:00+09:00",
     featuredOrder: 1,
-    minutes: 1,
     related: ["articles/browser-timing"],
+  },
+  {
+    category: "games",
+    slug: "sequence-memory",
+    title: "순서 기억",
+    summary: "불이 켜진 칸을 순서대로 다시 누르세요. 맞힐 때마다 한 칸씩 늘어납니다.",
+    tags: ["기억력", "무작위", "감각"],
+    artwork: "sequence",
+    status: "published",
+    publishedAt: "2026-12-30T18:00:00+09:00",
+    featuredOrder: 2,
+    related: ["articles/random-numbers"],
+  },
+  {
+    category: "articles",
+    slug: "random-numbers",
+    title: "컴퓨터는 무작위를 어떻게 뽑을까?",
+    summary:
+      "순서 기억의 칸은 매번 새로 뽑습니다. 계산만 하는 컴퓨터가 예측하기 어려운 숫자를 만드는 방법을 살펴봅니다.",
+    tags: ["무작위", "브라우저", "JavaScript"],
+    artwork: "dice",
+    status: "published",
+    publishedAt: "2026-12-30T18:00:00+09:00",
   },
   {
     category: "articles",
@@ -33,6 +55,5 @@ export const catalog: readonly ContentEntry[] = [
     artwork: "frames",
     status: "published",
     publishedAt: "2026-12-30T00:00:00+09:00",
-    minutes: 5,
   },
 ];

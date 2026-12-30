@@ -9,10 +9,10 @@ export function EmptyState({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start border-t border-ink py-10">
-      <p className="text-[21px] font-bold leading-snug">{title}</p>
-      <p className="mt-2 text-muted-foreground">{description}</p>
-      {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
+    <div className="flex flex-col items-start border-t border-ink py-7">
+      <p className="text-lg font-bold leading-snug">{title}</p>
+      <p className="mt-1 text-muted-foreground">{description}</p>
+      {children && <div className="mt-4 flex flex-wrap gap-3">{children}</div>}
     </div>
   );
 }

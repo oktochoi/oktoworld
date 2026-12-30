@@ -128,6 +128,27 @@ function sequence() {
   );
 }
 
+/** 굴러가는 주사위 두 개. 무작위 수. */
+function dice() {
+  const pips = (points: [number, number][], fill: string) =>
+    points.map(([x, y]) => (
+      <circle key={`${x},${y}`} cx={x} cy={y} r="11" fill={fill} />
+    ));
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <g transform="rotate(-14 142 162)">
+        <rect x="76" y="96" width="132" height="132" rx="24" fill={color.blue} />
+        {pips([[108, 128], [142, 162], [176, 196], [176, 128], [108, 196]], color.lime)}
+      </g>
+      <g transform="rotate(18 278 122)">
+        <rect x="226" y="70" width="104" height="104" rx="20" fill={color.ink} />
+        {pips([[254, 98], [302, 146]], color.paper)}
+      </g>
+    </>
+  );
+}
+
 function hue() {
   return (
     <>
@@ -170,6 +191,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   buzzer,
   frames,
   sequence,
+  dice,
   hue,
   wave,
 };
