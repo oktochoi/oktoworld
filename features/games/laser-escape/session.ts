@@ -1,7 +1,7 @@
 import type { Synth } from "@/engines/audio/synth";
 import { Puppet } from "@/engines/laser/bots";
 import { Calibration, type Problem, type Step } from "@/engines/laser/calibrate";
-import { copyBody, defaultFit, makeBody, SEEN, J, type Fit } from "@/engines/laser/body";
+import { copyBody, defaultFit, makeBody, plausible, type Fit } from "@/engines/laser/body";
 import { Game, type Mode, type Stats, type Trace } from "@/engines/laser/game";
 import { CameraError, type CameraErrorKind } from "@/engines/vision/camera";
 import type { PoseCamera, PoseSample } from "@/engines/vision/pose-camera";
@@ -135,7 +135,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     }
     const body = tracker.push(sample.points, sample.aspect, fit, at);
     meter.jitter(tracker.raw, body);
-    const seen = body.c[J.nose] > SEEN && (body.c[J.shoulderL] > SEEN || body.c[J.shoulderR] > SEEN);
+    const seen = plausible(body);
     if (phase === "play" && game) {
       lost = seen ? 0 : lost + dt;
       if (lost > LOST) {

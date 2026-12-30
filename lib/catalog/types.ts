@@ -13,6 +13,7 @@ export type ArtworkId =
   | "dice"
   | "corridor"
   | "eye"
+  | "laserescape"
   | "nemesis"
   | "transition"
   | "levers"

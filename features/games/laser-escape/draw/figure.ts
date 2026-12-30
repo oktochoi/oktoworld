@@ -86,7 +86,9 @@ export function drawAvatar(c: Ctx, v: View, b: Body, p: Paint) {
       c.stroke();
     }
   }
-  if (b.c[J.shoulderL] > 0.05 && b.c[J.shoulderR] > 0.05) torso(c, v, b, suit, line(PART.torso));
+  const chest = b.c[J.shoulderL] > 0.05 && b.c[J.shoulderR] > 0.05;
+  if (chest && b.c[J.kneeL] < 0.05 && b.c[J.kneeR] < 0.05) seat(c, v, b);
+  if (chest) torso(c, v, b, suit, line(PART.torso));
   head(c, v, b, p, line(PART.head));
   for (const s of ["L", "R"] as const) {
     limb(c, v, b, `shoulder${s}`, `elbow${s}`, RADIUS.upper, suit, line(PART.arms), 0.86);
@@ -111,6 +113,27 @@ export function drawAvatar(c: Ctx, v: View, b: Body, p: Paint) {
   }
   c.restore();
   if (p.shield > 0) bubble(c, v, b, p);
+}
+
+/** 앉아서 하면 다리가 없으므로 떠 있는 받침을 그린다. 세로로 긴 화면에서만 보인다. */
+function seat(c: Ctx, v: View, b: Body) {
+  const t = torsoOf(b, new Float64Array(8));
+  const [x, y] = [v.x + ((t[4] + t[6]) / 2) * v.k, v.y + ((t[5] + t[7]) / 2) * v.k];
+  if (y > v.h + v.k * 0.4) return;
+  const glow = c.createRadialGradient(x, y + v.k * 0.28, 0, x, y + v.k * 0.28, v.k * 0.95);
+  glow.addColorStop(0, fade(C.me, 0.4));
+  glow.addColorStop(1, fade(C.me, 0));
+  c.fillStyle = glow;
+  c.fillRect(x - v.k, y - v.k * 0.2, v.k * 2, v.k * 1.2);
+  for (const [dy, r, fill] of [[0.2, 0.66, "#0B111D"], [0.1, 0.72, "#1C2740"], [0, 0.6, "#31415F"]] as const) {
+    c.beginPath();
+    c.ellipse(x, y + dy * v.k, r * v.k, r * 0.24 * v.k, 0, 0, TAU);
+    c.fillStyle = fill;
+    c.fill();
+    c.strokeStyle = dy === 0.1 ? C.me : "#8FA3C4";
+    c.lineWidth = Math.max(1.5, v.k * 0.018);
+    c.stroke();
+  }
 }
 
 function torso(c: Ctx, v: View, b: Body, suit: string, line: string) {

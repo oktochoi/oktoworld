@@ -145,7 +145,7 @@ export class Scene {
         case "dodge": {
           const color = { good: C.white, near: C.warn, perfect: C.safe }[e.grade];
           this.say({ good: "회피", near: "아슬아슬!", perfect: "완벽!" }[e.grade], e.x, e.y - 0.62, e.grade === "good" ? 0.17 : 0.24, color);
-          if (game.combo >= 3) this.say(`${game.combo} 콤보`, e.x + (e.x > 0 ? -0.85 : 0.85), e.y - 0.3, Math.min(0.32, 0.17 + game.combo * 0.007), C.me);
+          if (game.combo >= 3) this.say(`${game.combo} 콤보`, e.x + (e.x > 0 ? -0.85 : 0.85), e.y - 0.3, Math.min(0.26, 0.16 + game.combo * 0.007), C.me);
           if (e.grade !== "good") this.waves.push({ x: e.x, y: e.y, age: 0, color, far: 0.9 });
           this.burst(e.x, e.y, color, e.grade === "good" ? 6 : 18, 1.4);
           break;

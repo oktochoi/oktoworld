@@ -53,6 +53,45 @@ function monitors() {
   );
 }
 
+/** 몸을 기울여 붉은 빛 사이를 빠져나가는 요원. LASER ESCAPE. */
+function laserescape() {
+  const beam = (x1: number, y1: number, x2: number, y2: number, tone = "#FF2548") => (
+    <g key={`${x1}${y1}`} strokeLinecap="round">
+      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={tone} strokeOpacity="0.16" strokeWidth="44" />
+      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={tone} strokeOpacity="0.32" strokeWidth="26" />
+      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={tone} strokeWidth="13" />
+      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke="#fff" strokeWidth="5" />
+    </g>
+  );
+  const limb = (d: string, w: number) => (
+    <g key={d} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} stroke="#A9BBDA" strokeWidth={w + 6} />
+      <path d={d} stroke="#27344E" strokeWidth={w} />
+    </g>
+  );
+  return (
+    <>
+      <rect width="400" height="300" fill="#0A1020" />
+      <path d="M0 0L128 74V214L0 300M400 0L272 74V214L400 300M128 74H272M128 214H272M0 150H128M272 150H400" fill="none" stroke="#24345A" strokeWidth="5" />
+      <rect x="128" y="74" width="144" height="140" fill="#101A33" />
+      {beam(-20, 66, 420, 34)}
+      {beam(92, -20, 130, 320)}
+      <g transform="translate(236 176) rotate(17)">
+        {limb("M-46 6L-84 44 -62 88", 22)}
+        {limb("M46 6L92 -14 116 -58", 22)}
+        <path d="M-56 4Q0 -16 56 4L44 74 48 150H-48L-44 74z" fill="#27344E" stroke="#A9BBDA" strokeWidth="6" strokeLinejoin="round" />
+        <path d="M-40 22L-14 50V120M40 22L14 50V120" fill="none" stroke="#D9FF72" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="0" cy="26" r="10" fill="#fff" stroke="#D9FF72" strokeWidth="5" />
+        <circle cx="117" cy="-62" r="15" fill="#121B2E" stroke="#D9FF72" strokeWidth="6" />
+        <path d="M-36 -48C-40 -104 40 -104 36 -48L32 -22Q0 6 -32 -22z" fill="#33425F" stroke="#A9BBDA" strokeWidth="6" />
+        <path d="M-31 -62H31L27 -40 7 -36 0 -42 -7 -36 -27 -40z" fill="#D9FF72" />
+        <path d="M-24 -58H4" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+      </g>
+      {beam(410, 150, 330, 320, "#36D8FF")}
+    </>
+  );
+}
+
 /** 작은 기체 하나와 마주 선 여섯 장갑의 핵. NEMESIS. */
 function nemesis() {
   return (
@@ -1236,6 +1275,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   tube,
   residue,
   hearing,
+  laserescape,
   nemesis,
   transition,
   levers,
@@ -1293,6 +1333,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   tube: "on-dark bg-[#0B1512] text-paper",
   residue: "bg-apricot text-ink",
   hearing: "on-dark bg-[#1E2132] text-paper",
+  laserescape: "on-dark bg-[#0A1020] text-paper",
   nemesis: "on-dark bg-[#0B0F1E] text-paper",
   transition: onLilac,
   levers: onInk,

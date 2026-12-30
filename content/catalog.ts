@@ -12,6 +12,25 @@ import type { ContentEntry } from "@/lib/catalog/types";
 export const catalog: readonly ContentEntry[] = [
   {
     category: "games",
+    slug: "laser-escape",
+    title: "LASER ESCAPE 인간 레이저 탈출",
+    summary:
+      "당신의 몸이 컨트롤러가 됩니다. 카메라 앞에서 몸을 기울이고 낮춰 레이저를 피하고, 손을 뻗어 감시 로봇을 부수는 모션 액션입니다. 의자에 앉은 채로 할 수 있습니다.",
+    tags: ["모션 인식", "액션", "파티 게임"],
+    technologies: ["MediaPipe Pose", "Web Worker", "One Euro Filter", "Canvas 2D"],
+    howTo: [
+      "의자에 앉아 얼굴과 두 어깨가 보이게 카메라를 맞춰요. 편하게 움직이는 만큼만 재서 그 안에서 피하게 해 줘요.",
+      "점선이 보이면 몸을 기울이거나 고개를 낮춰 그 자리를 비워요. 빛은 점선이 다 찬 뒤에 켜져요.",
+      "떠 있는 구슬에 손을 대면 아이템을 얻고, 로봇이 핵을 내놓을 때 손을 대면 로봇이 다쳐요.",
+    ],
+    artwork: "laserescape",
+    status: "published",
+    publishedAt: "2026-12-31T06:05:00+09:00",
+    featuredOrder: -9,
+    related: [],
+  },
+  {
+    category: "games",
     slug: "nemesis",
     title: "NEMESIS 나를 학습하는 적",
     summary:

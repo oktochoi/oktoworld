@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, Hand, Home, Maximize, Minimize, Pause, Play, RotateCcw, Settings2, SkipForward, StretchHorizontal } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Hand, Home, Maximize, Minimize, Pause, PersonStanding, Play, RotateCcw, Settings2, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -356,7 +356,7 @@ const BUTTONS: { pad: Pad; label: string; icon: typeof Hand; className: string }
   { pad: "left", label: "왼쪽", icon: ArrowLeft, className: "bottom-3 left-3 size-[74px]" },
   { pad: "right", label: "오른쪽", icon: ArrowRight, className: "bottom-3 left-[92px] size-[74px]" },
   { pad: "down", label: "낮추기", icon: ArrowDown, className: "bottom-3 right-3 size-[74px]" },
-  { pad: "out", label: "팔 벌리기", icon: StretchHorizontal, className: "bottom-3 right-[92px] size-[60px]" },
+  { pad: "out", label: "팔 벌리기", icon: PersonStanding, className: "bottom-3 right-[92px] size-[60px]" },
   { pad: "handL", label: "왼손", icon: Hand, className: "bottom-[96px] left-3 size-[60px] [&>svg]:-scale-x-100" },
   { pad: "handR", label: "오른손", icon: Hand, className: "bottom-[96px] right-3 size-[60px]" },
 ];

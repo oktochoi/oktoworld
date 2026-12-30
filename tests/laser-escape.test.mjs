@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { KIND, beamsAt, ceaseAt, fireAt, gapAt, goneAt, isTask, makeAttack, refuge, stageOf } from "../engines/laser/attacks.ts";
-import { J, MODEL, N, Tracker, clearance, defaultFit, handOf, headOf, makeBody, pose } from "../engines/laser/body.ts";
+import { J, MODEL, N, Tracker, clearance, defaultFit, handOf, headOf, makeBody, plausible, pose } from "../engines/laser/body.ts";
 import { BOSSES, ROOMS, roomAt } from "../engines/laser/bosses.ts";
 import { Dodger } from "../engines/laser/bots.ts";
 import { Calibration } from "../engines/laser/calibrate.ts";
@@ -119,6 +119,20 @@ test("가려진 관절은 판정에 쓰지 않고 그리기에서만 옅어진�
   tracker.push(null, 4 / 3, fit, 1.6);
   assert.equal(tracker.faint[J.wristL], 0);
   assert.equal(clearance(body, { ax: -9, ay: 0, bx: 9, by: 0, r: 1 }, 8) < 0, body.c[J.wristR] > 0.5);
+});
+test("몸이 접히거나 뒤집힌 자세는 신뢰도가 높아도 믿지 않는다", () => {
+  const body = pose(defaultFit(), 0, 0, "rest", makeBody());
+  assert.equal(plausible(body), true);
+  const bent = makeBody();
+  bent.p.set(body.p);
+  bent.c.fill(0.97);
+  bent.p[J.shoulderL * 2] = bent.p[J.shoulderR * 2] - 0.1;
+  assert.equal(plausible(bent), false);
+  const under = makeBody();
+  under.p.set(body.p);
+  under.c.fill(0.97);
+  under.p[1] = 0.4;
+  assert.equal(plausible(under), false);
 });
 test("카메라의 시각을 느려진 판의 시각으로 옮긴다", () => {
   const map = new TimeMap();

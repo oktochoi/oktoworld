@@ -42,6 +42,19 @@ export function blendBody(a: Body, b: Body, t: number, out: Body) {
 }
 export const SEEN = 0.5;
 export const known = (b: Body, ...joints: Joint[]) => joints.every((j) => b.c[J[j]] > SEEN);
+/**
+ * 사람의 몸으로 볼 수 있는 모양인가. 몸이 크게 가려지면 모델은 높은 신뢰도로도 엉뚱한 자세를 내놓는다.
+ * 처음에 잰 어깨너비보다 너무 좁거나 넓고, 코가 어깨보다 아래에 있으면 믿지 않는다.
+ */
+export function plausible(b: Body) {
+  const { p, c } = b;
+  if (c[0] <= SEEN) return false;
+  const [l, r] = [c[3] > SEEN, c[4] > SEEN];
+  if (!l && !r) return false;
+  const width = l && r ? Math.hypot(p[6] - p[8], p[7] - p[9]) : 1;
+  const top = l && r ? Math.min(p[7], p[9]) : l ? p[7] : p[9];
+  return width > 0.4 && width < 1.9 && p[1] < top;
+}
 export const headOf = (b: Body): [number, number] => {
   const p = b.p;
   // 고개를 돌리면 한쪽 귀가 가려지므로 코에 무게를 둔다.
@@ -244,7 +257,8 @@ export class Tracker {
   private readonly fx: OneEuro[];
   private readonly fy: OneEuro[];
   private readonly last = new Float64Array(N).fill(-9);
-  constructor(min = 1.6, beta = 1.1) {
+  /** 두 값은 scripts/laser-lab/tune.mjs로 정했다. 떨림은 그대로 두고 움직일 때의 늦음만 줄인다. */
+  constructor(min = 1.6, beta = 12) {
     this.fx = Array.from({ length: N }, () => new OneEuro(min, beta));
     this.fy = Array.from({ length: N }, () => new OneEuro(min, beta));
   }
