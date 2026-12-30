@@ -32,9 +32,11 @@ import { createKeyMotion } from "./key-motion";
 import {
   CAMERA_MISSIONS,
   KEY_MISSIONS,
-  keyMatches,
-  poseMatches,
+  createMissionTracker,
+  stepOf,
   type KeyPose,
+  type Mission,
+  type MissionTracker,
 } from "./missions";
 import {
   Calibration,
@@ -79,6 +81,8 @@ function viewKey(state: GameState) {
     streak,
     scan,
     mission?.kind,
+    mission?.steps ? stepOf(mission, state.missionProgress) : 0,
+    state.missions,
     pausedBy,
     Math.ceil(state.timeLeftMs / 1000),
     Math.floor(state.position * 2),
@@ -306,6 +310,8 @@ export function DontMove() {
     const sensorView = camera ? createSensorView() : null;
     let last = performance.now();
     let key = "";
+    let tracker: MissionTracker | null = null;
+    let tracked: Mission | null = null;
     let movedFor = 0;
     let stoppedFor = 0;
     let handsFor = 0;
@@ -314,11 +320,19 @@ export function DontMove() {
       if (ref.current) ref.current.style.transform = `scaleX(${value})`;
     };
 
+    /** 미션이 바뀔 때마다 새로 지켜보기 시작한다. */
+    const track = (mission: Mission | null) => {
+      if (mission === tracked) return tracker;
+      tracked = mission;
+      tracker = mission && createMissionTracker(mission);
+      return tracker;
+    };
+
     const readInput = (now: number, dt: number, state: GameState): MotionInput => {
       if (!camera) {
         const { effort, level: motion } = keyMotion.update(dt, heldRef.current);
-        const held = !!state.mission && keyMatches(state.mission, keyPoseRef.current);
-        return { effort, level: motion, sensor: "ok", held };
+        const reading = track(state.mission)?.keys(dt, keyPoseRef.current, heldRef.current, motion);
+        return { effort, level: motion, sensor: "ok", held: false, ...reading };
       }
       const sample = sampleRef.current;
       const profile = profileRef.current;
@@ -328,11 +342,13 @@ export function DontMove() {
         return age > STALLED_MS ? { ...NO_MOTION, sensor: "unstable" } : NO_MOTION;
       }
       const { ratio } = sample.reading;
+      const motion = stillness(ratio, profile);
       return {
         effort: sample.sensor === "ok" ? effortOf(ratio, profile) : 0,
-        level: stillness(ratio, profile),
+        level: motion,
         sensor: sample.sensor,
-        held: !!state.mission && poseMatches(state.mission, camera.pose),
+        held: false,
+        ...track(state.mission)?.camera(dt, camera.pose, motion),
       };
     };
 
@@ -402,7 +418,8 @@ export function DontMove() {
           sensorView.draw(sensorRef.current, camera, {
             video: state.phase === "CALIBRATION" || state.phase === "TUTORIAL",
             color: MASK_COLORS[state.scan === "on" ? "FREEZE" : state.phase] ?? GREEN,
-            mission: state.mission,
+            target: state.mission ? (tracker?.target ?? null) : null,
+            step: state.mission?.kind === "code" ? (tracker?.done ?? 0) + 1 : 0,
           });
         }
       }
@@ -590,14 +607,14 @@ export function DontMove() {
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute z-10 aspect-[4/3] rounded-cover border border-white/20 bg-[#090D14]/70 transition-[width] duration-200",
-            phase === "MISSION"
+            phase === "MISSION" && view.mission?.targets.length
               ? "bottom-32 left-1/2 w-[min(300px,70vw)] -translate-x-1/2"
               : "right-3 top-[60px] w-24 sm:w-40",
           )}
         />
       )}
 
-      {live && keys && phase === "MISSION" && (
+      {live && keys && phase === "MISSION" && view.mission && !["mash", "still"].includes(view.mission.kind) && (
         <div className="absolute inset-x-0 bottom-32 z-20 flex justify-center gap-2 px-4">
           {(
             [

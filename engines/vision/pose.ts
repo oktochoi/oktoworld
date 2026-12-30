@@ -5,6 +5,8 @@ export const POSE = {
   nose: 0,
   leftEar: 7,
   rightEar: 8,
+  mouthLeft: 9,
+  mouthRight: 10,
   leftShoulder: 11,
   rightShoulder: 12,
   leftWrist: 15,
@@ -76,6 +78,60 @@ export function reaches(
       );
     },
   );
+}
+
+const gap = (a: PosePoint, b: { x: number; y: number }) =>
+  Math.hypot((a.x - b.x) * ASPECT, a.y - b.y);
+const seenPoints = (pose: readonly PosePoint[], ...indexes: number[]) =>
+  indexes.map((index) => pose[index]).filter(({ visibility }) => visibility > SEEN);
+
+/** 어느 손이든 입 가까이 있는지. */
+export function handToMouth(pose: readonly PosePoint[]) {
+  const [a, b] = [pose[POSE.mouthLeft], pose[POSE.mouthRight]];
+  const mouth = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const near = shoulderWidth(pose) * 0.3;
+  return seenPoints(pose, POSE.leftIndex, POSE.rightIndex).some((hand) => gap(hand, mouth) < near);
+}
+
+/** 두 손이 각각 귀보다 위, 머리 가까이에 있는지. */
+export function handsOnHead(pose: readonly PosePoint[]) {
+  const near = shoulderWidth(pose) * 0.45;
+  return (
+    [
+      [POSE.leftIndex, POSE.leftWrist, POSE.leftEar],
+      [POSE.rightIndex, POSE.rightWrist, POSE.rightEar],
+    ] as const
+  ).every(([index, wrist, ear]) =>
+    seenPoints(pose, index, wrist).some(
+      (hand) => hand.y < pose[ear].y && gap(hand, pose[ear]) < near,
+    ),
+  );
+}
+
+/** 두 손목이 몸 앞에서 서로 엇갈렸는지. */
+export function crossedArms(pose: readonly PosePoint[]) {
+  const [left, right] = [pose[POSE.leftWrist], pose[POSE.rightWrist]];
+  if (left.visibility < SEEN || right.visibility < SEEN) return false;
+  const unit = shoulderWidth(pose);
+  const shoulders = (pose[POSE.leftShoulder].y + pose[POSE.rightShoulder].y) / 2;
+  const front = ({ y }: PosePoint) => y > pose[POSE.nose].y - unit * 0.5 && y < shoulders + unit;
+  // 평소에는 사람의 왼손이 카메라 영상의 오른쪽에 있다.
+  return (right.x - left.x) * ASPECT > unit * 0.15 && front(left) && front(right);
+}
+
+/** 처음 자세보다 머리가 옮겨 간 거리. x는 사람 기준 왼쪽, y는 아래쪽이 양수다. */
+export function headShift(from: readonly PosePoint[], to: readonly PosePoint[]) {
+  return {
+    x: (to[POSE.nose].x - from[POSE.nose].x) * ASPECT,
+    y: to[POSE.nose].y - from[POSE.nose].y,
+  };
+}
+
+/** 든 손의 가로 자리. 어깨 위로 든 손이 없으면 null. */
+export function wavingHand(pose: readonly PosePoint[]) {
+  const { left, right } = raisedHands(pose);
+  if (!left && !right) return null;
+  return pose[left ? POSE.leftWrist : POSE.rightWrist].x * ASPECT;
 }
 
 /** 사람이 있는 네모. 움직임은 이 안에서만 판정해 지나가는 사람과 배경을 뺀다. */

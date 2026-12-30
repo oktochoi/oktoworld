@@ -1,6 +1,12 @@
 import { accumulate } from "../../../engines/vision/motion-profile.ts";
 import type { SensorState } from "../../../engines/vision/motion-sensor.ts";
-import { makeMission, type Mission, type MissionKind } from "./missions.ts";
+import {
+  chainLength,
+  makeMission,
+  missionPool,
+  type Mission,
+  type MissionKind,
+} from "./missions.ts";
 
 /**
  * '절대 움직이지 마!'의 규칙. 화면, 소리, 카메라를 모르고 흐른 시간과
@@ -39,7 +45,7 @@ export const TRANSITIONS: Record<Phase, readonly Phase[]> = {
   MOVE: ["WARNING", "PAUSED", "GAME_OVER", "CLEAR", "RESULT"],
   WARNING: ["FREEZE", "PAUSED", "GAME_OVER", "CLEAR", "RESULT"],
   FREEZE: ["MOVE", "MISSION", "BLACKOUT", "PAUSED", "GAME_OVER", "RESULT"],
-  MISSION: ["MOVE", "PAUSED", "GAME_OVER", "CLEAR", "RESULT"],
+  MISSION: ["MOVE", "MISSION", "PAUSED", "GAME_OVER", "CLEAR", "RESULT"],
   BLACKOUT: ["MOVE", "PAUSED", "GAME_OVER", "CLEAR", "RESULT"],
   PAUSED: ["COUNTDOWN", "CALIBRATION", "RESULT"],
   GAME_OVER: ["RESULT"],
@@ -165,6 +171,8 @@ export interface MotionInput {
   sensor: SensorState;
   /** 지금 미션의 자세를 하고 있는지. */
   held: boolean;
+  /** 횟수를 세는 미션에서 얼마나 했는지 0~1. */
+  progress?: number;
 }
 
 export const initialState: GameState = {
@@ -224,6 +232,10 @@ export function createStealthGame(deps: {
   let blackoutDone = false;
   let scanUntil = 0;
   let lastMission: MissionKind | null = null;
+  /** 이미 나온 미션. 한 바퀴를 다 돌 때까지 되풀이하지 않는다. */
+  let usedMissions: MissionKind[] = [];
+  let chainLeft = 0;
+  let missionDone = false;
 
   const between = ([min, max]: Range) => min + deps.random() * (max - min);
   const set = (next: Partial<GameState>) => {
@@ -255,6 +267,7 @@ export function createStealthGame(deps: {
   const enterSector = (sector: number) => {
     plan = sectorPlan(state.difficulty, sector);
     blackoutDone = !plan.blackout;
+    missionDone = false;
     freezesSinceMission = 0;
     set({
       sector,
@@ -357,13 +370,21 @@ export function createStealthGame(deps: {
   };
 
   const toMission = () => {
-    const pool = missions.filter((kind) => kind !== lastMission);
+    const open = missionPool(missions, state.sector);
+    let pool = open.filter((kind) => !usedMissions.includes(kind));
+    if (pool.length === 0) {
+      usedMissions = [];
+      pool = open.length > 1 ? open.filter((kind) => kind !== lastMission) : open;
+    }
     const kind = pool[Math.floor(deps.random() * pool.length)];
+    usedMissions.push(kind);
+    missionDone = true;
     lastMission = kind;
     freezesSinceMission = 0;
-    phaseUntil = clock + plan.missionMs;
+    const mission = makeMission(kind, deps.random);
+    phaseUntil = clock + plan.missionMs + mission.extraMs;
     go("MISSION", {
-      mission: makeMission(kind, deps.random),
+      mission,
       missionProgress: 0,
       suspicion: 0,
     });
@@ -452,11 +473,16 @@ export function createStealthGame(deps: {
           succeed(100);
           deps.emit("safe", state);
         }
-        if (!blackoutDone && state.position > plan.length * 0.45) toBlackout();
+        // 구역마다 미션이 적어도 한 번은 나온다.
+        if (missions.length > 0 && !missionDone) {
+          chainLeft = chainLength(state.sector, deps.random);
+          toMission();
+        } else if (!blackoutDone && state.position > plan.length * 0.45) toBlackout();
         else if (
           missions.length > 0 &&
-          (freezesSinceMission >= 2 || deps.random() < 0.35)
+          (freezesSinceMission >= 2 || deps.random() < 0.5)
         ) {
+          chainLeft = chainLength(state.sector, deps.random);
           toMission();
         } else toMove();
         break;
@@ -468,14 +494,16 @@ export function createStealthGame(deps: {
         const change = input.held ? dt : -dt * 0.8;
         const missionProgress = Math.min(
           1,
-          Math.max(0, state.missionProgress + change / mission.holdMs),
+          input.progress ?? Math.max(0, state.missionProgress + change / mission.holdMs),
         );
         set({ missionProgress });
         if (missionProgress >= 1) {
           succeed(250);
           set({ missions: state.missions + 1 });
           deps.emit("missionDone", state);
-          toMove();
+          chainLeft -= 1;
+          if (chainLeft > 0) toMission();
+          else toMove();
         } else if (clock >= phaseUntil) {
           set({ missedMissions: state.missedMissions + 1 });
           if (!strike()) toMove();
@@ -514,6 +542,7 @@ export function createStealthGame(deps: {
       reactions.length = 0;
       strikeReadyAt = clock;
       lastMission = null;
+      usedMissions = [];
       const { phase } = state;
       state = { ...initialState, phase, difficulty: options.difficulty };
       enterSector(1);
@@ -568,7 +597,8 @@ export function createStealthGame(deps: {
       clock += dt;
       set({
         survivedMs: state.survivedMs + dt,
-        timeLeftMs: state.timeLeftMs - dt,
+        // 시키는 자세를 하는 동안에는 탈출 시간이 줄지 않는다.
+        timeLeftMs: state.timeLeftMs - (phase === "MISSION" ? 0 : dt),
       });
       updatePhase(dt, input);
       if (isPlaying(state.phase)) {

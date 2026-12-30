@@ -14,8 +14,11 @@ import { readBests, saveBest, titleFor } from "../features/games/dont-move/recor
 import {
   CAMERA_MISSIONS,
   KEY_MISSIONS,
+  MISSION_TEXT,
+  createMissionTracker,
   keyMatches,
   makeMission,
+  missionPool,
   poseMatches,
 } from "../features/games/dont-move/missions.ts";
 
@@ -255,7 +258,7 @@ test("자세마다 맞는 미션만 통과한다", () => {
 });
 
 test("원에 손 넣기는 거울처럼 뒤집은 자리로 판정한다", () => {
-  const { target } = mission("reach");
+  const [target] = mission("reach").targets;
   const hand = person({ leftIndex: [1 - target.x, target.y] });
   assert.ok(poseMatches(mission("reach"), hand));
   assert.ok(!poseMatches(mission("reach"), person({ leftIndex: [target.x, target.y] })));
@@ -280,9 +283,121 @@ test("판정 영역은 사람을 감싸고 화면을 벗어나지 않는다", ()
 });
 
 test("단추로 하는 미션도 정확한 단추만 받는다", () => {
-  for (const kind of KEY_MISSIONS) {
+  for (const kind of KEY_MISSIONS.filter((kind) => !["mash", "still", "code"].includes(kind))) {
     assert.equal(["left", "right", "both", null].filter((key) => keyMatches(mission(kind), key)).length, 1);
   }
+});
+
+const track = (kind, seed = 3) => {
+  const made = makeMission(kind, random(seed));
+  return { made, tracker: createMissionTracker(made) };
+};
+/** 자세를 차례로 보여 주고 마지막 답을 돌려준다. */
+const show = (tracker, poses, level = 2) => {
+  let reading;
+  for (const pose of poses) for (let i = 0; i < 4; i++) reading = tracker.camera(60, pose, level);
+  return reading;
+};
+const UP = person({ leftWrist: [0.72, 0.3], rightWrist: [0.28, 0.3] });
+
+test("새 자세: 쉿, 머리에 손, X자를 서로 헷갈리지 않는다", () => {
+  const face = { mouthLeft: [0.52, 0.4], mouthRight: [0.48, 0.4] };
+  const hush = person({ ...face, rightWrist: [0.47, 0.5], rightIndex: [0.49, 0.42] });
+  assert.deepEqual(matched(hush), ["hush"]);
+  const head = person({ ...face, leftWrist: [0.6, 0.24], rightWrist: [0.4, 0.24], leftIndex: [0.54, 0.2], rightIndex: [0.46, 0.2] });
+  assert.ok(matched(head).includes("hands-on-head") && !matched(head).includes("hush"));
+  const cross = person({ ...face, leftWrist: [0.38, 0.62], rightWrist: [0.62, 0.62] });
+  assert.deepEqual(matched(cross), ["cross"]);
+  assert.ok(!matched(UP).includes("cross") && !matched(UP).includes("hands-on-head"));
+});
+
+test("피하기와 숙이기는 처음 앉은 자리와 비교한다", () => {
+  const lean = (x, y = 0.35) => person({ nose: [x, y] });
+  // 처음부터 치우쳐 앉았어도 거기서 움직인 만큼만 본다.
+  for (const [kind, away, back] of [
+    ["dodge-left", lean(0.8), lean(0.62)],
+    ["dodge-right", lean(0.42), lean(0.6)],
+    ["duck", lean(0.6, 0.52), lean(0.6, 0.4)],
+  ]) {
+    assert.equal(show(track(kind).tracker, [lean(0.6), back]).held, false, kind);
+    assert.equal(show(track(kind).tracker, [lean(0.6), away]).held, true, kind);
+  }
+});
+
+test("손 흔들기와 날갯짓은 가만히 들고만 있으면 세지 않는다", () => {
+  const wave = (x) => person({ leftWrist: [x, 0.3] });
+  assert.equal(show(track("wave").tracker, Array(20).fill(wave(0.72))).progress, 0);
+  assert.equal(show(track("wave").tracker, [0.62, 0.78, 0.62, 0.78, 0.62].map(wave)).progress, 1);
+  assert.equal(show(track("flap").tracker, Array(20).fill(UP)).progress, 0.2);
+  assert.equal(show(track("flap").tracker, [UP, person(), UP, person(), UP]).progress, 1);
+});
+
+test("암호와 원 쫓기는 지금 원에 손이 있어야 나아간다", () => {
+  const at = ({ x, y }) => person({ leftIndex: [1 - x, y] });
+  const code = track("code");
+  const [first, second, third] = code.made.targets;
+  assert.equal(show(code.tracker, [at(second)]).progress, 0, "순서가 틀리면 세지 않는다");
+  assert.equal(show(code.tracker, [at(first), at(second), at(third)]).progress, 1);
+  const { tracker } = track("chase");
+  for (let i = 0; i < 80; i++) {
+    assert.equal(tracker.camera(33, at(tracker.target), 2).held, true);
+    const { x, y, radius } = tracker.target;
+    assert.ok(x > radius * 0.75 && x < 1 - radius * 0.75 && y - radius > 0 && y + radius < 1);
+  }
+});
+
+test("함정에서는 움직이면 멈춤으로 쳐 주지 않는다", () => {
+  assert.equal(track("still").tracker.camera(33, person(), 0.3).held, true);
+  assert.equal(track("still").tracker.camera(33, person(), 3).held, false);
+  assert.equal(track("still").tracker.keys(33, null, true, 0).held, false);
+  assert.equal(track("still").tracker.keys(33, null, false, 0).held, true);
+});
+
+test("단추 미션: 누르고만 있으면 두드린 것이 아니고, 암호는 틀리면 처음부터다", () => {
+  const press = (tracker, key) => {
+    const { progress } = tracker.keys(33, key, false, 0);
+    tracker.keys(33, null, false, 0);
+    return progress;
+  };
+  const mash = track("mash");
+  for (let i = 0; i < 50; i++) mash.tracker.keys(33, null, true, 1);
+  assert.equal(mash.tracker.done, 1);
+  mash.tracker.keys(33, null, false, 0);
+  for (let i = 0; i < 9; i++) press(mash.tracker, "left");
+  assert.equal(mash.tracker.done, 10);
+  const { made, tracker } = track("code");
+  press(tracker, made.keys[0]);
+  press(tracker, ["left", "right", "both"].find((key) => key !== made.keys[1]));
+  assert.equal(tracker.done, 0);
+  assert.equal(made.keys.map((key) => press(tracker, key)).at(-1), 1);
+});
+
+test("미션은 고르게 나오고, 뒤의 구역에서 전부 열리고 잇달아 나온다", () => {
+  assert.ok(missionPool(CAMERA_MISSIONS, 1).length < CAMERA_MISSIONS.length);
+  assert.equal(missionPool(CAMERA_MISSIONS, 3).length, CAMERA_MISSIONS.length);
+  for (const kind of [...CAMERA_MISSIONS, ...KEY_MISSIONS]) assert.ok(MISSION_TEXT[kind]);
+  const order = [];
+  let chained = 0;
+  const game = createStealthGame({
+    random: random(5),
+    emit: (event, state) => event === "mission" && order.push([state.sector, state.mission.kind]),
+  });
+  game.go("TUTORIAL");
+  game.start({ difficulty: "easy", missions: CAMERA_MISSIONS });
+  let previous = null;
+  play(game, {
+    limitMs: 3e6,
+    until: ({ phase, mission, sector }) => {
+      if (phase === "MISSION" && previous && mission !== previous) chained++;
+      previous = phase === "MISSION" ? mission : null;
+      return sector >= 25;
+    },
+  });
+  order.forEach(([, kind], i) => i && assert.notEqual(kind, order[i - 1][1]));
+  assert.equal(new Set(order.map(([, kind]) => kind)).size, CAMERA_MISSIONS.length);
+  assert.ok(chained > 0);
+  const early = missionPool(CAMERA_MISSIONS, 1);
+  assert.ok(order.filter(([sector]) => sector === 1).every(([, kind]) => early.includes(kind)));
 });
 
 const calm = { ratio: 0, outside: 0, light: 90, contrast: 40, exposure: 1 };

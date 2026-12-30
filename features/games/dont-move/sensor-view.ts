@@ -4,7 +4,7 @@ import {
   type MotionCamera,
 } from "@/engines/vision/motion-camera";
 import { POSE } from "@/engines/vision/pose";
-import type { Mission } from "./missions";
+import type { Target } from "./missions";
 
 const BONES = [
   [POSE.leftShoulder, POSE.rightShoulder],
@@ -29,8 +29,9 @@ export function createSensorView() {
       {
         video,
         color,
-        mission,
-      }: { video: boolean; color: [number, number, number]; mission: Mission | null },
+        target,
+        step,
+      }: { video: boolean; color: [number, number, number]; target: Target | null; step: number },
     ) {
       const context = canvas.getContext("2d");
       if (!context) return;
@@ -96,7 +97,6 @@ export function createSensorView() {
       context.restore();
 
       // 원의 자리는 이미 뒤집은 화면을 기준으로 정해져 있다.
-      const target = mission?.target;
       if (target) {
         context.beginPath();
         context.arc(target.x * width, target.y * height, target.radius * height, 0, 7);
@@ -105,6 +105,13 @@ export function createSensorView() {
         context.lineWidth = Math.max(2, width / 80);
         context.fill();
         context.stroke();
+        if (step > 0) {
+          context.fillStyle = "#fff";
+          context.font = `800 ${Math.round(height / 7)}px sans-serif`;
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          context.fillText(String(step), target.x * width, target.y * height);
+        }
       }
     },
   };

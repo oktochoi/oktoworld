@@ -1,7 +1,8 @@
 import { Hand, OctagonAlert, Eye, Footprints, ShieldAlert, ZapOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { multiplier, type GameState, type Phase } from "./controller";
-import { MISSION_TEXT } from "./missions";
+import { MissionFigure, hasFigure } from "./mission-figure";
+import { MISSION_TEXT, stepOf, type Mission } from "./missions";
 
 /** 매 프레임 바뀌는 막대. React를 거치지 않고 직접 그린다. */
 export interface GaugeRefs {
@@ -16,6 +17,13 @@ const EDGE: Partial<Record<Phase, string>> = {
   MISSION: "shadow-[inset_0_0_80px_rgb(82_184_255/0.4)]",
 };
 
+const KEY_NAMES = { left: "왼손", both: "두 손", right: "오른손" };
+
+function missionGauge(mission: Mission | null, progress: number) {
+  if (mission?.steps) return `${stepOf(mission, progress)} / ${mission.steps}`;
+  return mission?.kind === "still" ? "멈춤 유지" : "자세 유지";
+}
+
 function instruction(state: GameState, keys: boolean) {
   const { phase, scan, mission } = state;
   if (phase === "MOVE") {
@@ -24,7 +32,7 @@ function instruction(state: GameState, keys: boolean) {
   if (phase === "WARNING") return { Icon: OctagonAlert, tone: "text-[#FFD166]", text: "곧 봅니다. 멈추세요!" };
   if (phase === "FREEZE") return { Icon: Eye, tone: "text-[#FF8096]", text: "절대 움직이지 마!" };
   if (phase === "MISSION" && mission) {
-    return { Icon: Hand, tone: "text-[#8AD0FF]", text: MISSION_TEXT[mission.kind] };
+    return { Icon: Hand, tone: "text-[#8AD0FF]", text: keys && mission.kind === "code" ? "순서대로 누르세요" : MISSION_TEXT[mission.kind] };
   }
   if (phase === "BLACKOUT") {
     if (scan === "on") return { Icon: Eye, tone: "text-[#FF8096]", text: "절대 움직이지 마!" };
@@ -129,17 +137,40 @@ export function Hud({
 
       {guide && (
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-4 pb-4">
+          {phase === "MISSION" && state.mission && (
+            <MissionFigure
+              kind={state.mission.kind}
+              className={cn("mb-2 size-28 rounded-cover bg-[#090D14]/70 p-2 sm:size-36", keys && "mb-[72px]")}
+            />
+          )}
           <p
             role="status"
             className="flex items-center gap-2 rounded-t-control bg-[#090D14]/85 px-4 pb-1 pt-2.5 text-center text-lg font-extrabold leading-snug md:text-xl"
           >
-            <guide.Icon className={cn("size-6 shrink-0", guide.tone)} aria-hidden="true" />
+            {!(phase === "MISSION" && state.mission && hasFigure(state.mission.kind)) && (
+              <guide.Icon className={cn("size-6 shrink-0", guide.tone)} aria-hidden="true" />
+            )}
             {guide.text}
           </p>
+          {phase === "MISSION" && state.mission && keys && state.mission.kind === "code" && (
+            <ol className="flex gap-1.5 bg-[#090D14]/85 px-4 py-1.5 font-bold">
+              {state.mission.keys.map((pose, index) => (
+                <li
+                  key={index}
+                  className={cn(
+                    "rounded-control border border-[#52B8FF] px-2.5 py-1",
+                    index < stepOf(state.mission!, state.missionProgress) && "bg-[#52B8FF] text-ink",
+                  )}
+                >
+                  {KEY_NAMES[pose]}
+                </li>
+              ))}
+            </ol>
+          )}
           <div aria-hidden="true" className="w-full max-w-[340px] rounded-control bg-[#090D14]/85 px-4 pb-3.5 pt-2 text-[13px]">
             <div className="flex justify-between text-white/85">
               <span>
-                {phase === "MISSION" ? "자세 유지" : watched ? "들킬 위험" : "움직임"}
+                {phase === "MISSION" ? missionGauge(state.mission, state.missionProgress) : watched ? "들킬 위험" : "움직임"}
               </span>
               <span>{Math.round(state.score).toLocaleString("ko-KR")}점</span>
             </div>
