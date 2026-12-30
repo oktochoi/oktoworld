@@ -208,6 +208,93 @@ function eye() {
   );
 }
 
+/** 반쯤 겹친 두 얼굴. AI 닮은꼴 찾기. */
+function faces() {
+  const head = "c52 0 78 40 76 92c-2 62-34 104-76 104s-74-42-76-104c-2-52 24-92 76-92z";
+  const features = (x: number, stroke: string) => (
+    <path
+      d={`M${x - 46} 128c10-10 26-10 36 0M${x + 12} 128c10-10 26-10 36 0M${x} 136v36M${x - 22} 202c12 11 32 11 44 0`}
+      fill="none"
+      stroke={stroke}
+      strokeWidth="7"
+      strokeLinecap="round"
+    />
+  );
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d={`M146 50${head}`} fill={color.blue} />
+      <path d={`M254 50${head}`} fill={color.lime} />
+      <path d="M200 86c16 20 23 38 22 60c-1 32-9 52-22 72c-13-20-21-40-22-72c-1-22 6-40 22-60z" fill={color.ink} />
+      {features(136, color.paper)}
+      {features(264, color.ink)}
+    </>
+  );
+}
+
+/** 얼굴에 찍힌 점과 정렬 틀. AI가 두 얼굴을 비교하는 법. */
+function landmarks() {
+  const points: [number, number][] = [
+    [152, 118], [184, 118], [216, 118], [248, 118], [200, 134], [200, 162], [182, 176], [218, 176],
+    [170, 208], [200, 200], [230, 208], [200, 222], [134, 130], [140, 178], [164, 226], [200, 248], [236, 226], [260, 178], [266, 130], [200, 62], [156, 78], [244, 78],
+  ];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <path d="M200 62c42 0 68 32 66 76c-2 58-30 110-66 110s-64-52-66-110c-2-44 24-76 66-76z" fill={color.paper} />
+      <path d="M152 118H248M200 118V162M170 208H230M152 118L200 162L248 118M170 208L200 162L230 208" stroke={color.blue} strokeWidth="4" fill="none" strokeLinejoin="round" />
+      {points.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="6.5" fill={color.ink} />
+      ))}
+      <path d="M96 74V40H130M270 40H304V74M304 226V260H270M130 260H96V226" stroke={color.ink} strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+}
+
+/** 한 점에서 뻗은 두 화살표와 사이 각. 코사인 유사도. */
+function vectors() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      {[70, 130, 190, 250].map((y) => (
+        <path key={y} d={`M0 ${y}H400`} stroke={color.paper} strokeWidth="3" />
+      ))}
+      {[80, 150, 220, 290, 360].map((x) => (
+        <path key={x} d={`M${x} 0V300`} stroke={color.paper} strokeWidth="3" />
+      ))}
+      <path d="M80 250L190.3 228.6A112 112 0 0 0 156.6 168.2z" fill={color.lime} />
+      <path d="M80 250L318 204" stroke={color.blue} strokeWidth="12" strokeLinecap="round" />
+      <path d="M296 182L336 200.5L305 231z" fill={color.blue} stroke={color.blue} strokeWidth="6" strokeLinejoin="round" />
+      <path d="M80 250L244 75" stroke={color.ink} strokeWidth="12" strokeLinecap="round" />
+      <path d="M214 74L262 56L248 105z" fill={color.ink} stroke={color.ink} strokeWidth="6" strokeLinejoin="round" />
+      <circle cx="80" cy="250" r="13" fill={color.ink} />
+    </>
+  );
+}
+
+/** 브라우저 창 안에서 도는 칩. 브라우저 AI. */
+function browser() {
+  const pins = [128, 152, 176, 200];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <rect x="58" y="44" width="284" height="216" rx="20" fill={color.ink} />
+      <rect x="70" y="84" width="260" height="164" rx="10" fill={color.paper} />
+      {[84, 104, 124].map((x, index) => (
+        <circle key={x} cx={x} cy="64" r="6.5" fill={[color.apricot, color.lime, color.paper][index]} />
+      ))}
+      {pins.map((y) => (
+        <path key={y} d={`M126 ${y + 2}H274`} stroke={color.ink} strokeWidth="7" strokeLinecap="round" />
+      ))}
+      {[164, 188, 212, 236].map((x) => (
+        <path key={x} d={`M${x} 98V234`} stroke={color.ink} strokeWidth="7" strokeLinecap="round" />
+      ))}
+      <rect x="144" y="112" width="112" height="108" rx="14" fill={color.blue} />
+      <path d="M172 158c6-6 14-6 20 0M208 158c6-6 14-6 20 0M180 186c12 9 28 9 40 0" stroke={color.lime} strokeWidth="7" fill="none" strokeLinecap="round" />
+    </>
+  );
+}
+
 function hue() {
   return (
     <>
@@ -253,6 +340,10 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   dice,
   corridor,
   eye,
+  faces,
+  landmarks,
+  vectors,
+  browser,
   hue,
   wave,
 };
@@ -267,6 +358,10 @@ export const artworkTone: Record<ArtworkId, string> = {
   dice: onLilac,
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
+  faces: "bg-apricot text-ink",
+  landmarks: onLilac,
+  vectors: onLilac,
+  browser: onLilac,
   hue: "bg-lime text-ink",
   wave: onInk,
 };

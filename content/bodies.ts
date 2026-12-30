@@ -5,9 +5,16 @@ import type { ContentKey } from "@/lib/catalog/types";
 export const bodies: Partial<
   Record<ContentKey, () => Promise<{ default: MDXContent }>>
 > = {
+  "ai/face-match": () => import("@/content/ai/face-match.mdx"),
   "tests/reaction-time": () => import("@/content/tests/reaction-time.mdx"),
   "games/dont-blink": () => import("@/content/games/dont-blink.mdx"),
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
+  "articles/how-ai-compares-faces": () =>
+    import("@/content/articles/how-ai-compares-faces.mdx"),
+  "articles/cosine-similarity": () =>
+    import("@/content/articles/cosine-similarity.mdx"),
+  "articles/browser-ai-inference": () =>
+    import("@/content/articles/browser-ai-inference.mdx"),
   "articles/blink-detection": () =>
     import("@/content/articles/blink-detection.mdx"),
   "articles/random-numbers": () =>

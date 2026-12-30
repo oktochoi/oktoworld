@@ -97,15 +97,18 @@ describe("관련 콘텐츠", () => {
 describe("연결 창", () => {
   it("출시 콘텐츠마다 글과 체험이 짝을 이루고 이유를 적었다", () => {
     for (const item of catalog) {
-      const { pair, more } = selectNext(catalog, item);
-      assert.ok(pair, `짝 없음: ${key(item)}`);
-      assert.notEqual(
-        pair.category === "articles",
-        item.category === "articles",
-        key(item),
-      );
+      const { pairs, more } = selectNext(catalog, item);
+      assert.ok(pairs.length, `짝 없음: ${key(item)}`);
+      for (const pair of pairs) {
+        assert.notEqual(
+          pair.category === "articles",
+          item.category === "articles",
+          key(item),
+        );
+        assert.ok(!more.includes(pair), key(item));
+      }
       assert.ok(item.bridge, `연결 문장 없음: ${key(item)}`);
-      assert.ok(!more.includes(pair) && !more.includes(item), key(item));
+      assert.ok(!more.includes(item), key(item));
     }
   });
 
@@ -113,7 +116,7 @@ describe("연결 창", () => {
     const test = entry({ slug: "t", tags: ["시간"] });
     const article = entry({ category: "articles", slug: "x", tags: ["시간"] });
     const next = selectNext([test, article], test);
-    assert.equal(next.pair, null);
+    assert.deepEqual(next.pairs, []);
     assert.deepEqual(next.more, [article]);
   });
 });

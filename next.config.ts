@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
     })),
 };
 
-const withMDX = createMDX();
+// Turbopack에는 함수를 넘길 수 없어서 플러그인을 이름으로 적는다.
+const withMDX = createMDX({
+  options: {
+    // "0~1"처럼 물결 하나로 적은 범위가 취소선이 되지 않게 한다.
+    remarkPlugins: [["remark-gfm", { singleTilde: false }], "remark-math"],
+    rehypePlugins: [
+      ["rehype-katex", { output: "mathml", strict: true, throwOnError: true }],
+      [
+        "rehype-pretty-code",
+        { theme: "github-dark-default", keepBackground: false, bypassInlineCode: true },
+      ],
+    ],
+  },
+});
 
 export default withMDX(nextConfig);

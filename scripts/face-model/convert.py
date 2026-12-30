@@ -4,7 +4,7 @@
 열 가지뿐이라 층을 하나씩 같은 뜻의 ONNX 연산으로 바꾼다. 가중치 값은 고치지 않고
 16비트로만 줄여 저장한 뒤, 실행할 때 32비트로 되돌린다.
 
-    pip install "openvino<2025" onnx onnxruntime numpy
+    pip install "openvino" onnx onnxruntime numpy
     python convert.py FP32.xml FP32.bin face-embedding.onnx
 
 원본: Open Model Zoo 2023.0, Apache-2.0, Copyright (c) Intel Corporation

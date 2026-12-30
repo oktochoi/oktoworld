@@ -32,7 +32,7 @@ export default async function AboutPage() {
       .filter((entry) => entry.category !== "articles")
       .map(async (entry) => ({
         entry,
-        article: (await getNextContent(entry)).pair,
+        article: (await getNextContent(entry)).pairs[0],
       })),
   );
 

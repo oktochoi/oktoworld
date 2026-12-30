@@ -8,6 +8,9 @@ import type { ContentKey } from "@/lib/catalog/types";
  * 게임 엔진이나 AI 모델은 각 feature 안에서 시작 버튼을 누른 뒤에 불러온다.
  */
 const runtimes: Partial<Record<ContentKey, React.ComponentType>> = {
+  "ai/face-match": dynamic(() =>
+    import("./ai/face-match/face-match").then((mod) => mod.FaceMatch),
+  ),
   "tests/reaction-time": dynamic(() =>
     import("./tests/reaction-time/reaction-time").then((mod) => mod.ReactionTime),
   ),

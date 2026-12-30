@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Artwork } from "@/components/artwork";
 import { Breadcrumb } from "@/components/content/breadcrumb";
-import { ConnectionPanel } from "@/components/content/connection-panel";
+import { Connections } from "@/components/content/connection-panel";
 import { ContentGrid } from "@/components/content/content-card";
 import { EmptyState } from "@/components/content/empty-state";
 import { SectionHeader } from "@/components/content/section-header";
@@ -65,7 +65,7 @@ export default async function ContentPage({ params }: Props) {
   if (!loadBody && !entry.sample) notFound();
 
   const Body = loadBody ? (await loadBody()).default : null;
-  const { pair, more } = await getNextContent(entry);
+  const { pairs, more } = await getNextContent(entry);
   const isArticle = entry.category === "articles";
 
   return (
@@ -91,7 +91,7 @@ export default async function ContentPage({ params }: Props) {
         ) : (
           <div className="mt-4">
             <Runtime contentKey={contentKey(entry)} />
-            {pair && <ConnectionPanel from={entry} to={pair} className="mt-4" />}
+            <Connections from={entry} to={pairs} className="mt-4" />
           </div>
         )}
 
@@ -110,10 +110,10 @@ export default async function ContentPage({ params }: Props) {
             </p>
           )}
         </div>
-        {isArticle && pair && (
-          <ConnectionPanel
+        {isArticle && (
+          <Connections
             from={entry}
-            to={pair}
+            to={pairs}
             className="mx-auto mt-8 max-w-prose"
           />
         )}
@@ -129,7 +129,7 @@ export default async function ContentPage({ params }: Props) {
         </section>
       )}
 
-      {isArticle && <ArticleJsonLd entry={entry} />}
+      {isArticle ? <ArticleJsonLd entry={entry} /> : <AppJsonLd entry={entry} />}
     </Container>
   );
 }
@@ -185,8 +185,36 @@ function ArticleJsonLd({ entry }: { entry: ContentEntry }) {
     dateModified: entry.updatedAt ?? entry.publishedAt,
     inLanguage: "ko",
     url: new URL(contentPath(entry), site.url).href,
+    mainEntityOfPage: new URL(contentPath(entry), site.url).href,
+    image: new URL(`${contentPath(entry)}/opengraph-image`, site.url).href,
+    keywords: entry.tags.join(", "),
+    // 화면에는 읽는 시간을 적지 않고 검색엔진에만 알린다.
+    ...(entry.readingMinutes && { timeRequired: `PT${entry.readingMinutes}M` }),
+    author: { "@type": "Person", name: site.operator.name },
     publisher: { "@type": "Organization", name: site.name },
   };
+  return <JsonLd data={data} />;
+}
+
+/** 체험은 설치 없이 무료로 쓰는 웹 앱으로 알린다. */
+function AppJsonLd({ entry }: { entry: ContentEntry }) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: entry.title,
+    description: entry.summary,
+    url: new URL(contentPath(entry), site.url).href,
+    applicationCategory:
+      entry.category === "games" ? "GameApplication" : "EntertainmentApplication",
+    operatingSystem: "Any",
+    inLanguage: "ko",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "KRW" },
+    publisher: { "@type": "Organization", name: site.name },
+  };
+  return <JsonLd data={data} />;
+}
+
+function JsonLd({ data }: { data: object }) {
   return (
     <script
       type="application/ld+json"

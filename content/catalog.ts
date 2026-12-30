@@ -11,6 +11,72 @@ import type { ContentEntry } from "@/lib/catalog/types";
  */
 export const catalog: readonly ContentEntry[] = [
   {
+    category: "ai",
+    slug: "face-match",
+    title: "AI 닮은꼴 찾기",
+    summary:
+      "사진 두 장을 넣으면 AI가 두 얼굴이 얼마나 닮았는지 비교합니다. 사진은 내 기기 밖으로 나가지 않습니다.",
+    tags: ["얼굴 인식", "닮은꼴", "사진"],
+    technologies: ["ONNX Runtime Web", "MediaPipe Face Landmarker", "Web Worker"],
+    howTo: [
+      "얼굴이 잘 보이는 사진 두 장을 고르거나 카메라로 찍으세요. 사진을 끌어다 놓아도 돼요.",
+      "얼굴이 여럿이면 비교할 얼굴을 누르고, 선이 얼굴에 맞게 그려졌는지 확인하세요.",
+      "분석하면 닮음 지수와 부위별 비교가 나와요. 결과는 이미지로 저장할 수 있어요.",
+    ],
+    artwork: "faces",
+    status: "published",
+    publishedAt: "2026-12-30T22:30:00+09:00",
+    featuredOrder: -1,
+    related: [
+      "articles/how-ai-compares-faces",
+      "articles/cosine-similarity",
+      "articles/browser-ai-inference",
+    ],
+    bridge: "사진 두 장이 숫자가 되고, 숫자가 닮음 지수가 되기까지의 과정을 봅니다.",
+  },
+  {
+    category: "articles",
+    slug: "how-ai-compares-faces",
+    title: "AI는 어떻게 두 얼굴이 닮았다고 판단할까?",
+    summary:
+      "픽셀을 그대로 비교하면 거의 맞히지 못합니다. 얼굴을 찾고, 자리를 맞추고, 숫자 256개로 바꾸는 과정을 실험과 코드로 따라갑니다.",
+    tags: ["얼굴 인식", "딥러닝", "임베딩"],
+    technologies: ["MobileNetV2", "ArcFace", "MediaPipe Face Landmarker"],
+    artwork: "landmarks",
+    readingMinutes: 14,
+    status: "published",
+    publishedAt: "2026-12-30T22:30:00+09:00",
+    bridge: "글에서 본 정렬과 임베딩을 내 사진으로 직접 돌려 볼 수 있습니다.",
+  },
+  {
+    category: "articles",
+    slug: "cosine-similarity",
+    title: "두 얼굴의 유사도를 계산하는 수학: 벡터와 코사인 유사도",
+    summary:
+      "얼굴은 256차원 공간의 화살표가 됩니다. 두 화살표의 각도를 재는 공식을 유도하고, 그 값을 점수로 바꿀 때 생기는 함정을 살펴봅니다.",
+    tags: ["수학", "벡터", "얼굴 인식"],
+    technologies: ["코사인 유사도", "L2 정규화", "TypeScript"],
+    artwork: "vectors",
+    readingMinutes: 12,
+    status: "published",
+    publishedAt: "2026-12-30T22:28:00+09:00",
+    bridge: "글에서 유도한 공식이 실제로 쓰입니다. 결과 화면에서 내 코사인 값을 확인해 보세요.",
+  },
+  {
+    category: "articles",
+    slug: "browser-ai-inference",
+    title: "GPU 서버 없이 브라우저에서 AI 얼굴 분석 서비스를 구현한 과정",
+    summary:
+      "모델을 고르고 바꾸는 일부터 Worker, WebAssembly, 캐싱, 실제 측정값까지. 사진을 서버로 보내지 않는 서비스를 만든 기록입니다.",
+    tags: ["브라우저", "딥러닝", "성능"],
+    technologies: ["ONNX Runtime Web", "WebAssembly", "Web Worker"],
+    artwork: "browser",
+    readingMinutes: 14,
+    status: "published",
+    publishedAt: "2026-12-30T22:26:00+09:00",
+    bridge: "글에 나온 코드가 그대로 돌아갑니다. 개발자 도구의 네트워크 탭을 열고 써 보세요.",
+  },
+  {
     category: "games",
     slug: "dont-blink",
     title: "깜빡이면 온다",

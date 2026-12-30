@@ -6,13 +6,17 @@ export type CategoryId =
   | "lab"
   | "articles";
 
-export type ArtworkId = 
+export type ArtworkId =
   | "buzzer"
   | "frames"
   | "constellation"
   | "dice"
   | "corridor"
   | "eye"
+  | "faces"
+  | "landmarks"
+  | "vectors"
+  | "browser"
   | "hue"
   | "wave";
 
@@ -39,6 +43,8 @@ export interface ContentEntry {
   /** ISO 8601. 이 시각이 지나야 공개된다. */
   publishedAt: string;
   updatedAt?: string;
+  /** 읽는 데 걸리는 분. 화면에는 보이지 않고 검색엔진용 데이터에만 넣는다. */
+  readingMinutes?: number;
   /** 작을수록 먼저 추천한다. 가장 작은 체험이 홈 대표 콘텐츠가 된다. */
   featuredOrder?: number;
   /** 한쪽에만 적으면 반대쪽에서도 관련 콘텐츠로 조회된다. */

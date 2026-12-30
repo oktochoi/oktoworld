@@ -45,8 +45,8 @@ export function selectRelated(
 }
 
 export interface NextContent {
-  /** 직접 연결한 짝. 체험이면 원리를 설명하는 글, 글이면 써 볼 체험이다. */
-  pair: ContentEntry | null;
+  /** 직접 연결한 짝. 체험이면 원리를 설명하는 글들, 글이면 써 볼 체험이다. */
+  pairs: ContentEntry[];
   /** 짝을 뺀 다음 볼거리. 주제가 겹치는 것부터, 모자라면 다른 체험으로 채운다. */
   more: ContentEntry[];
 }
@@ -58,20 +58,19 @@ export function selectNext(
 ): NextContent {
   const isArticle = (entry: ContentEntry) => entry.category === "articles";
   const related = selectRelated(entries, target, entries.length);
-  const pair =
-    related.find(
-      (entry) =>
-        isArticle(entry) !== isArticle(target) &&
-        (target.related?.includes(keyOf(entry)) ||
-          entry.related?.includes(keyOf(target))),
-    ) ?? null;
+  const pairs = related.filter(
+    (entry) =>
+      isArticle(entry) !== isArticle(target) &&
+      (target.related?.includes(keyOf(entry)) ||
+        entry.related?.includes(keyOf(target))),
+  );
   const experiences = entries.filter(
     (entry) => !isArticle(entry) && keyOf(entry) !== keyOf(target),
   );
   const more = [...new Set([...related, ...experiences])].filter(
-    (entry) => entry !== pair,
+    (entry) => !pairs.includes(entry),
   );
-  return { pair, more: more.slice(0, limit) };
+  return { pairs, more: more.slice(0, limit) };
 }
 
 /** 대표 콘텐츠를 뺀 나머지가 이 수 이하면 섹션을 나누지 않는다. */
