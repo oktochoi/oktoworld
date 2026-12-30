@@ -1,5 +1,6 @@
 import { braid, generate, scatter } from "../../../engines/maze/generate.ts";
 import { GENERATORS, type GeneratorId, type Maze } from "../../../engines/maze/maze.ts";
+import { furnish, type GearKind } from "../../../engines/maze/world.ts";
 import type { AlgorithmId } from "../../../engines/maze/search.ts";
 import type { StrategyId } from "../../../engines/maze/explorer.ts";
 import { createRandom } from "../../../engines/random.ts";
@@ -19,6 +20,8 @@ export interface MazeRecipe {
   braid: number;
   /** 모래와 늪이 덮는 비율. */
   terrain: number;
+  /** 얼음이나 문 같은 장치. */
+  gears?: GearKind[];
   seed: number;
 }
 
@@ -33,16 +36,24 @@ export interface Level {
   rival: RivalSpec | null;
 }
 
-export function build({ generator, width, height, braid: ratio, terrain, seed }: MazeRecipe): Maze {
+export function build({ generator, width, height, braid: ratio, terrain, gears = [], seed }: MazeRecipe): Maze {
   const random = createRandom(seed);
   const maze = generate(generator, width, height, random);
   if (ratio > 0) braid(maze, ratio, random);
   if (terrain > 0) scatter(maze, terrain, random);
-  return maze;
+  return gears.length ? furnish(maze, gears, random) : maze;
 }
 
 const PLANNERS: AlgorithmId[] = ["dfs", "bfs", "greedy", "bidirectional", "dijkstra", "astar"];
 const EXPLORERS: StrategyId[] = ["wall", "nearest", "optimist"];
+const GEARS: GearKind[] = ["ice", "key", "portal", "oneway", "gate"];
+/** 7단계부터 한 단계 걸러 장치가 나오고, 17단계부터는 두 가지가 섞인다. */
+const gearsAt = (level: number): GearKind[] => {
+  if (level < 7 || level % 2 === 0) return [];
+  const i = (level - 7) / 2;
+  const first = GEARS[i % GEARS.length];
+  return level < 17 ? [first] : [first, GEARS[(i + 1 + (Math.floor(i / GEARS.length) % 4)) % GEARS.length]];
+};
 const SCALE: Record<Difficulty, number> = { easy: 0.8, normal: 1, hard: 1.14 };
 
 /** 끝없는 단계. 단계가 오르면 미로가 넓어지고 상대가 빨라지며, 상대와 땅이 바뀐다. */
@@ -63,6 +74,7 @@ export function duelLevel(level: number, vision: Vision, difficulty: Difficulty,
       height: side,
       braid: loops,
       terrain: level >= 6 && level % 3 === 0 ? 0.18 : 0,
+      gears: limited ? [] : gearsAt(level),
       seed,
     },
     vision,

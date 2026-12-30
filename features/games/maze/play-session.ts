@@ -1,4 +1,5 @@
 import { dx, dy, type Direction, type Maze } from "@/engines/maze/maze";
+import { PERIOD } from "@/engines/maze/world";
 import { Arena, BEAT, TICK, type ArenaEvent, type Report } from "./arena";
 import { build, duelLevel, type Difficulty, type Level, type Vision } from "./levels";
 import { ALGORITHM, EXIT, PLAYER, RIVAL, STRATEGY, type Look, type Rgb } from "./palette";
@@ -94,7 +95,12 @@ export function createPlaySession(canvas: HTMLCanvasElement, { sound, onView, on
     const walker = (arena ?? survival)?.player;
     if (!walker) return;
     const at = place(walker, maze());
-    if (name === "step") {
+    if (name === "warp") {
+      stage.burst(at.x, at.y, [196, 140, 255], 26, 3.6);
+      // 멀리 옮겨 갔으니 화면도 바로 따라간다.
+      stage.bump(0.35);
+    } else if (name === "key") stage.burst(at.x, at.y, [255, 190, 84], 22, 3.2);
+    else if (name === "step") {
       const { facing } = walker;
       stage.burst(at.x - dx(facing) * 0.25, at.y - dy(facing) * 0.25, PLAYER, 1, 0.6);
     } else if (name === "deadend") stage.bump(0.45);
@@ -143,7 +149,7 @@ export function createPlaySession(canvas: HTMLCanvasElement, { sound, onView, on
     const small = Math.min(stage.width, stage.height);
     const limited = Boolean(survival) || arena?.level.vision === "limited";
     // 한눈에 들어오는 미로는 통째로 보여 준다. 세는 동안과 다시 볼 때도 그렇다.
-    const overview = !limited && (whole.scale >= 27 || phase === "count" || (phase === "paused" && arena?.phase === "count"));
+    const overview = !limited && (whole.scale >= 20 || phase === "count" || (phase === "paused" && arena?.phase === "count"));
     let goal: Camera = whole;
     if (phase !== "replay" && phase !== "over" && !overview) {
       const walker = (arena ?? survival)!.player;
@@ -235,10 +241,20 @@ export function createPlaySession(canvas: HTMLCanvasElement, { sound, onView, on
       actors,
       paths,
       goal: true,
+      gear: gearNow(),
       minimap: !whole && !ended,
     };
   };
   let overAt = 0;
+  const gearNow = (): Scene["gear"] => {
+    if (!arena?.world) return undefined;
+    const half = (arena.beatTime * PERIOD) / 2;
+    const into = arena.time % half;
+    const opening = Math.floor(arena.time / half) % 2 === 0;
+    // 여닫히는 움직임은 그림일 뿐이고 규칙은 박자가 바뀌는 순간에 바뀐다.
+    const swing = Math.min(1, into / 0.12);
+    return { kinds: arena.world.gear, keys: arena.keys, gate: { open: opening ? (arena.time < half ? 1 : swing) : 1 - swing, left: 1 - into / half } };
+  };
   /** 결과 판이 가리는 폭. 다시 보기를 그만큼 비켜 그린다. */
   let inset = { top: 0, right: 0, bottom: 0, left: 0 };
   /** 시작 화면 뒤에서 혼자 도는 판. 소리를 내지 않고 끝나면 다시 시작한다. */

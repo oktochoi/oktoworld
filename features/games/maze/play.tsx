@@ -4,6 +4,7 @@ import { ArrowRight, Heart, ImageDown, Play as PlayIcon, RotateCcw, Shield, Zap,
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Synth } from "@/engines/audio/synth";
 import type { Maze } from "@/engines/maze/maze";
+import type { GearKind } from "@/engines/maze/world";
 import { shareFile } from "@/features/lab/gravity/share";
 import { cn } from "@/lib/utils";
 import { Pad, Portrait, Segments, TextButton } from "./controls";
@@ -17,12 +18,19 @@ import { resultCard } from "./share";
 import { createMazeSound } from "./sound";
 
 export type PlayMode = "duel" | "survival" | "daily" | "custom";
+const GEAR: Record<GearKind, [string, string]> = {
+  ice: ["얼음", "막힐 때까지 미끄러져요"],
+  key: ["열쇠와 문", "열쇠를 먼저 주워야 문이 열려요"],
+  portal: ["포털", "들어가면 짝이 되는 포털로 나와요"],
+  oneway: ["일방통행", "화살표 쪽으로만 지나가요"],
+  gate: ["여닫이 문", "박자에 맞춰 열리고 닫혀요"],
+};
 const seconds = (value: number) => `${value.toFixed(1)}초`;
 const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}.${Math.floor((value * 10) % 10)}`;
 const milliseconds = (value: number) => (value < 0.01 ? "0.01ms보다 짧아요" : `${value.toFixed(value < 1 ? 2 : 1)}ms`);
 const freshSeed = () => Math.floor(Math.random() * 2 ** 31);
 
-export function Play({ mode, settings, onSettings, synth, custom, covered, onMessage }: { mode: PlayMode; settings: Settings; onSettings: (change: Partial<Settings>) => void; synth: Synth | null; custom: { maze: Maze; level: Level } | null; covered: boolean; onMessage: (text: string) => void }) {
+export function Play({ mode, settings, onSettings, synth, custom, onExit, covered, onMessage }: { mode: PlayMode; settings: Settings; onSettings: (change: Partial<Settings>) => void; synth: Synth | null; custom: { maze: Maze; level: Level } | null; /** 만든 미로를 풀다가 편집기로 돌아간다. */ onExit?: () => void; covered: boolean; onMessage: (text: string) => void }) {
   const boardRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sessionRef = useRef<PlaySession | null>(null);
@@ -51,7 +59,7 @@ export function Play({ mode, settings, onSettings, synth, custom, covered, onMes
       else if (setup.mode === "survival" && ended.survival) {
         const saved = saveSurvival(ended.survival);
         setRecords(saved.records);
-        setIsNew(saved.isNew);
+        setIsNew(saved.isNew && ended.survival.score > 0);
       } else if (mode === "daily" && report) {
         const saved = saveDaily(today.current, report.time, report.moved);
         setRecords(saved.records);
@@ -118,6 +126,22 @@ export function Play({ mode, settings, onSettings, synth, custom, covered, onMes
       boardRef.current?.focus({ preventScroll: true });
     }
   }, [view, start]);
+
+  // 편집기에서 넘어오면 바로 시작한다.
+  useEffect(() => {
+    if (mode !== "custom" || !custom || !synth) return;
+    const id = requestAnimationFrame(() => {
+      setStarted(true);
+      sessionRef.current?.begin({ mode: "solo", level: custom.level, maze: custom.maze, seed: 1 });
+      boardRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [mode, custom, synth]);
+  const menu = useCallback(() => {
+    if (onExit) return onExit();
+    setStarted(false);
+    sessionRef.current?.showcase();
+  }, [onExit]);
 
   const { phase } = view ?? {};
   const playing = started && (phase === "count" || phase === "run");
@@ -255,6 +279,16 @@ export function Play({ mode, settings, onSettings, synth, custom, covered, onMes
         className="relative min-h-0 flex-1 overflow-hidden outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime"
       >
         <canvas ref={canvasRef} className={cn("absolute inset-0 size-full select-none", started && "touch-none")} />
+        {started && phase === "count" && view?.level?.recipe.gears?.length ? (
+          <ul className="pointer-events-none absolute inset-x-3 bottom-3 mx-auto w-fit max-w-[calc(100%-24px)] space-y-1 rounded-control bg-[#101521]/95 px-4 py-2.5 text-sm">
+            {view.level.recipe.gears.map((kind) => (
+              <li key={kind}>
+                <b className="mr-1.5">{GEAR[kind][0]}</b>
+                {GEAR[kind][1]}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {stick && (
           <span aria-hidden="true" className="pointer-events-none absolute size-[104px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/30 bg-white/5" style={{ left: stick.x, top: stick.y }}>
             <span className="absolute left-1/2 top-1/2 size-12 rounded-full bg-lime/90" style={{ transform: `translate(calc(-50% + ${stick.dx}px), calc(-50% + ${stick.dy}px))` }} />
@@ -277,16 +311,16 @@ export function Play({ mode, settings, onSettings, synth, custom, covered, onMes
                 <RotateCcw aria-hidden="true" />
                 처음부터
               </TextButton>
-              <TextButton className="w-full" onClick={() => { setStarted(false); sessionRef.current?.showcase(); }}>
-                그만하기
+              <TextButton className="w-full" onClick={menu}>
+                {onExit ? "고치러 가기" : "그만하기"}
               </TextButton>
             </div>
           </div>
         )}
-        {!started && view && <Intro mode={mode} settings={settings} onSettings={(change) => { setPicked(null); onSettings(change); }} level={level} reached={reached} onLevel={setPicked} records={records} onStart={() => start()} coarse={coarse} />}
+        {!started && view && mode !== "custom" && <Intro mode={mode} settings={settings} onSettings={(change) => { setPicked(null); onSettings(change); }} level={level} reached={reached} onLevel={setPicked} records={records} onStart={() => start()} coarse={coarse} />}
         {ended && view && (
           <div ref={resultRef} className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] w-[min(340px,calc(100%-24px))] overflow-y-auto rounded-cover border border-white/15 bg-[#101521]/[0.97] p-4 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
-            <Result view={view} mode={mode} isNew={isNew} records={records} date={today.current} onNext={() => view.setup.mode === "duel" && start(view.setup.level + 1)} onRetry={retry} onFresh={() => start(view.setup.mode === "duel" ? view.setup.level : undefined)} onPicture={picture} onMenu={() => { setStarted(false); sessionRef.current?.showcase(); }} />
+            <Result view={view} mode={mode} isNew={isNew} records={records} date={today.current} onNext={() => view.setup.mode === "duel" && start(view.setup.level + 1)} onRetry={retry} onFresh={() => start(view.setup.mode === "duel" ? view.setup.level : undefined)} onPicture={picture} onMenu={menu} />
           </div>
         )}
         {showPad && (
@@ -387,7 +421,6 @@ function Intro({ mode, settings, onSettings, level, reached, onLevel, records, o
             <p className="text-sm">{best ? <>오늘 내 기록 <b className="tabular-nums">{seconds(best.time)}</b>, {best.tries}번 도전</> : "아직 오늘 기록이 없어요."}</p>
           </>
         )}
-        {mode === "custom" && <h2 className="text-[22px] font-extrabold leading-tight">내가 만든 미로</h2>}
         <TextButton primary className="h-12 w-full text-base" onClick={onStart}>
           <PlayIcon aria-hidden="true" />
           {mode === "duel" ? `${level}단계 시작` : "시작"}
@@ -398,9 +431,9 @@ function Intro({ mode, settings, onSettings, level, reached, onLevel, records, o
   );
 }
 
-function Row({ name, children }: { name: string; children: React.ReactNode }) {
+function Row({ name, small, children }: { name: string; /** 좁은 화면에서는 뺀다. */ small?: boolean; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-[3px]">
+    <div className={cn("flex items-baseline justify-between gap-3 py-[3px] max-sm:py-0.5", small && "max-sm:hidden")}>
       <dt className="text-[#B9C1D9]">{name}</dt>
       <dd className="text-right font-bold tabular-nums">{children}</dd>
     </div>
@@ -454,29 +487,31 @@ function Result({ view, mode, isNew, records, date, onNext, onRetry, onFresh, on
           <Row name="생각 / 이동">
             {seconds(report.rivalThinking)} / {seconds(report.rivalTime - report.rivalThinking)}
           </Row>
-          <Row name="걸은 칸">{report.rivalMoved}칸</Row>
+          <Row small name="걸은 칸">{report.rivalMoved}칸</Row>
           {measured > 0 && <Row name="실제 계산 시간">{milliseconds(measured)}</Row>}
-          {measured > 0 && <p className="pt-1 text-[13px] leading-snug text-[#B9C1D9]">생각하는 시간은 눈으로 볼 수 있게 늘린 것이에요.</p>}
+          {measured > 0 && <p className="pt-1 text-[13px] leading-snug max-sm:hidden text-[#B9C1D9]">생각하는 시간은 눈으로 볼 수 있게 늘린 것이에요.</p>}
         </dl>
       )}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-2">
         {setup.mode === "duel" && report.won ? (
-          <TextButton primary className="col-span-2" onClick={onNext}>
+          <TextButton primary className="w-full" onClick={onNext}>
             {setup.level + 1}단계로
             <ArrowRight aria-hidden="true" />
           </TextButton>
         ) : (
-          <TextButton primary className="col-span-2" onClick={onRetry}>
+          <TextButton primary className="w-full" onClick={onRetry}>
             <RotateCcw aria-hidden="true" />
             같은 미로 다시
           </TextButton>
         )}
-        {setup.mode === "duel" ? <TextButton onClick={report.won ? onRetry : onFresh}>{report.won ? "같은 미로 다시" : "다른 미로로"}</TextButton> : <TextButton onClick={onMenu}>처음으로</TextButton>}
-        <TextButton onClick={() => onPicture(false)}>
-          <ImageDown aria-hidden="true" />
-          결과 그림
-        </TextButton>
-        {setup.mode === "duel" && <TextButton className="col-span-2" onClick={onMenu}>처음으로</TextButton>}
+        <div className="flex gap-1.5 [&>button]:flex-1 [&>button]:px-2">
+          {setup.mode === "duel" && <TextButton onClick={report.won ? onRetry : onFresh}>{report.won ? "한 번 더" : "다른 미로"}</TextButton>}
+          <TextButton onClick={() => onPicture(false)}>
+            <ImageDown aria-hidden="true" />
+            결과 그림
+          </TextButton>
+          <TextButton onClick={onMenu}>{mode === "custom" ? "고치러 가기" : "처음으로"}</TextButton>
+        </div>
       </div>
     </div>
   );

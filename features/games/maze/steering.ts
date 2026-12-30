@@ -51,6 +51,8 @@ export class Steering {
       return this.run;
     }
     if (!this.run) return 0;
+    // 여닫이 문이 닫혀 있으면 열릴 때까지 그 방향을 기억한다.
+    if (maze.open[cell] & this.run && !passable(this.run)) return 0;
     if (free(this.run)) return this.run;
     // 외길이 꺾이면 따라 돈다. 갈림길과 막다른 길에서는 멈춰서 사람이 정하게 한다.
     const bits = maze.open[cell];

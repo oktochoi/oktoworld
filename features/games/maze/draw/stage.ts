@@ -1,6 +1,7 @@
 import type { Maze } from "@/engines/maze/maze";
 import { COLORS, EXIT, EXPLORED, rgba, type Look, type Rgb } from "../palette";
 import { drawCharacter, type Pose } from "./characters";
+import { drawGear } from "./gear";
 import { shine } from "./light";
 
 type Context = CanvasRenderingContext2D;
@@ -54,6 +55,8 @@ export interface Scene {
   goal: boolean;
   goalClosed?: boolean;
   minimap: boolean;
+  /** 칸마다 놓인 장치. 없으면 보통 미로다. */
+  gear?: { kinds: Uint8Array; keys: number; gate: { open: number; left: number } };
   /** 0~1. 붉은 테두리로 위험을 알린다. */
   danger?: number;
 }
@@ -77,6 +80,9 @@ interface Particle {
 
 /** 칸마다 정해진 무늬. 그릴 때마다 같아야 하므로 칸 번호에서 뽑는다. */
 const pattern = (cell: number) => (Math.imul(cell + 7, 2654435761) >>> 24) & 15;
+
+/** 작은 지도에 찍는 장치. 멀리서도 찾아야 하는 것만 적는다. */
+const GEAR_DOT: Record<number, string> = { 2: "#FFBE54", 3: "#6EE2FF", 4: "#FFBE54", 5: "#6EE2FF", 6: "#C48CFF", 7: "#5EE8AA", 12: "#FF526F" };
 
 export class Stage {
   readonly camera: Camera = { x: 0, y: 0, scale: 40 };
@@ -150,6 +156,14 @@ export class Stage {
 
     this.floor(scene, ox, oy, s, x0, y0, x1, y1);
     this.explored(scene, ox, oy, s, x0, y0, x1, y1);
+    if (scene.gear) {
+      const { kinds, keys, gate } = scene.gear;
+      for (let y = y0; y < y1; y++)
+        for (let x = x0; x < x1; x++) {
+          const cell = y * maze.width + x;
+          if (kinds[cell] && (!known || known[cell])) drawGear(c, kinds[cell], cell, maze, ox + (x + 0.5) * s, oy + (y + 0.5) * s, s, now, keys, gate);
+        }
+    }
     for (const path of scene.paths ?? []) this.path(path, maze, ox, oy, s);
     this.trails(scene, ox, oy, s, dt);
     if (scene.goal && (!known || known[maze.goal])) this.portal(maze, ox, oy, s, now, scene.goalClosed ?? false);
@@ -302,8 +316,13 @@ export class Stage {
     const at = (i: number) => [ox + ((points[i] % maze.width) + 0.5 + shift) * s, oy + (Math.floor(points[i] / maze.width) + 0.5 + shift) * s] as const;
     c.beginPath();
     c.moveTo(...at(0));
-    for (let i = 1; i <= n; i++) c.lineTo(...at(i));
-    if (n < points.length - 1) {
+    // 포털을 탄 자리는 잇지 않는다.
+    const jump = (i: number) => Math.abs((points[i] % maze.width) - (points[i - 1] % maze.width)) + Math.abs(Math.floor(points[i] / maze.width) - Math.floor(points[i - 1] / maze.width)) > 1;
+    for (let i = 1; i <= n; i++) {
+      if (jump(i)) c.moveTo(...at(i));
+      else c.lineTo(...at(i));
+    }
+    if (n < points.length - 1 && !jump(n + 1)) {
       const [ax, ay] = at(n);
       const [bx, by] = at(n + 1);
       const k = until - n;
@@ -606,7 +625,7 @@ export class Stage {
   }
 
   /** 오른쪽 위의 작은 지도. 제한된 시야에서는 본 칸만 나오고, 모아야 할 조각은 언제나 표시한다. */
-  private minimap({ maze, known, seenAt, actors, goal, tokens }: Scene) {
+  private minimap({ maze, known, seenAt, actors, goal, tokens, gear }: Scene) {
     const { context: c } = this;
     const size = Math.min(132, Math.max(92, this.width * 0.17));
     const k = size / Math.max(maze.width, maze.height);
@@ -654,6 +673,10 @@ export class Stage {
       c.fillStyle = color;
       c.fillRect(px * k - r, py * k - r, r * 2, r * 2);
     };
+    gear?.kinds.forEach((kind, cell) => {
+      const color = GEAR_DOT[kind];
+      if (color) spot((cell % maze.width) + 0.5, Math.floor(cell / maze.width) + 0.5, color, 2);
+    });
     for (const token of tokens ?? []) if (token.kind === "core") spot(token.x, token.y, "#D9FF72", 1.5);
     if (goal && (!known || known[maze.goal])) spot((maze.goal % maze.width) + 0.5, Math.floor(maze.goal / maze.width) + 0.5, rgba(EXIT, 1));
     for (const { x: ax, y: ay, color, hidden } of [...actors].reverse()) if (!hidden) spot(ax, ay, rgba(color, 1));

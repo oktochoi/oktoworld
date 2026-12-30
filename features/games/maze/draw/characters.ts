@@ -128,6 +128,7 @@ const BODIES: Record<Look, (c: Context, p: Pose, color: Rgb) => void> = {
     c.closePath();
     c.fill();
     c.restore();
+    c.fillStyle = rgba(color, 1);
     box(c, -r * 0.86, -r * 0.86, r * 1.72, r * 1.72, r * 0.34);
     c.fill();
     c.strokeStyle = "rgba(255,255,255,0.35)";

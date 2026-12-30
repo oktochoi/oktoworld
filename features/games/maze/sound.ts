@@ -39,6 +39,10 @@ export function createMazeSound(synth: Synth) {
           return run([784, 1175], 0.06, "square", 0.05);
         case "open":
           return run([587, 784, 988, 1175], 0.07, "triangle", 0.1);
+        case "key":
+          return run([1319, 1760], 0.06, "triangle", 0.09);
+        case "warp":
+          return synth.tone(300, { duration: 0.28, type: "sine", slideTo: 1200, volume: 0.09 });
         case "item":
           return run([988, 1319, 1568], 0.05, "triangle", 0.09);
         case "block":

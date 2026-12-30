@@ -4,6 +4,7 @@ import { carve, createMaze } from "../engines/maze/maze.ts";
 import { mazeGraph, solve } from "../engines/maze/search.ts";
 import { validate } from "../engines/maze/analyze.ts";
 import { createEyes } from "../engines/maze/explorer.ts";
+import { GATE, gateOpen, plan, worldGraph } from "../engines/maze/world.ts";
 import { Arena, BEAT, TICK } from "../features/games/maze/arena.ts";
 import { dailyRecipe, dateKey, hash } from "../features/games/maze/daily.ts";
 import { PLAYER_SPEED, RIVAL_TOP, build, duelLevel } from "../features/games/maze/levels.ts";
@@ -11,6 +12,7 @@ import { Race } from "../features/games/maze/race.ts";
 import { readRecords, saveDaily, saveDuel, saveSurvival } from "../features/games/maze/records.ts";
 import { Steering } from "../features/games/maze/steering.ts";
 import { Survival, survivalStage } from "../features/games/maze/survival.ts";
+import { blank, check, paint, parse, serialize, setEdge } from "../features/games/maze/workshop.ts";
 import { advance, createWalker, directionTo, place, turnBack } from "../features/games/maze/walker.ts";
 
 /** 길을 따라 방향을 누르는 손. */
@@ -101,6 +103,7 @@ describe("미로 대결", () => {
     for (const difficulty of ["easy", "normal", "hard"]) {
       for (const level of [1, 2, 3, 4, 5, 6, 9, 12, 17, 18, 24, 35, 60, 120]) {
         const arena = new Arena(duelLevel(level, "full", difficulty, level * 77));
+        if (arena.world) continue; // 장치가 있는 단계는 아래에서 따로 본다
         follow(arena, best(arena));
         assert.equal(arena.phase, "won", `${difficulty} ${level}`);
         closest = Math.min(closest, arena.report.rivalTime / arena.report.time);
@@ -293,5 +296,87 @@ describe("오늘의 미로와 기록", () => {
     assert.deepEqual(readRecords(s).daily["2027-01-01"], { time: 20, moved: 90, tries: 2 });
     assert.equal(saveSurvival({ stage: 2, score: 50, time: 9 }, s).isNew, true);
     assert.equal(saveSurvival({ stage: 2, score: 40, time: 9 }, s).isNew, false);
+  });
+});
+
+describe("장치가 나오는 단계", () => {
+  /** 문이 열리는 때를 모르는 사람처럼, 닫혀 있으면 그 앞에서 기다린다. */
+  const walk = (arena) => {
+    const bare = { ...arena.world, gear: arena.world.gear.map((kind) => (kind === GATE ? 0 : kind)) };
+    const graph = worldGraph(bare);
+    const steps = plan(bare, graph, solve("dijkstra", graph, bare.start).path);
+    arena.steering.choose = (_m, cell, _f, _t, passable) => {
+      const next = steps[0];
+      if (next && arena.maze.open[cell] & next && passable(next)) return steps.shift();
+      return 0;
+    };
+    let entered = 0;
+    while (arena.phase === "count" || arena.phase === "run") {
+      arena.tick();
+      const { walker } = arena.rival;
+      // 상대도 닫힌 문으로는 들어가지 않는다.
+      if (walker.next >= 0 && arena.world.gear[walker.next] === GATE && walker.t < 0.05) {
+        entered++;
+        assert.ok(gateOpen(Math.round(arena.time / arena.beatTime)), "닫힌 문");
+      }
+    }
+    return entered;
+  };
+  it("상대도 규칙을 지키고, 가장 빠른 길로 가면 언제나 사람이 이긴다", () => {
+    let gates = 0;
+    const kinds = new Set();
+    for (const level of [7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 33, 51, 81])
+      for (const difficulty of ["normal", "hard"])
+        for (let seed = 1; seed <= 4; seed++) {
+          const arena = new Arena(duelLevel(level, "full", difficulty, seed * 977));
+          if (!arena.world) continue;
+          arena.world.gear.forEach((kind) => kinds.add(kind));
+          gates += walk(arena);
+          assert.equal(arena.phase, "won", `${level} ${difficulty} ${seed}`);
+          assert.ok(arena.report.rivalTime > 0, `상대도 도착한다 ${level} ${seed}`);
+          assert.ok(arena.report.moved >= arena.report.shortest, `최단 ${level} ${seed}`);
+          assert.equal(arena.finalTrail.trail.at(-1), arena.maze.goal);
+        }
+    assert.ok(kinds.size >= 8, [...kinds].join());
+    assert.ok(gates > 0);
+  });
+  it("장치는 7단계부터 전체 시야에서만 나온다", () => {
+    assert.deepEqual(duelLevel(5, "full", "normal", 1).recipe.gears, []);
+    assert.deepEqual(duelLevel(7, "full", "normal", 1).recipe.gears, ["ice"]);
+    assert.deepEqual(duelLevel(9, "limited", "normal", 1).recipe.gears, []);
+    assert.equal(new Set(duelLevel(27, "full", "normal", 1).recipe.gears).size, 2);
+  });
+});
+
+describe("미로 편집", () => {
+  it("칸 하나를 바꾸면 앞의 미로는 그대로 남는다", () => {
+    const a = blank(7, 7, true);
+    const b = setEdge(a, 0, 2, true);
+    assert.notEqual(a, b);
+    assert.equal(a.open[0], 0);
+    assert.equal(b.open[1], 8);
+    assert.equal(setEdge(b, 0, 2, true), b);
+    assert.equal(setEdge(b, 0, 1, true), b);
+    assert.equal(paint(b, b.start, "sand"), b);
+  });
+  it("풀 수 없는 까닭을 알려 준다", () => {
+    assert.equal(check(blank(7, 7, true)).ok, false);
+    const open = blank(7, 7, false);
+    assert.equal(check(open).shortest, 12);
+    assert.match(check(paint(open, 5, "portal")).message, /포털/);
+    let walled = open;
+    for (const [cell, tool] of [[41, "door"], [47, "door"]]) walled = paint(walled, cell, tool);
+    assert.match(check(walled).message, /열쇠/);
+    assert.ok(check(paint(walled, 3, "key")).ok);
+    let three = open;
+    for (const cell of [3, 9, 20]) three = paint(three, cell, "portal");
+    assert.equal(three.gear.filter((kind) => kind === 6).length, 2);
+  });
+  it("저장한 파일은 똑같이 돌아오고, 깨진 파일은 받지 않는다", () => {
+    let draft = blank(9, 6, false);
+    for (const [cell, tool] of [[10, "ice"], [11, "swamp"], [12, "oneway"], [12, "oneway"], [13, "gate"]]) draft = paint(draft, cell, tool);
+    const json = serialize(draft, "시험");
+    assert.deepEqual(parse(json), { name: "시험", draft });
+    for (const bad of ["", "{}", json.replace('"width":9', '"width":900'), json.replace('"version":1', '"version":2'), json.replace('"start":0', '"start":-1'), json.replace(/"open":"./, '"open":"f'), json.replace(/"cost":"./, '"cost":"0')]) assert.equal(parse(bad), null, bad.slice(0, 60));
   });
 });

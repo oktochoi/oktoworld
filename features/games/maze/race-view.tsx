@@ -3,7 +3,7 @@
 import { FlaskConical, Pause, Play, RotateCcw, Shuffle, StepForward } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Synth } from "@/engines/audio/synth";
-import { GENERATORS, type GeneratorId } from "@/engines/maze/maze";
+import { GENERATORS, type GeneratorId, type Maze } from "@/engines/maze/maze";
 import { ALGORITHMS, HEURISTICS, type AlgorithmId, type HeuristicId } from "@/engines/maze/search";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, Range, Segments, TextButton } from "./controls";
@@ -12,7 +12,7 @@ import { ALGORITHM } from "./palette";
 import { Race } from "./race";
 import { RaceBoard } from "./race-board";
 
-type Shape = "tree" | "loops" | "terrain";
+type Shape = "tree" | "loops" | "terrain" | "mine";
 const SHAPES: { id: Shape; label: string }[] = [
   { id: "tree", label: "외길" },
   { id: "loops", label: "여러 갈래" },
@@ -38,10 +38,10 @@ interface Row {
 const fresh = () => Math.floor(Math.random() * 2 ** 31);
 const ms = (value: number) => (value < 0.01 ? "<0.01ms" : `${value.toFixed(value < 1 ? 2 : 1)}ms`);
 
-export function RaceView({ synth, covered }: { synth: Synth | null; covered: boolean }) {
+export function RaceView({ synth, covered, mine }: { synth: Synth | null; covered: boolean; /** 편집기에서 보낸 미로. */ mine: Maze | null }) {
   const [count, setCount] = useState<2 | 4>(4);
   const [picks, setPicks] = useState<AlgorithmId[]>(["bfs", "dfs", "greedy", "astar"]);
-  const [shape, setShape] = useState<Shape>("loops");
+  const [shape, setShape] = useState<Shape>(mine ? "mine" : "loops");
   const [size, setSize] = useState<number>(31);
   const [generator, setGenerator] = useState<GeneratorId>("backtracker");
   const [seed, setSeed] = useState(20261);
@@ -58,7 +58,7 @@ export function RaceView({ synth, covered }: { synth: Synth | null; covered: boo
   const hostRef = useRef<HTMLDivElement>(null);
 
   const recipe: MazeRecipe = useMemo(() => ({ generator, width: size, height: size, braid: shape === "tree" ? 0 : 0.5, terrain: shape === "terrain" ? 0.4 : 0, seed }), [generator, size, shape, seed]);
-  const maze = useMemo(() => build(recipe), [recipe]);
+  const maze = useMemo(() => (shape === "mine" && mine ? mine : build(recipe)), [recipe, shape, mine]);
   const runners = useMemo(() => picks.slice(0, count).map((algorithm) => ({ algorithm, weight: algorithm === "astar" ? weight : 1 })), [picks, count, weight]);
 
   const read = useCallback(() => {
@@ -195,7 +195,7 @@ export function RaceView({ synth, covered }: { synth: Synth | null; covered: boo
         <IconButton label="처음으로" onClick={() => reset(false)}>
           <RotateCcw aria-hidden="true" />
         </IconButton>
-        <IconButton label="새 미로" onClick={() => { live.current.playing = true; setSeed(fresh()); }}>
+        <IconButton label="새 미로" onClick={() => { live.current.playing = true; if (shape === "mine") setShape("loops"); setSeed(fresh()); }}>
           <Shuffle aria-hidden="true" />
         </IconButton>
         <div className="max-sm:order-last max-sm:flex-1">
@@ -262,8 +262,8 @@ export function RaceView({ synth, covered }: { synth: Synth | null; covered: boo
         <div className="absolute inset-x-2 bottom-2 z-10 max-h-[calc(100%-16px)] space-y-3 overflow-y-auto rounded-cover border border-white/15 bg-[#101521] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.7)] sm:left-auto sm:top-14 sm:bottom-auto sm:w-[340px]">
           <PanelHead title="경주 조건" onClose={() => setLab(false)} />
           <Segments label="함께 달릴 수" value={count} onChange={setCount} options={[{ id: 2, label: "둘" }, { id: 4, label: "넷" }]} />
-          <Segments label="미로" value={shape} onChange={setShape} options={SHAPES} />
-          <Segments label="크기" value={size} onChange={setSize} options={SIZES.map((id) => ({ id: id as number, label: String(id) }))} />
+          <Segments label="미로" value={shape} onChange={setShape} options={mine ? [...SHAPES, { id: "mine" as const, label: "내 미로" }] : SHAPES} />
+          <Segments label="크기" disabled={shape === "mine"} value={size} onChange={setSize} options={SIZES.map((id) => ({ id: id as number, label: String(id) }))} />
           <label className="block text-[13px] text-[#B9C1D9]">
             만드는 방법
             <select value={generator} onChange={(event) => setGenerator(event.target.value as GeneratorId)} className="mt-1 block min-h-11 w-full rounded-control bg-white/10 px-3 text-sm font-semibold text-white [&>option]:text-ink">
