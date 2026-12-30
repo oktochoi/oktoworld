@@ -12,18 +12,47 @@ export interface ToneOptions {
   slideTo?: number;
 }
 
+export interface NoiseOptions {
+  delay?: number;
+  duration?: number;
+  volume?: number;
+  /** 이 높이 근처의 소리만 남긴다. */
+  frequency?: number;
+  slideTo?: number;
+  /** 클수록 좁은 폭만 남아 휘파람처럼 들린다. */
+  sharpness?: number;
+  /** -1은 왼쪽, 1은 오른쪽. */
+  pan?: number;
+  /** 소리가 커지는 데 걸리는 시간. */
+  attack?: number;
+}
+
+export interface Drone {
+  /** 몇 초에 걸쳐 크기와 높이를 바꾼다. */
+  set(options: { volume: number; pitch?: number; seconds?: number }): void;
+}
+
 export function createSynth() {
   let context: AudioContext | null = null;
+  let output: GainNode | null = null;
+  let noiseBuffer: AudioBuffer | null = null;
   let muted = false;
 
   return {
     setMuted(value: boolean) {
       muted = value;
+      if (context && output) {
+        output.gain.setTargetAtTime(value ? 0 : 1, context.currentTime, 0.02);
+      }
     },
     /** 누르기 이벤트 안에서 불러 소리를 켠다. */
     unlock() {
       if (muted || typeof AudioContext === "undefined") return;
-      context ??= new AudioContext();
+      if (!context) {
+        context = new AudioContext();
+        output = context.createGain();
+        output.connect(context.destination);
+      }
       if (context.state === "suspended") void context.resume();
     },
     tone(
@@ -36,7 +65,7 @@ export function createSynth() {
         slideTo,
       }: ToneOptions = {},
     ) {
-      if (muted || !context) return;
+      if (muted || !context || !output) return;
       const start = context.currentTime + delay;
       const end = start + duration;
       const oscillator = context.createOscillator();
@@ -50,14 +79,91 @@ export function createSynth() {
       gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
 
-      oscillator.connect(gain).connect(context.destination);
+      oscillator.connect(gain).connect(output);
       oscillator.start(start);
       oscillator.stop(end);
+    },
+    /** 숨소리, 발소리, 바람처럼 음높이가 없는 소리. */
+    noise({
+      delay = 0,
+      duration = 0.4,
+      volume = 0.2,
+      frequency = 800,
+      slideTo,
+      sharpness = 1,
+      pan = 0,
+      attack = 0.01,
+    }: NoiseOptions = {}) {
+      if (muted || !context || !output) return;
+      if (!noiseBuffer) {
+        noiseBuffer = context.createBuffer(
+          1,
+          context.sampleRate * 2,
+          context.sampleRate,
+        );
+        const samples = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) {
+          samples[i] = Math.random() * 2 - 1;
+        }
+      }
+      const start = context.currentTime + delay;
+      const end = start + duration;
+      const source = context.createBufferSource();
+      source.buffer = noiseBuffer;
+      source.loop = true;
+      const filter = context.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = sharpness;
+      filter.frequency.setValueAtTime(frequency, start);
+      if (slideTo) filter.frequency.exponentialRampToValueAtTime(slideTo, end);
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      const panner = context.createStereoPanner();
+      panner.pan.value = pan;
+      source.connect(filter).connect(gain).connect(panner).connect(output);
+      source.start(start, Math.random());
+      source.stop(end);
+    },
+    /** 끊기지 않고 깔리는 낮은 소리. dispose할 때 함께 멈춘다. */
+    drone(frequencies: number[]): Drone | null {
+      if (!context || !output) return null;
+      const active = context;
+      const gain = active.createGain();
+      gain.gain.value = 0;
+      const filter = active.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 320;
+      filter.connect(gain).connect(output);
+      const oscillators = frequencies.map((frequency) => {
+        const oscillator = active.createOscillator();
+        oscillator.type = "sawtooth";
+        oscillator.frequency.value = frequency;
+        oscillator.connect(filter);
+        oscillator.start();
+        return oscillator;
+      });
+      return {
+        set({ volume, pitch = 1, seconds = 1 }) {
+          const now = active.currentTime;
+          gain.gain.setTargetAtTime(volume, now, seconds / 3);
+          oscillators.forEach((oscillator, index) =>
+            oscillator.frequency.setTargetAtTime(
+              frequencies[index] * pitch,
+              now,
+              seconds / 3,
+            ),
+          );
+        },
+      };
     },
     /** 페이지를 떠날 때 오디오 장치를 놓아준다. */
     dispose() {
       void context?.close();
       context = null;
+      output = null;
+      noiseBuffer = null;
     },
   };
 }

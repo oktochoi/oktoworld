@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Artwork } from "@/components/artwork";
+import { Artwork, artworkTone } from "@/components/artwork";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { contentPath } from "@/lib/catalog/categories";
@@ -12,14 +12,17 @@ export function FeaturedBanner({ entry }: { entry: ContentEntry }) {
   return (
     <Link
       href={contentPath(entry)}
-      className="group grid overflow-hidden rounded-panel bg-blue text-white grid-cols-[1fr_128px] sm:grid-cols-[1fr_300px] md:grid-cols-[1fr_340px]"
+      className={cn(
+        "group grid grid-cols-[1fr_128px] overflow-hidden rounded-panel sm:grid-cols-[1fr_300px] md:grid-cols-[1fr_340px]",
+        artworkTone[entry.artwork],
+      )}
     >
       <div className="flex flex-col items-start justify-center py-5 pl-5 sm:py-7 sm:pl-8">
         <Badge variant="inverse">대표 체험</Badge>
         <h2 className="mt-2 text-[26px] font-extrabold leading-tight sm:text-[36px]">
           {entry.title}
         </h2>
-        <p className="mt-1.5 max-w-[34em] text-[15px] leading-normal text-white/90 sm:text-base">
+        <p className="mt-1.5 max-w-[34em] text-[15px] leading-normal opacity-90 sm:text-base">
           {entry.summary}
         </p>
         <span
@@ -46,13 +49,16 @@ export function CompanionBanner({ entry }: { entry: ContentEntry }) {
   return (
     <Link
       href={contentPath(entry)}
-      className="on-dark group grid grid-cols-[1fr_128px] overflow-hidden rounded-panel bg-ink text-paper sm:grid-cols-[1fr_300px] lg:grid-cols-1 lg:grid-rows-[1fr_auto]"
+      className={cn(
+        "group grid grid-cols-[1fr_128px] overflow-hidden rounded-panel sm:grid-cols-[1fr_300px] lg:grid-cols-1 lg:grid-rows-[1fr_auto]",
+        artworkTone[entry.artwork],
+      )}
     >
       <div className="flex flex-col justify-center py-5 pl-5 lg:order-2 lg:px-6 lg:pb-5 lg:pt-3">
         <h2 className="text-[22px] font-extrabold leading-tight decoration-2 underline-offset-4 group-hover:underline">
           {entry.title}
         </h2>
-        <p className="mt-1 line-clamp-3 text-[15px] leading-normal text-paper/85 lg:line-clamp-2">
+        <p className="mt-1 line-clamp-3 text-[15px] leading-normal opacity-90 lg:line-clamp-2">
           {entry.summary}
         </p>
       </div>

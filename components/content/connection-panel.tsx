@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Artwork } from "@/components/artwork";
+import { Artwork, artworkTone } from "@/components/artwork";
 import { buttonVariants } from "@/components/ui/button";
 import { categoryLabel, contentPath } from "@/lib/catalog/categories";
 import type { ContentEntry } from "@/lib/catalog/types";
@@ -26,7 +26,7 @@ export function ConnectionPanel({
       href={contentPath(to)}
       className={cn(
         "group grid overflow-hidden rounded-panel sm:grid-cols-[220px_1fr]",
-        toArticle ? "bg-lilac" : "on-dark bg-ink text-paper",
+        artworkTone[to.artwork],
         className,
       )}
     >
@@ -39,7 +39,7 @@ export function ConnectionPanel({
           <p
             className={cn(
               "text-sm font-semibold",
-              toArticle ? "text-blue" : "text-lime",
+              toArticle ? "text-blue" : "opacity-90",
             )}
           >
             {toArticle

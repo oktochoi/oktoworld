@@ -6,7 +6,15 @@ export type CategoryId =
   | "lab"
   | "articles";
 
-export type ArtworkId = "buzzer" | "frames" | "constellation" | "dice" | "hue" | "wave";
+export type ArtworkId = 
+  | "buzzer"
+  | "frames"
+  | "constellation"
+  | "dice"
+  | "corridor"
+  | "eye"
+  | "hue"
+  | "wave";
 
 /** "tests/reaction-time"처럼 카테고리와 slug를 묶은 고유 키. */
 export type ContentKey = `${CategoryId}/${string}`;

@@ -6,7 +6,10 @@ export const bodies: Partial<
   Record<ContentKey, () => Promise<{ default: MDXContent }>>
 > = {
   "tests/reaction-time": () => import("@/content/tests/reaction-time.mdx"),
+  "games/dont-blink": () => import("@/content/games/dont-blink.mdx"),
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
+  "articles/blink-detection": () =>
+    import("@/content/articles/blink-detection.mdx"),
   "articles/random-numbers": () =>
     import("@/content/articles/random-numbers.mdx"),
   "articles/browser-timing": () =>

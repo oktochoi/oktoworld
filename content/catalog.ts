@@ -11,6 +11,39 @@ import type { ContentEntry } from "@/lib/catalog/types";
  */
 export const catalog: readonly ContentEntry[] = [
   {
+    category: "games",
+    slug: "dont-blink",
+    title: "깜빡이면 온다",
+    summary:
+      "밤의 학교 복도에서 귀신과 눈싸움을 합니다. 카메라가 내 눈을 보고 있어서 진짜로 깜빡이면 다가옵니다.",
+    tags: ["공포", "카메라", "눈 깜빡임"],
+    technologies: ["MediaPipe Face Landmarker", "Three.js", "Web Audio API"],
+    howTo: [
+      "귀신이 눈을 뜨고 있을 때 깜빡이면 한 걸음 다가와요. 여섯 걸음이면 잡혀요.",
+      "귀신이 눈을 감는 순간 같이 깜빡이면 안전해요.",
+      "불이 붉어지면 눈을 감고, 종이 울릴 때까지 뜨지 마세요. 밤은 끝없이 이어져요.",
+    ],
+    artwork: "corridor",
+    status: "published",
+    publishedAt: "2026-12-30T22:00:00+09:00",
+    featuredOrder: 0,
+    related: ["articles/blink-detection"],
+    bridge: "카메라는 내가 깜빡인 것을 어떻게 알았을까요? 눈 둘레의 점 여섯 개로 알아내는 법을 봅니다.",
+  },
+  {
+    category: "articles",
+    slug: "blink-detection",
+    title: "카메라는 깜빡임을 어떻게 알아챌까?",
+    summary:
+      "깜빡임은 0.1초 남짓이면 끝납니다. 얼굴에서 점을 찾고, 사람마다 다른 눈에 기준을 맞추는 과정을 따라갑니다.",
+    tags: ["카메라", "눈 깜빡임", "얼굴 인식"],
+    technologies: ["MediaPipe Face Landmarker", "MediaDevices API", "WebAssembly"],
+    artwork: "eye",
+    status: "published",
+    publishedAt: "2026-12-30T22:00:00+09:00",
+    bridge: "글에서 본 방법으로 진짜 내 눈을 읽는 공포 게임입니다. 몇 번째 밤까지 버틸 수 있을까요?",
+  },
+  {
     category: "tests",
     slug: "reaction-time",
     title: "반응속도 테스트",

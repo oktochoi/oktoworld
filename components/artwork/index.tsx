@@ -163,6 +163,51 @@ function dice() {
   );
 }
 
+/** 복도 끝의 귀신. 깜빡이면 온다. */
+function corridor() {
+  return (
+    <>
+      <rect width="400" height="300" fill="#1E2132" />
+      <path d="M0 0H400L262 96H138z" fill="#10121C" />
+      <path d="M0 300H400L262 196H138z" fill="#2B2F45" />
+      <rect x="138" y="96" width="124" height="100" fill="#0B0D15" />
+      {[
+        "M18 44L66 74V178L18 206z",
+        "M82 84L112 102V160L82 172z",
+      ].map((d) => (
+        <path key={d} d={d} fill={color.blue} />
+      ))}
+      <path d="M42 59V192M18 118L66 124M97 93V166" stroke="#1E2132" strokeWidth="5" />
+      <path d="M382 42L334 74V252L382 288z" fill="#141622" />
+      <path d="M318 86L290 104V212L318 232z" fill="#141622" />
+      <path d="M200 74c-31 0-41 26-40 58l-5 74h90l-5-74c1-32-9-58-40-58z" fill="#07080D" />
+      <path d="M176 156c-14 6-19 40-22 84l-6 46h104l-6-46c-3-44-8-78-22-84z" fill={color.paper} />
+      <path d="M177 118c0-22 9-34 23-34s23 12 23 34-10 44-23 44-23-22-23-44z" fill="#C9CCC4" />
+      <path d="M200 78c-22 0-32 22-32 50 0 30 2 58-4 84 14-8 18-40 18-66 0-24 4-44 18-60 14 16 18 36 18 60 0 26 4 58 18 66-6-26-4-54-4-84 0-28-10-50-32-50z" fill="#07080D" />
+      <circle cx="190" cy="118" r="6.5" fill={color.lime} />
+      <circle cx="210" cy="118" r="6.5" fill={color.lime} />
+    </>
+  );
+}
+
+/** 눈 둘레의 여섯 점. 깜빡임 인식. */
+function eye() {
+  const points = [[64, 156], [146, 84], [254, 84], [336, 156], [254, 218], [146, 218]];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <path d="M64 156C120 62 280 62 336 156C280 238 120 238 64 156z" fill={color.paper} />
+      <circle cx="200" cy="150" r="60" fill={color.blue} />
+      <circle cx="200" cy="150" r="27" fill={color.ink} />
+      <circle cx="222" cy="130" r="10" fill={color.paper} />
+      <path d="M146 84V218M254 84V218M64 156H336" stroke={color.ink} strokeWidth="4" strokeDasharray="4 10" strokeLinecap="round" />
+      {points.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="12" fill={color.lime} stroke={color.ink} strokeWidth="5" />
+      ))}
+    </>
+  );
+}
+
 function hue() {
   return (
     <>
@@ -206,8 +251,24 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   frames,
   constellation,
   dice,
+  corridor,
+  eye,
   hue,
   wave,
+};
+
+/** 표지와 이어지는 배경과 글자색. 표지 옆에 글을 둘 때 쓴다. */
+const onInk = "on-dark bg-ink text-paper";
+const onLilac = "bg-lilac text-ink";
+export const artworkTone: Record<ArtworkId, string> = {
+  buzzer: "on-dark bg-blue text-white",
+  frames: onLilac,
+  constellation: onInk,
+  dice: onLilac,
+  corridor: "on-dark bg-[#1E2132] text-paper",
+  eye: onLilac,
+  hue: "bg-lime text-ink",
+  wave: onInk,
 };
 
 export function Artwork({
