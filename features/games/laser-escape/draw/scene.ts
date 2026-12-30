@@ -271,9 +271,11 @@ export class Scene {
     if (!next) return;
     const left = fireAt(next) - now;
     const rise = Math.min(1, (now - next.born) / SPAWN);
-    const y = Math.min(v.h - 74, v.y + (this.stand ? 3.5 : 0.98) * v.k);
-    const w = Math.min(280, v.w * 0.62);
+    // 좁은 화면에서는 아래의 조작 단추를 비켜선다.
+    const y = Math.min(v.h - (v.w < 520 ? 190 : 74), v.y + (this.stand ? 3.5 : 0.98) * v.k);
     c.save();
+    c.font = '800 19px "Pretendard Variable", "Apple SD Gothic Neo", sans-serif';
+    const w = Math.max(Math.min(280, v.w * 0.62), c.measureText(KIND[next.kind].tip).width + 28);
     c.globalAlpha = rise;
     c.translate(v.w / 2, y);
     c.fillStyle = "rgba(7,11,20,.86)";
@@ -285,7 +287,6 @@ export class Scene {
     c.beginPath();
     c.roundRect(-w / 2, 17, w * full, 6, 3);
     c.fill();
-    c.font = '800 19px "Pretendard Variable", "Apple SD Gothic Neo", sans-serif';
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillStyle = C.white;
