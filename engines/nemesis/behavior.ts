@@ -66,8 +66,8 @@ class Mean {
 /** 플레이어의 버릇. 전투 중에 본 것만으로 채운다. */
 export class Behavior {
   /** 평상시와 공격받을 때를 따로 센다. */
-  readonly calm = new Markov();
-  readonly pressed = new Markov();
+  readonly calm = new Markov({ stay: 4 });
+  readonly pressed = new Markov({ stay: 4 });
   readonly heat = new Heat();
   readonly dodge = new Float64Array(5);
   readonly distance = new Mean();

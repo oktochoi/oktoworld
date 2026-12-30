@@ -181,6 +181,28 @@
   50% { opacity: 0; }
 }
 
+/* NEMESIS: 카드 펼치기와 고르기, 스테이지 이름. */
+@keyframes nemesis-deal {
+  from { transform: translateY(46px) rotate(-3deg) scale(0.92); opacity: 0; }
+}
+@keyframes nemesis-pick {
+  30% { transform: scale(1.07); filter: brightness(2.1); }
+  to { transform: scale(1.02); filter: brightness(1.15); }
+}
+@keyframes nemesis-sheen {
+  0%, 45% { transform: translateX(-96px) rotate(12deg); }
+  100% { transform: translateX(480px) rotate(12deg); }
+}
+@keyframes nemesis-scan {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes nemesis-banner {
+  0% { transform: translateX(-60px) skewX(-8deg); opacity: 0; }
+  12%, 74% { transform: none; opacity: 1; }
+  100% { transform: translateX(46px); opacity: 0; }
+}
+
 @keyframes match-in {
   from {
     opacity: 0;

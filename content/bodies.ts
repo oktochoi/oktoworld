@@ -7,6 +7,7 @@ export const bodies: Partial<
 > = {
   "ai/face-match": () => import("@/content/ai/face-match.mdx"),
   "tests/reaction-time": () => import("@/content/tests/reaction-time.mdx"),
+  "games/nemesis": () => import("@/content/games/nemesis.mdx"),
   "games/night-shift": () => import("@/content/games/night-shift.mdx"),
   "games/echo": () => import("@/content/games/echo.mdx"),
   "games/maze": () => import("@/content/games/maze.mdx"),
@@ -15,6 +16,11 @@ export const bodies: Partial<
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
   "lab/evolution": () => import("@/content/lab/evolution.mdx"),
   "lab/gravity": () => import("@/content/lab/gravity.mdx"),
+  "articles/markov-prediction": () => import("@/content/articles/markov-prediction.mdx"),
+  "articles/bandit-exploration": () => import("@/content/articles/bandit-exploration.mdx"),
+  "articles/utility-ai": () => import("@/content/articles/utility-ai.mdx"),
+  "articles/predictive-aiming": () => import("@/content/articles/predictive-aiming.mdx"),
+  "articles/adaptive-ai-experiment": () => import("@/content/articles/adaptive-ai-experiment.mdx"),
   "articles/change-blindness": () =>
     import("@/content/articles/change-blindness.mdx"),
   "articles/event-generation": () =>

@@ -23,7 +23,10 @@ export class Markov {
   readonly counts: Float64Array;
   readonly alpha: number;
   readonly keep: number;
-  constructor({ order = 1, alpha = 0.4, keep = 0.97 }: { order?: 1 | 2; alpha?: number; keep?: number } = {}) {
+  /** 하던 움직임을 이어 갈 것이라는 처음의 믿음. 이만큼 본 것으로 치고 시작한다. */
+  readonly stay: number;
+  constructor({ order = 1, alpha = 0.4, keep = 0.97, stay = 0 }: { order?: 1 | 2; alpha?: number; keep?: number; stay?: number } = {}) {
+    this.stay = stay;
     this.order = order;
     this.alpha = alpha;
     this.keep = keep;
@@ -45,7 +48,7 @@ export class Markov {
     return sum;
   }
   probability(before: number, now: number, next: number) {
-    return (this.counts[this.row(before, now) + next] + this.alpha) / (this.mass(before, now) + this.alpha * N);
+    return (this.counts[this.row(before, now) + next] + this.alpha + (next === now ? this.stay : 0)) / (this.mass(before, now) + this.alpha * N + this.stay);
   }
   /** 가장 그럴듯한 다음 상태. */
   guess(before: number, now: number) {
@@ -69,8 +72,7 @@ export class Markov {
         const next = new Float64Array(N);
         for (let i = 0; i < N; i++) {
           if (p[i] < 1e-4) continue;
-          const sum = this.mass(i, i) + this.alpha * N;
-          for (let j = 0; j < N; j++) next[j] += (p[i] * (this.counts[this.row(i, i) + j] + this.alpha)) / sum;
+          for (let j = 0; j < N; j++) next[j] += p[i] * this.probability(i, i, j);
         }
         p = next;
       }

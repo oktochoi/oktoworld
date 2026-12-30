@@ -47,3 +47,11 @@ export const CctvProbe = dynamic(() => import("./night/cctv-probe").then((mod) =
 export const CompareProbe = dynamic(() => import("./night/diff-probe").then((mod) => mod.CompareProbe));
 export const MorphProbe = dynamic(() => import("./night/diff-probe").then((mod) => mod.MorphProbe));
 export const PanProbe = dynamic(() => import("./night/pan-probe").then((mod) => mod.PanProbe));
+export const MarkovProbe = dynamic(() => import("./nemesis/markov-probe").then((mod) => mod.MarkovProbe));
+export const SmoothProbe = dynamic(() => import("./nemesis/markov-probe").then((mod) => mod.SmoothProbe));
+export const BanditProbe = dynamic(() => import("./nemesis/bandit-probe").then((mod) => mod.BanditProbe));
+export const BetaProbe = dynamic(() => import("./nemesis/bandit-probe").then((mod) => mod.BetaProbe));
+export const UtilityProbe = dynamic(() => import("./nemesis/utility-probe").then((mod) => mod.UtilityProbe));
+export const CurveProbe = dynamic(() => import("./nemesis/utility-probe").then((mod) => mod.CurveProbe));
+export const AimProbe = dynamic(() => import("./nemesis/aim-probe").then((mod) => mod.AimProbe));
+export const DuelProbe = dynamic(() => import("./nemesis/duel-probe").then((mod) => mod.DuelProbe));

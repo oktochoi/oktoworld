@@ -53,6 +53,36 @@ function monitors() {
   );
 }
 
+/** 작은 기체 하나와 마주 선 여섯 장갑의 핵. NEMESIS. */
+function nemesis() {
+  return (
+    <>
+      <rect width="400" height="300" fill="#0B0F1E" />
+      <path d="M0 236L150 186H400M40 300L168 190M196 300l-8-112M330 300L226 188M400 262L250 188" stroke="#253056" strokeWidth="4" fill="none" />
+      <circle cx="256" cy="120" r="112" fill="#FF365E" fillOpacity="0.13" />
+      {[0, 60, 120, 180, 240, 300].map((a) => (
+        <g key={a} transform={`translate(256 120) rotate(${a + 14})`}>
+          <path d="M52 -34L92 -46 112 -12 104 30 62 34 48 0z" fill={a % 120 ? "#3B4470" : "#56619A"} stroke="#0B0F1E" strokeWidth="5" />
+          <path d="M70 -26L92 -34 102 -10" fill="none" stroke="#FF6B88" strokeWidth="5" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d="M256 70l43 25v50l-43 25-43-25V95z" fill="#171E3A" stroke="#7C88BF" strokeWidth="6" />
+      <circle cx="256" cy="120" r="28" fill="#FF365E" />
+      <circle cx="248" cy="112" r="10" fill="#FFD9E0" />
+      <path d="M208 160L112 226" stroke="#FF365E" strokeWidth="5" strokeDasharray="3 13" strokeLinecap="round" />
+      {[[186, 176], [160, 150], [206, 206], [138, 190]].map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="9" fill="#FFD9E0" stroke="#FF365E" strokeWidth="6" />
+      ))}
+      <g transform="translate(76 244) rotate(-34)">
+        <path d="M-50 -8L-22 -6V6L-50 8l12-8z" fill="#FFD469" />
+        <path d="M46 0L6 -17 -14 -40 -28 -36 -18 -10V10L-28 36l14 4L6 17z" fill="#DCEBFF" stroke="#0B0F1E" strokeWidth="5" strokeLinejoin="round" />
+        <path d="M28 0L4 -8V8z" fill="#22B8DB" />
+        <path d="M-14 -40l30 7M-14 40l30-7" stroke="#6BE8FF" strokeWidth="7" strokeLinecap="round" />
+      </g>
+    </>
+  );
+}
+
 /** 앞서 달리는 나와 뒤따르는 과거의 나. ECHO. */
 function echo() {
   const jelly = (x: number, y: number, turn: number, fill: string, line: string, me: boolean) => (
@@ -1083,6 +1113,116 @@ function hearing() {
   );
 }
 
+/** 상태에서 상태로 가는 화살표. 굵을수록 자주 간다. */
+function transition() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <g transform="translate(28 12) scale(0.86)">
+      <g fill="none" stroke={color.ink} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M118 132C150 66 232 62 272 98" strokeWidth="18" />
+        <path d="M238 84L276 102L272 60" strokeWidth="14" />
+        <path d="M292 178C276 226 236 246 204 246" strokeWidth="6" />
+        <path d="M222 232L202 246L222 260" strokeWidth="6" />
+        <path d="M150 218C118 204 104 192 98 182" strokeWidth="6" />
+        <path d="M118 184L96 180L98 204" strokeWidth="6" />
+      </g>
+      <circle cx="92" cy="138" r="40" fill={color.paper} stroke={color.ink} strokeWidth="6" />
+      <circle cx="300" cy="134" r="52" fill={color.blue} />
+      <circle cx="176" cy="236" r="30" fill={color.apricot} stroke={color.ink} strokeWidth="6" />
+      <path d="M278 134h44M304 114l20 20l-20 20" fill="none" stroke={color.paper} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </>
+  );
+}
+
+/** 어느 팔을 당길까. */
+function levers() {
+  const arms = [
+    { x: 74, y: 118, fill: color.lilac },
+    { x: 158, y: 92, fill: color.lilac },
+    { x: 242, y: 196, fill: color.lime },
+    { x: 326, y: 108, fill: color.lilac },
+  ];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.ink} />
+      <rect x="28" y="176" width="344" height="92" rx="20" fill={color.blue} />
+      {arms.map((a) => (
+        <g key={a.x}>
+          <rect x={a.x - 26} y="196" width="52" height="16" rx="8" fill={color.ink} />
+          <path d={`M${a.x} 204V${a.y}`} stroke={color.paper} strokeWidth="11" strokeLinecap="round" />
+          <circle cx={a.x} cy={a.y} r="25" fill={a.fill} />
+        </g>
+      ))}
+      <path d="M242 74v62M222 116l20 22l20-22" fill="none" stroke={color.lime} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+}
+
+/** 공격과 도망을 저울에 단다. */
+function verdict() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d="M200 64V236M142 238H258" stroke={color.ink} strokeWidth="14" strokeLinecap="round" />
+      <path d="M76 126L324 74" stroke={color.ink} strokeWidth="12" strokeLinecap="round" />
+      <circle cx="200" cy="100" r="17" fill={color.paper} stroke={color.ink} strokeWidth="7" />
+      <path d="M76 126L34 208M76 126L118 208M324 74L282 156M324 74L366 156" stroke={color.ink} strokeWidth="5" />
+      <path d="M26 208H126A50 40 0 0 1 26 208Z" fill={color.ink} />
+      <path d="M274 156H374A50 40 0 0 1 274 156Z" fill={color.ink} />
+      <path d="M76 142L102 202H50Z" fill={color.blue} />
+      <circle cx="324" cy="138" r="17" fill={color.paper} />
+    </>
+  );
+}
+
+/** 커지는 원이 달리는 상대에게 닿는 순간. */
+function intercept() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      <g fill="none" stroke={color.paper}>
+        <circle cx="96" cy="206" r="70" strokeWidth="4" strokeOpacity="0.28" />
+        <circle cx="96" cy="206" r="136" strokeWidth="4" strokeOpacity="0.45" />
+        <circle cx="96" cy="206" r="203" strokeWidth="6" />
+      </g>
+      <path d="M176 86L356 184" stroke={color.lilac} strokeWidth="9" strokeDasharray="2 20" strokeLinecap="round" />
+      <path d="M96 206L284 146" stroke={color.lime} strokeWidth="10" strokeLinecap="round" />
+      <circle cx="96" cy="206" r="24" fill={color.ink} />
+      <circle cx="158" cy="78" r="24" fill={color.lilac} />
+      <circle cx="289" cy="146" r="30" fill={color.lime} stroke={color.ink} strokeWidth="8" />
+    </>
+  );
+}
+
+/** 몸은 같고 머리만 다른 다섯 적. */
+function rivals() {
+  const hex = "M0-40L35-20V20L0 40L-35 20V-20Z";
+  const heads = [
+    [104, 104, color.lilac],
+    [200, 104, color.lilac],
+    [296, 104, color.lilac],
+    [152, 196, color.lilac],
+    [248, 196, "#D9FF72"],
+  ] as const;
+  return (
+    <>
+      <rect width="400" height="300" fill="#0B0F1E" />
+      {heads.map(([x, y, fill], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(1.04)`}>
+          <path d={hex} fill={fill} />
+          {i === 0 && <path d="M-15-9L15 9M-15 9L15-9" stroke="#0B0F1E" strokeWidth="8" strokeLinecap="round" />}
+          {i === 1 && <path d="M-15-9H15M-15 9H15" stroke="#0B0F1E" strokeWidth="8" strokeLinecap="round" />}
+          {i === 2 && <path d="M-16 0H14M4-12L16 0L4 12" fill="none" stroke="#0B0F1E" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />}
+          {i === 3 && <path d="M-15 8L-5-8L5 8L15-8" fill="none" stroke="#0B0F1E" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />}
+          {i === 4 && <circle r="13" fill="#0B0F1E" />}
+        </g>
+      ))}
+    </>
+  );
+}
+
 const artworks: Record<ArtworkId, () => React.ReactNode> = {
   buzzer,
   frames,
@@ -1096,6 +1236,12 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   tube,
   residue,
   hearing,
+  nemesis,
+  transition,
+  levers,
+  verdict,
+  intercept,
+  rivals,
   echo,
   maze,
   ripples,
@@ -1147,6 +1293,12 @@ export const artworkTone: Record<ArtworkId, string> = {
   tube: "on-dark bg-[#0B1512] text-paper",
   residue: "bg-apricot text-ink",
   hearing: "on-dark bg-[#1E2132] text-paper",
+  nemesis: "on-dark bg-[#0B0F1E] text-paper",
+  transition: onLilac,
+  levers: onInk,
+  verdict: "bg-apricot text-ink",
+  intercept: "on-dark bg-blue text-paper",
+  rivals: "on-dark bg-[#0B0F1E] text-paper",
   echo: "on-dark bg-[#101326] text-paper",
   maze: "on-dark bg-[#080B14] text-paper",
   ripples: onInk,

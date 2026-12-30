@@ -53,6 +53,8 @@ export class Mind {
   readonly style: Style;
   plan: Plan = OPEN;
   last: Action | null = null;
+  /** 낮을수록 점수가 높은 행동만 고집한다. */
+  temperature = 0.12;
   /** 행동을 고른 횟수. recent는 최근 것만 무겁게 센다. */
   readonly chosen = new Float64Array(ACTIONS.length);
   private readonly recent = new Float64Array(ACTIONS.length);
@@ -75,7 +77,7 @@ export class Mind {
         const score = this.style === "adaptive" ? this.attacks.score(i, random) : this.style === "rules" ? 0.5 : 0.35 + 0.3 * random();
         if (score > top) [best, top] = [i, score];
       }
-      picks.set(action, [best, top]);
+      picks.set(action, [best, Math.min(1, top)]);
     }
     let action: Action;
     if (this.style === "random") {
@@ -88,7 +90,7 @@ export class Mind {
       const total = this.recent.reduce((a, b) => a + b, 0) || 1;
       scores({ ...situation, last: this.last, recent: (a) => this.recent[ACTIONS.indexOf(a)] / total, promise: (a) => picks.get(a)![1] }, this.points);
       if (this.plan.punish && situation.landed) this.points[ACTIONS.indexOf("counter")] *= 1.6;
-      action = ACTIONS[draw(softmax(this.points, 0.12), random)];
+      action = ACTIONS[draw(softmax(this.points, this.temperature), random)];
     }
     const at = ACTIONS.indexOf(action);
     for (let i = 0; i < this.recent.length; i++) this.recent[i] *= 0.88;
