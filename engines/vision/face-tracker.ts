@@ -90,6 +90,16 @@ async function download(
   });
 }
 
+/**
+ * 모델은 "CPU 가속을 켰다" 같은 안내까지 오류 출력으로 내보낸다.
+ * 안내(INFO, I로 시작하는 줄)만 일반 로그로 돌리고 진짜 오류는 그대로 둔다.
+ */
+function printModelLog(line: string) {
+  if (/^(INFO:|I\d{4} )/.test(line)) console.debug(line);
+  else if (/^(WARNING:|W\d{4} )/.test(line)) console.warn(line);
+  else console.error(line);
+}
+
 async function createLandmarker(
   signal: AbortSignal,
   onProgress: (ratio: number) => void,
@@ -110,12 +120,15 @@ async function createLandmarker(
   });
 
   const wasmBinaryPath = URL.createObjectURL(binary);
-  const create = async (delegate: "GPU" | "CPU") =>
-    vision.FaceLandmarker.createFromOptions(
+  const create = async (delegate: "GPU" | "CPU") => {
+    const modelAssetBuffer = new Uint8Array(await model.arrayBuffer());
+    // 라이브러리는 실행 파일을 켤 때 self.Module의 설정을 읽고 스스로 지운다.
+    Object.assign(self, { Module: { printErr: printModelLog } });
+    return vision.FaceLandmarker.createFromOptions(
       { wasmLoaderPath: LOADER, wasmBinaryPath },
       {
         baseOptions: {
-          modelAssetBuffer: new Uint8Array(await model.arrayBuffer()),
+          modelAssetBuffer,
           delegate,
         },
         runningMode: "VIDEO",
@@ -123,6 +136,7 @@ async function createLandmarker(
         outputFaceBlendshapes: true,
       },
     );
+  };
   try {
     return await create("GPU").catch(() => create("CPU"));
   } catch {
