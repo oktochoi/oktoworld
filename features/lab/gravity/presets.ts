@@ -70,6 +70,7 @@ function debris(
   count: number,
   [inner, outer]: [number, number],
   random: () => number,
+  weight = 1,
 ) {
   const placed: BodyInput[] = [];
   for (let tries = 0; placed.length < count && tries < count * 20; tries++) {
@@ -77,7 +78,7 @@ function debris(
     const distance = Math.sqrt(inner ** 2 + random() * (outer ** 2 - inner ** 2));
     const rock = orbit(host, distance, random(), {
       kind: "asteroid",
-      mass: 0.0008 + random() ** 3 * 0.012,
+      mass: (0.0008 + random() ** 3 * 0.012) * weight,
       seed: random(),
       hue: random() * 2 - 1,
       spin: (random() - 0.5) * 4,
@@ -195,7 +196,7 @@ export const PRESETS: readonly Preset[] = [
         orbit(hole, 158, 0.13, { kind: "dwarf", name: "붙잡힌 별", mass: 110, radius: 9.5, hue: 0.4, seed: 0.3 }),
         orbit(hole, 236, 0.66, { kind: "rocky", name: "타버린 행성", mass: 0.6, radius: 4.4, hue: -0.8, seed: 0.21 }),
         orbit(hole, 292, 0.4, { kind: "ice", name: "얼어붙은 행성", mass: 0.8, radius: 5, hue: -0.6, seed: 0.62 }),
-        ...debris(hole, 90, [92, 122], random),
+        ...debris(hole, 90, [84, 122], random, 0.15),
       ]);
     },
   },

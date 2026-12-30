@@ -6,6 +6,7 @@ import { G, SOFTENING } from "./units.ts";
  * 칸의 한 변 s를 질량중심까지의 거리 d로 나눈 값이 theta보다 작으면 뭉뚱그린다.
  * theta = 0이면 직접 계산과 같다.
  *
+ * 게임은 쓰지 않는다. 천체 1,000개까지는 직접 더하는 편이 빨랐고, 글의 비교 실험에 쓴다.
  * 칸을 객체로 만들지 않고 TypedArray의 번호로 가리켜 단계마다 다시 쓴다.
  */
 export function createBarnesHut(theta = 0.5): ForceSolver & { nodes(): number } {

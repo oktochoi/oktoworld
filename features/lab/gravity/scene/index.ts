@@ -5,7 +5,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { Merge } from "@/engines/gravity/collisions";
 import type { Prediction } from "@/engines/gravity/predict";
-import { STEP, YEAR } from "@/engines/gravity/units";
+import { G, STEP, YEAR } from "@/engines/gravity/units";
 import { KINDS, World, type BodyKind } from "@/engines/gravity/world";
 import { LUMINOUS, makeBody } from "../bodies";
 import { mulberry32 } from "../random";
@@ -191,6 +191,7 @@ export function createGravityScene(
       const hot = LUMINOUS.has(merge.kind);
       if (hot) starColor(merge.kind, 0, color);
       else color.setRGB(1, 0.66, 0.36);
+      const escape = Math.sqrt((2 * G * merge.mass) / merge.radius);
       const big = Math.sqrt(Math.min(1, small / Math.max(merge.radius, 0.1)));
       effects.burst({
         x: merge.x,
@@ -199,9 +200,10 @@ export function createGravityScene(
         vy: merge.vy,
         impactX: merge.impactX,
         impactY: merge.impactY,
-        count: Math.round(Math.min(420, 14 + small * 46 * big)),
-        speed: Math.min(170, 14 + speed * 0.55),
-        size: 0.5 + Math.min(3, small * 0.24),
+        count: Math.round(Math.min(700, 16 + small * 60 * big)),
+        // 파편은 표면을 벗어날 만큼 빨라야 흩어진다. 탈출 속력에 부딪힌 속력을 얹는다.
+        speed: Math.min(260, 10 + speed * 0.5 + escape * 0.75),
+        size: 0.45 + Math.min(1.7, small * 0.13),
         tint: color,
       });
       if (small > 1.2) effects.wave(merge.x, merge.y, (small + merge.radius * 0.5) * 6, color);

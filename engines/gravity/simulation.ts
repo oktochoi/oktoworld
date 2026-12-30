@@ -1,32 +1,25 @@
-import { createBarnesHut } from "./barnes-hut.ts";
 import { createCollider, type Merge } from "./collisions.ts";
-import { directForces, type ForceSolver } from "./forces.ts";
+import { directForces } from "./forces.ts";
 import { velocityVerlet } from "./integrators.ts";
 import { STEP } from "./units.ts";
 import type { World } from "./world.ts";
 
-/** 천체가 이보다 많으면 나무로 계산한다. scripts/gravity-lab/bench.mjs로 정했다. */
-export const TREE_FROM = 400;
 /** 가장 급한 쌍이 한 바퀴 도는 동안 적어도 이만큼 나눠 계산한다. */
 const STEPS_PER_TURN = 120;
 const MAX_SUBSTEPS = 16;
 /** 화면이 멈췄다 돌아와도 한꺼번에 따라잡지 않는다. */
 const MAX_FRAME = 0.1;
 
-/** 힘 계산 방법을 천체 수에 맞춰 고른다. */
-export function createForces(): ForceSolver {
-  const tree = createBarnesHut(0.5);
-  return (world) => (world.count > TREE_FROM ? tree(world) : directForces(world));
-}
-
-/** 고정된 시간만큼 한 단계 나아간다. 급한 쌍이 있으면 안에서 2, 4, 8, 16번으로 나눈다. */
-export function createStepper() {
-  const forces = createForces();
+/**
+ * 고정된 시간만큼 한 단계 나아간다. 급한 쌍이 있으면 안에서 2, 4, 8, 16번으로 나눈다.
+ * 힘은 모든 쌍을 직접 더한다. 게임의 상한인 1,000개까지는 나무(barnes-hut.ts)보다
+ * 빨랐다. 잰 값은 scripts/gravity-lab/bench.mjs로 다시 얻는다.
+ */
+export function createStepper(forces = directForces) {
   const collide = createCollider();
   let fastest = 0;
 
   return {
-    forces,
     /** 이번 단계에 쓴 힘 계산 횟수를 돌려준다. */
     step(world: World, dt: number, report: (merge: Merge) => void) {
       if (world.dirty) fastest = forces(world);

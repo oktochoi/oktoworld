@@ -17,6 +17,8 @@ export interface Merge {
   y: number;
   vx: number;
   vy: number;
+  /** 합친 뒤의 질량. */
+  mass: number;
   radius: number;
   lostRadius: number;
   lostMass: number;
@@ -64,6 +66,7 @@ export function merge(world: World, a: number, b: number): Merge {
     y: y[lose],
     vx: 0,
     vy: 0,
+    mass: total,
     radius: radius[keep],
     lostRadius: radius[lose],
     lostMass: m2,

@@ -28,8 +28,8 @@ export function createEffects(scene: THREE.Scene, capacity: number) {
         float travel = span.y * (1.0 - pow(1.0 - t, 2.2)) / 2.2;
         vec4 view = viewMatrix * vec4(position + motion * travel, 1.0);
         gl_Position = projectionMatrix * view;
-        gl_PointSize = clamp(span.z * (1.0 - t * 0.7) * uFocal / -view.z, 1.2, 60.0);
-        vec3 ember = vec3(1.0, 0.22, 0.05);
+        gl_PointSize = clamp(span.z * (1.0 - t * 0.7) * uFocal / -view.z, 1.4, 60.0);
+        vec3 ember = vec3(1.0, 0.2, 0.04);
         vColor = mix(color * 2.6, ember, smoothstep(0.1, 0.7, t)) * pow(1.0 - t, 1.4);
       }`,
     fragmentShader: /* glsl */ `
@@ -61,9 +61,13 @@ export function createEffects(scene: THREE.Scene, capacity: number) {
           void main() {
             float r = length(vUv);
             float at = mix(uT, 1.0 - uT, uIn) * 0.92;
-            float ring = exp(-pow((r - at) / (0.02 + 0.05 * uT), 2.0)) * pow(1.0 - uT, 1.5);
-            float flash = exp(-r * r * 26.0) * pow(1.0 - uT, 5.0) * 2.4 * (1.0 - uIn);
-            gl_FragColor = vec4(uColor * (ring * 0.9 + flash) * (1.0 - smoothstep(0.92, 1.0, r)), 1.0);
+            // 앞은 날카롭고 뒤로 갈수록 흩어지는 껍질. 방향마다 밝기가 달라 얼룩진다.
+            float a = atan(vUv.y, vUv.x);
+            float patchy = 0.55 + 0.3 * sin(a * 5.0 + 1.3) * sin(a * 3.0 + uColor.g * 9.0) + 0.25 * sin(a * 17.0 + r * 9.0);
+            float ahead = r - at;
+            float ring = (ahead > 0.0 ? exp(-ahead * 160.0) : exp(ahead * 22.0) * 0.75) * pow(1.0 - uT, 1.7) * patchy;
+            float flash = exp(-r * r * 70.0) * pow(1.0 - uT, 6.0) * 1.5 * (1.0 - uIn);
+            gl_FragColor = vec4(uColor * (ring * 0.7 + flash) * (1.0 - smoothstep(0.92, 1.0, r)), 1.0);
           }`,
       }),
     );
@@ -110,7 +114,7 @@ export function createEffects(scene: THREE.Scene, capacity: number) {
         const fast = speed * (0.15 + Math.random() ** 2);
         start.setXYZ(k, x, y, 0);
         motion.setXYZ(k, vx + Math.cos(angle) * fast, vy + Math.sin(angle) * fast, (Math.random() - 0.35) * fast * 0.8);
-        span.setXYZ(k, clock, 0.5 + Math.random() * 1.5, size * (0.4 + Math.random()));
+        span.setXYZ(k, clock, 0.6 + Math.random() ** 2 * 2.6, size * (0.4 + Math.random()));
         color.setXYZ(k, tint.r, tint.g, tint.b);
       }
       for (const attribute of [start, motion, span, color]) attribute.needsUpdate = true;

@@ -770,6 +770,8 @@ export function createSession(
     portrait: (kind: BodyKind, hue = 0) => scene.portrait(kind, hue).toDataURL("image/png"),
     capture: (width: number, height: number) => scene.capture(world, width, height),
     snapshot,
+    /** 만들어 둔 GPU 자원의 수. 새는지 볼 때 쓴다. */
+    memory: () => scene.memory,
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
