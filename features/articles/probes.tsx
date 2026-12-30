@@ -1,0 +1,30 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+/**
+ * 글 안의 체험. 본문은 한 라우트가 모두 다루므로, 그대로 불러오면 어떤 글을 열어도 모든 글의
+ * 체험이 함께 내려온다. 여기서 하나씩 나누어 그 글에서만 받는다.
+ */
+export const EyeProbe = dynamic(() => import("./blink-detection/eye-probe").then((mod) => mod.EyeProbe));
+export const FrameProbe = dynamic(() => import("./browser-timing/frame-probe").then((mod) => mod.FrameProbe));
+export const EvolutionProbe = dynamic(() => import("./evolution/evolution-probe").then((mod) => mod.EvolutionProbe));
+export const GoalProbe = dynamic(() => import("./evolution/evolution-probe").then((mod) => mod.GoalProbe));
+export const GridProbe = dynamic(() => import("./evolution/grid-probe").then((mod) => mod.GridProbe));
+export const MutationProbe = dynamic(() => import("./evolution/mutation-probe").then((mod) => mod.MutationProbe));
+export const WaveProbe = dynamic(() => import("./evolution/wave-probe").then((mod) => mod.WaveProbe));
+export const AlignProbe = dynamic(() => import("./face-match/align-probe").then((mod) => mod.AlignProbe));
+export const AngleProbe = dynamic(() => import("./face-match/angle-probe").then((mod) => mod.AngleProbe));
+export const ThresholdProbe = dynamic(() => import("./face-match/threshold-probe").then((mod) => mod.ThresholdProbe));
+export const ChaosProbe = dynamic(() => import("./gravity/chaos-probe").then((mod) => mod.ChaosProbe));
+export const IntegratorProbe = dynamic(() => import("./gravity/integrator-probe").then((mod) => mod.IntegratorProbe));
+export const OrbitProbe = dynamic(() => import("./gravity/orbit-probe").then((mod) => mod.OrbitProbe));
+export const ShaderProbe = dynamic(() => import("./gravity/shader-probe").then((mod) => mod.ShaderProbe));
+export const SpeedProbe = dynamic(() => import("./gravity/speed-probe").then((mod) => mod.SpeedProbe));
+export const TreeProbe = dynamic(() => import("./gravity/tree-probe").then((mod) => mod.TreeProbe));
+export const DiffProbe = dynamic(() => import("./motion/diff-probe").then((mod) => mod.DiffProbe));
+export const FlowProbe = dynamic(() => import("./motion/flow-probe").then((mod) => mod.FlowProbe));
+export const JankProbe = dynamic(() => import("./motion/jank-probe").then((mod) => mod.JankProbe));
+export const NoiseMeter = dynamic(() => import("./motion/noise-meter").then((mod) => mod.NoiseMeter));
+export const RuleProbe = dynamic(() => import("./motion/rule-probe").then((mod) => mod.RuleProbe));
+export const DrawProbe = dynamic(() => import("./random-numbers/draw-probe").then((mod) => mod.DrawProbe));
