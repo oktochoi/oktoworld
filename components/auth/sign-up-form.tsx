@@ -78,6 +78,17 @@ export function SignUpForm() {
           aria-describedby="sign-up-error"
         />
         <FormError id="sign-up-error" message={error} />
+        <p className="text-sm text-muted-foreground">
+          만 14세 이상만 가입할 수 있어요. 가입하면{" "}
+          <Link href="/terms" className="text-blue underline">
+            이용약관
+          </Link>
+          에 동의하는 것으로 봅니다. 수집하는 정보는{" "}
+          <Link href="/privacy" className="text-blue underline">
+            개인정보처리방침
+          </Link>
+          에 있어요.
+        </p>
         <Button type="submit" size="lg" disabled={isLoading}>
           {isLoading ? "가입하는 중" : "가입하기"}
         </Button>

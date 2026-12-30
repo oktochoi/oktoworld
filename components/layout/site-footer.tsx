@@ -4,6 +4,13 @@ import { getActiveCategories } from "@/lib/catalog/queries";
 import { site } from "@/lib/site";
 import { Container } from "./container";
 
+const INFO_LINKS = [
+  { href: "/about", label: "소개" },
+  { href: "/contact", label: "문의" },
+  { href: "/terms", label: "이용약관" },
+  { href: "/privacy", label: "개인정보처리방침" },
+];
+
 export async function SiteFooter() {
   const categories = await getActiveCategories();
   const link =
@@ -17,9 +24,12 @@ export async function SiteFooter() {
           <p className="text-[15px] text-paper/80">
             {site.slogan}
           </p>
+          <p className="text-[15px] text-paper/80">
+            운영자 {site.operator.name}
+          </p>
         </div>
         <nav aria-label="바닥글">
-          <ul className="flex flex-wrap gap-x-6">
+          <ul className="flex flex-wrap gap-x-6 md:justify-end">
             {categories.map(({ id, label }) => (
               <li key={id}>
                 <Link href={categoryPath(id)} className={link}>
@@ -28,15 +38,19 @@ export async function SiteFooter() {
               </li>
             ))}
             <li>
-              <Link href="/about" className={link}>
-                소개
-              </Link>
-            </li>
-            <li>
               <Link href="/search" className={link}>
                 검색
               </Link>
             </li>
+          </ul>
+          <ul className="flex flex-wrap gap-x-6 text-[15px] md:justify-end">
+            {INFO_LINKS.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className={link}>
+                  {label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </Container>

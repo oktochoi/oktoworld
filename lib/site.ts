@@ -17,6 +17,7 @@ export const site = {
   message: "기술이 놀이가 되는 세상",
   description:
     "컴퓨터 기술로 만든 게임과 테스트를 설치 없이 바로 즐기고, 궁금하면 원리까지 읽어 보세요.",
+  operator: { name: "최옥토", email: "okto@handong.ac.kr" },
   url: new URL(resolveSiteUrl()),
 } as const;
 
