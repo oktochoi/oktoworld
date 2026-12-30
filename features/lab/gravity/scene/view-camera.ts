@@ -12,12 +12,15 @@ export function createViewCamera(reducedMotion: boolean) {
   const goal = { ...now };
   let width = 1;
   let height = 1;
+  /** 위아래 조작판이 가리는 높이. 남은 자리의 가운데에 우주를 놓는다. */
+  let cover = { top: 0, bottom: 0 };
   const ray = new THREE.Vector3();
   const spot = new THREE.Vector3();
 
   const place = () => {
     // span은 화면의 짧은 쪽에 들어올 폭이다.
-    const short = Math.min(1, camera.aspect);
+    const free = height - cover.top - cover.bottom;
+    const short = Math.min(free / height, camera.aspect);
     const distance = now.span / (2 * Math.tan(THREE.MathUtils.degToRad(FOV) / 2)) / short;
     const flat = Math.sin(now.tilt) * distance;
     camera.position.set(
@@ -29,6 +32,9 @@ export function createViewCamera(reducedMotion: boolean) {
     camera.lookAt(now.x, now.y, 0);
     camera.near = Math.max(0.5, distance * 0.02);
     camera.far = distance * 12 + 2000;
+    const shift = (cover.bottom - cover.top) / 2;
+    if (shift) camera.setViewOffset(width, height, 0, shift, width, height);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   };
@@ -43,7 +49,8 @@ export function createViewCamera(reducedMotion: boolean) {
     camera,
     now,
     goal,
-    resize(w: number, h: number) {
+    resize(w: number, h: number, covered = { top: 0, bottom: 0 }) {
+      cover = covered;
       width = w;
       height = h;
       camera.aspect = w / h;

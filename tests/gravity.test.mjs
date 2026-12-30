@@ -215,7 +215,10 @@ describe("시계", () => {
     assert.ok(Math.abs(a.time - b.time) <= STEP * 1.5);
     const w = a.time < b.time ? a : b;
     const other = w === a ? b : a;
-    while (w.time < other.time - 1e-9) velocityVerlet(w, STEP, directForces), (w.time += STEP);
+    while (w.time < other.time - 1e-9) {
+      velocityVerlet(w, STEP, directForces);
+      w.time += STEP;
+    }
     close(w.x[1], other.x[1], 1e-9);
   });
 

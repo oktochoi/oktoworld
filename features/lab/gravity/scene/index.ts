@@ -8,11 +8,13 @@ import type { Prediction } from "@/engines/gravity/predict";
 import { STEP, YEAR } from "@/engines/gravity/units";
 import { KINDS, World, type BodyKind } from "@/engines/gravity/world";
 import { LUMINOUS, makeBody } from "../bodies";
+import { mulberry32 } from "../random";
 import type { View } from "../presets";
 import { bodyColor, createBodyViews, starColor } from "./body-views";
 import { createEffects } from "./effects";
 import { createField } from "./field";
 import { createAim, createTrails } from "./lines";
+import { createMarks } from "./marks";
 import { createSky } from "./sky";
 import { createViewCamera } from "./view-camera";
 
@@ -43,18 +45,19 @@ export function createGravityScene(
 
   const scene = new THREE.Scene();
   const view = createViewCamera(reducedMotion);
-  let seed = 7;
-  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const sky = createSky(renderer, level.sky, random);
+  const sky = createSky(renderer, level.sky, mulberry32(20));
   scene.add(sky.group);
   const bodies = createBodyViews(scene, sky, level.hole);
   const trails = createTrails(scene, quality === 0 ? 8000 : 20000);
   const aim = createAim(scene, 400);
   const effects = createEffects(scene, quality === 0 ? 900 : 2400);
   const field = createField(scene);
+  const marks = createMarks(scene);
 
   let width = 1;
   let height = 1;
+  /** 조작판이 가리는 위아래의 높이. */
+  const COVER = { top: 56, bottom: 128 };
   let composer: EffectComposer | null = null;
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, level.ratio);
 
@@ -93,6 +96,7 @@ export function createGravityScene(
     bodies.update(world, { time: clock, camera: view.camera, focal: focal / ratio, detail: level.detail, ahead });
     trails.update(world.time, YEAR * 0.95, pixels, ratio);
     effects.update(clock, focal);
+    marks.update(clock);
     field.update(world, view.now.x, view.now.y, view.now.span / Math.min(1, view.camera.aspect) * Math.max(1, view.camera.aspect) * 0.9, dt);
   }
 
@@ -109,6 +113,7 @@ export function createGravityScene(
   const api = {
     view,
     field,
+    marks,
     trails,
     get quality() {
       return (Object.keys(LEVELS) as unknown as Quality[]).find((key) => LEVELS[key] === level) as Quality;
@@ -122,7 +127,7 @@ export function createGravityScene(
       if (w === width && h === height && composer) return;
       width = w;
       height = h;
-      view.resize(w, h);
+      view.resize(w, h, COVER);
       rebuild();
     },
     follow(world: World, id: number) {
@@ -257,7 +262,7 @@ export function createGravityScene(
       const { goal, ...now } = previous;
       Object.assign(view.now, now);
       Object.assign(view.goal, goal);
-      view.resize(oldWidth, oldHeight);
+      view.resize(oldWidth, oldHeight, COVER);
       return image;
     },
     /** 고르는 단추에 넣을 천체 초상. 실제로 쓰는 셰이더로 그린다. */
@@ -296,6 +301,7 @@ export function createGravityScene(
       aim.dispose();
       effects.dispose();
       field.dispose();
+      marks.dispose();
       sky.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
