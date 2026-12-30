@@ -1,0 +1,13 @@
+[
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0,"result":0},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0.02,"result":3.461},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0.05,"result":4.792},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0.1,"result":5.826},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0.2,"result":6.463},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0.3,"result":6.869},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0.5,"result":7.307},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":0.7,"result":7.741},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":1,"result":8.556},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":1.5,"result":8.013},
+{"name":"caterpillar","body":"caterpillar","shift":-0.2,"frequency":0.6,"amplitude":1,"friction":2,"result":7.748}
+]

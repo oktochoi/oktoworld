@@ -593,6 +593,129 @@ function wave() {
   );
 }
 
+/** 세대가 내려갈수록 더 멀리 간다. */
+function generations() {
+  const small = (x: number, y: number, fill: string) => (
+    <g key={`${x}-${y}`} strokeLinecap="round" strokeLinejoin="round">
+      <path d={`M${x - 14} ${y - 20}l-9 20M${x - 10} ${y - 20}l7 20M${x + 14} ${y - 20}l-6 20M${x + 14} ${y - 20}l12 18`} stroke={color.ink} strokeWidth="7" fill="none" />
+      <path d={`M${x - 14} ${y - 24}h28`} stroke={color.ink} strokeWidth="24" />
+      <path d={`M${x - 14} ${y - 24}h28`} stroke={fill} strokeWidth="14" />
+      <circle cx={x + 15} cy={y - 26} r="3.5" fill={color.ink} />
+    </g>
+  );
+  const rows = [
+    [70, [62, 84, 108]],
+    [132, [70, 112, 158]],
+    [194, [104, 164, 226]],
+    [256, [168, 246, 336]],
+  ] as const;
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lime} />
+      {rows.map(([y, xs], row) => (
+        <g key={y}>
+          <path d={`M28 ${y}H372`} stroke={color.ink} strokeWidth="4" strokeLinecap="round" />
+          <path d={`M40 ${y + 10}H${xs[2]}`} stroke={color.blue} strokeWidth="7" strokeLinecap="round" />
+          {xs.map((x, i) => small(x, y, i === 2 ? "#FFB05C" : row === 3 ? "#FFD9AE" : color.paper))}
+        </g>
+      ))}
+    </>
+  );
+}
+
+/** 깃발까지 걷지 않고 공중을 돌아서 간다. */
+function shortcut() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d="M0 236H400" stroke={color.ink} strokeWidth="5" />
+      <path d="M64 236V92" stroke={color.ink} strokeWidth="6" strokeLinecap="round" />
+      <path d="M64 94h54l-14 17l14 17H64" fill={color.paper} stroke={color.ink} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M336 236V92" stroke={color.ink} strokeWidth="6" strokeLinecap="round" />
+      <path d="M336 94h-54l14 17l-14 17h54" fill={color.lime} stroke={color.ink} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M84 214C130 30 214 30 236 118S176 214 172 150S262 78 318 214" fill="none" stroke={color.blue} strokeWidth="6" strokeLinecap="round" strokeDasharray="2 14" />
+      <g transform="rotate(152 214 92)" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d="M190 92l-20 34M194 92l8 38M236 92l-8 38M240 92l22 32" stroke={color.ink} strokeWidth="16" />
+        <path d="M190 84h48" stroke={color.ink} strokeWidth="46" />
+        <path d="M190 84h48" stroke={color.paper} strokeWidth="34" />
+        <circle cx="236" cy="80" r="5" fill={color.ink} />
+        <circle cx="220" cy="80" r="5" fill={color.ink} />
+      </g>
+    </>
+  );
+}
+
+/** 낮은 언덕의 무리와 높은 언덕으로 건너간 하나. */
+function peaks() {
+  const ring = (x: number, y: number, r: number, k: number, fill: string) => <ellipse key={`${x}${r}`} cx={x} cy={y} rx={r} ry={r * k} fill={fill} transform={`rotate(-18 ${x} ${y})`} />;
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      {ring(274, 116, 128, 0.82, "#3F5BEE")}
+      {ring(274, 116, 94, 0.8, "#6C84F6")}
+      {ring(274, 116, 60, 0.78, "#A9B7FB")}
+      {ring(274, 116, 28, 0.75, color.paper)}
+      {ring(104, 208, 72, 0.76, "#3F5BEE")}
+      {ring(104, 208, 44, 0.74, "#6C84F6")}
+      {[[92, 200], [112, 214], [86, 220], [120, 196], [104, 206], [136, 222], [70, 204]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="8" fill={color.apricot} stroke={color.ink} strokeWidth="3" />
+      ))}
+      <path d="M124 188C150 120 196 92 254 112" fill="none" stroke={color.lime} strokeWidth="6" strokeLinecap="round" strokeDasharray="1 13" />
+      <circle cx="274" cy="116" r="11" fill={color.lime} stroke={color.ink} strokeWidth="4" />
+    </>
+  );
+}
+
+/** 이웃한 근육이 차례로 줄어 물결이 된다. */
+function muscles() {
+  const x = [62, 128, 206, 276, 338];
+  const lift = [0, 26, 44, 26, 0];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <path d="M40 84C70 34 100 34 130 84S190 134 220 84S280 34 310 84S350 124 366 102" fill="none" stroke={color.blue} strokeWidth="6" strokeLinecap="round" />
+      <path d="M40 84H366" stroke={color.ink} strokeWidth="3" strokeDasharray="4 10" strokeLinecap="round" />
+      <path d="M0 252H400" stroke={color.ink} strokeWidth="5" />
+      <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d={`M${x.map((v, i) => `${v} ${228 - lift[i]}`).join("L")}`} stroke={color.ink} strokeWidth="50" />
+        <path d={`M${x.map((v, i) => `${v} ${228 - lift[i]}`).join("L")}`} stroke="#FFB05C" strokeWidth="38" />
+        {x.slice(1).map((v, i) => (
+          <path key={v} d={`M${x[i] + 10} ${228 - lift[i]}L${v - 10} ${228 - lift[i + 1]}`} stroke={i % 2 ? "#5A91FF" : "#FF655B"} strokeWidth={[17, 9, 10, 17][i]} />
+        ))}
+      </g>
+      {x.map((v, i) => (
+        <circle key={v} cx={v} cy={228 - lift[i]} r="8" fill={color.ink} />
+      ))}
+    </>
+  );
+}
+
+/** 왼쪽은 무리가 한 번씩, 오른쪽은 하나가 여러 번. */
+function twoways() {
+  const at = [0, 1, 2, 3, 4];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.ink} />
+      <path d="M200 0H400V300H200z" fill={color.lilac} />
+      <path d="M228 66H372V234H228z" fill={color.paper} />
+      {at.map((i) => (
+        <path key={i} d={`M34 ${54 + i * 48}C70 ${54 + i * 48} 90 ${40 + i * 52} ${[96, 128, 84, 158, 112][i]} ${54 + i * 48}`} fill="none" stroke={i === 3 ? color.lime : "#5B6078"} strokeWidth="6" strokeLinecap="round" />
+      ))}
+      {at.map((i) => (
+        <circle key={i} cx={[96, 128, 84, 158, 112][i]} cy={54 + i * 48} r="11" fill={i === 3 ? color.lime : color.paper} />
+      ))}
+      <g fill="none" stroke={color.ink} strokeWidth="3">
+        <path d="M228 66H372V234H228zM276 66V234M324 66V234M228 122H372M228 178H372" />
+      </g>
+      <rect x="277.5" y="123.5" width="45" height="53" fill={color.ink} />
+      <path d="M252 94V206H300" fill="none" stroke={color.blue} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M300 206H338" fill="none" stroke={color.blue} strokeWidth="8" strokeLinecap="round" />
+      <path d="M328 194l14 12l-14 12" fill="none" stroke={color.blue} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="252" cy="94" r="12" fill={color.blue} />
+    </>
+  );
+}
+
 const artworks: Record<ArtworkId, () => React.ReactNode> = {
   buzzer,
   frames,
@@ -601,6 +724,11 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   corridor,
   eye,
   walker,
+  generations,
+  shortcut,
+  peaks,
+  muscles,
+  twoways,
   gravity,
   orbits,
   integrators,
@@ -630,6 +758,11 @@ export const artworkTone: Record<ArtworkId, string> = {
   corridor: "on-dark bg-[#1E2132] text-paper",
   eye: onLilac,
   walker: "bg-[#F5F5EF] text-ink",
+  generations: "bg-lime text-ink",
+  shortcut: "bg-apricot text-ink",
+  peaks: "on-dark bg-blue text-paper",
+  muscles: onLilac,
+  twoways: onInk,
   gravity: "on-dark bg-[#0B0E1F] text-paper",
   orbits: "on-dark bg-blue text-paper",
   integrators: "bg-apricot text-ink",

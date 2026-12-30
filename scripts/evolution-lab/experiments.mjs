@@ -7,11 +7,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import { createEvolution, makePlan } from "../../engines/evolution/evolution.ts";
-import { DEFAULTS, breed, diversity, randomGenes } from "../../engines/evolution/ga.ts";
+import { DEFAULTS, breed, diversity, mutate, randomGenes } from "../../engines/evolution/ga.ts";
 import { DISTANCE_ONLY, evaluate } from "../../engines/evolution/fitness.ts";
 import { Body, STEP } from "../../engines/evolution/physics.ts";
 import { PRESETS } from "../../engines/evolution/presets.ts";
 import { createRandom } from "../../engines/random.ts";
+import { HINT, createGa, createQ, stepsToSolve } from "../../features/articles/evolution/grid-world.ts";
 import { EARTH, createTerrain } from "../../engines/evolution/terrain.ts";
 
 const creature = (id) => PRESETS.find((item) => item.id === id).creature;
@@ -164,9 +165,9 @@ function loophole({ options, seed, generations = 40 }) {
 }
 
 /** 애벌레의 모든 근육에 같은 박자를 주고, 이웃한 근육의 시작 시점만 어긋나게 한다. */
-function wavePhase({ body, shift, frequency, amplitude }) {
+function wavePhase({ body, shift, frequency, amplitude, friction = 1 }) {
   const c = creature(body);
-  const b = new Body(c, FLAT, { gravity: 9.8 });
+  const b = new Body(c, friction === 1 ? FLAT : createTerrain({ ...EARTH, friction }), { gravity: 9.8 });
   // 근육을 가운데의 x 순서로 세워 앞뒤로 물결이 흐르게 한다.
   const x = c.muscles.map((m) => (c.nodes[m.a].x + c.nodes[m.b].x) / 2);
   const back = Math.min(...x);
@@ -196,13 +197,64 @@ function timestep({ body, seed }) {
   });
 }
 
+/**
+ * 질량 1kg 둘을 뼈(60,000N/m)로 잇고 1% 늘인 채 놓는다. 감쇠도 중력도 없다.
+ * 1초 동안 늘어난 비율의 최댓값. 바른 답은 처음의 1%다.
+ */
+function spring({ method, hz }) {
+  const h = 1 / hz;
+  const k = 60_000;
+  let d = 0.01;
+  let v = 0;
+  let worst = 0;
+  for (let i = 0; i < hz; i++) {
+    const a = -2 * k * d; // 두 질량의 상대 가속도: k(w1 + w2)d
+    if (method === "explicit") {
+      const next = d + v * h;
+      v += a * h;
+      d = next;
+    } else if (method === "semi") {
+      v += a * h;
+      d += v * h;
+    } else {
+      const guess = d + v * h;
+      const next = guess - (2 * guess) / (2 + 1 / (k * h * h));
+      v = (next - d) / h;
+      d = next;
+    }
+    worst = Math.max(worst, Math.abs(d));
+  }
+  return { worst: Number(worst.toPrecision(4)), last: Number(Math.abs(d).toPrecision(4)) };
+}
+
+/** 세대마다의 1등에게 자식을 200마리씩 낳게 해, 부모보다 멀리 간 자식의 비율을 센다. */
+function children({ seed, generation, strength }) {
+  const e = createEvolution(makePlan(creature("quadruped"), { seed }));
+  for (let g = 1; g < generation; g++) e.advance();
+  const parent = Float64Array.from(e.summary().champion);
+  const body = new Body(creature("quadruped"), FLAT, { gravity: 9.8 });
+  const run = (genes) => evaluate(body, genes, 0, SECONDS, DISTANCE_ONLY, 9.8).distance;
+  const from = run(parent);
+  const random = createRandom(seed * 1000 + generation);
+  const change = [];
+  while (change.length < 200) {
+    const child = Float64Array.from(parent);
+    if (mutate(child, 0, child.length, DEFAULTS.rate, strength, "gaussian", random)) change.push(run(child) - from);
+  }
+  change.sort((a, b) => a - b);
+  return { parent: round(from, 2), better: change.filter((v) => v > 0).length / 200, median: round((change[99] + change[100]) / 2, 2), top: round(change[199], 2) };
+}
+
 /** 다양성은 무리를 어디까지 데려가나: 무작위 출발점 비교에 쓰는 처음 집단의 값. */
 function first({ seed }) {
   const n = creature("quadruped").muscles.length * 3;
   return round(diversity(randomGenes(40, n, createRandom(seed)), 40));
 }
 
-const RUN = { evolve, rival, goal, loophole, wavePhase, timestep, first };
+/** 작은 격자 세계에서 가장 짧은 길을 찾을 때까지 걸은 걸음 수. */
+const grid = ({ method, seed, hint }) => stepsToSolve(method === "q" ? createQ : createGa, seed, hint);
+
+const RUN = { spring, children, grid, evolve, rival, goal, loophole, wavePhase, timestep, first };
 const seeds = range(20);
 const PLANS = {
   basics: () => [
@@ -223,7 +275,13 @@ const PLANS = {
   strength: () => [0.02, 0.05, 0.15, 0.3, 0.5].flatMap((strength) => seeds.map((seed) => ["evolve", { name: `s${strength}`, seed, settings: { strength } }])),
   kinds: () => ["gaussian", "reset", "adaptive"].flatMap((mutation) => seeds.map((seed) => ["evolve", { name: mutation, seed, settings: { mutation } }])),
   pressure: () => [1, 2, 3, 5, 10, 20].flatMap((tournament) => seeds.map((seed) => ["evolve", { name: `t${tournament}`, seed, settings: { tournament } }])),
-  waves: () => ["caterpillar", "worm"].flatMap((body) => range(41, 0).flatMap((i) => [0.35, 0.6].map((frequency) => ["wavePhase", { name: `${body}-${frequency}`, body, shift: i / 40, frequency, amplitude: 1 }]))),
+  grid: () => [0, HINT].flatMap((hint) => ["q", "ga"].flatMap((method) => range(50).map((seed) => ["grid", { name: `${method}-${hint ? "hint" : "sparse"}`, method, seed, hint }]))),
+  still: () => [0.5, 1].flatMap((energy) => range(10).map((seed) => ["evolve", { name: `e${energy}-s0`, seed, weights: { distance: 1, energy, stability: 0 }, generations: 40 }])),
+  waves: () => ["caterpillar", "worm"].flatMap((body) => range(41, 0).flatMap((i) => [0.35, 0.6].map((frequency) => ["wavePhase", { name: `${body}-${frequency}`, body, shift: (i - 20) / 40, frequency, amplitude: 1 }]))),
+  friction: () => [0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 1.5, 2].map((friction) => ["wavePhase", { name: "caterpillar", body: "caterpillar", shift: -0.2, frequency: 0.6, amplitude: 1, friction }]),
+  beats: () => [0.1, 0.2, 0.4, 0.6, 0.8, 1].flatMap((amplitude) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((frequency) => ["wavePhase", { name: "caterpillar", body: "caterpillar", shift: -0.2, frequency, amplitude }])),
+  springs: () => ["explicit", "semi", "xpbd"].flatMap((method) => [60, 120, 240, 480, 960].map((hz) => ["spring", { name: method, method, hz }])),
+  children: () => [1, 10, 30].flatMap((generation) => [0.02, 0.05, 0.15, 0.3, 0.5].flatMap((strength) => range(10).map((seed) => ["children", { name: `g${generation}-s${strength}`, seed, generation, strength }]))),
   timestep: () => PRESETS.flatMap(({ id }) => range(3).map((seed) => ["timestep", { name: id, body: id, seed }])),
 };
 

@@ -532,7 +532,7 @@ export function Evolution() {
             <button
               key={value}
               type="button"
-              aria-label={`${value}배속`}
+              aria-label={`×${value} 배속`}
               aria-pressed={view?.speed === value}
               disabled={!ready}
               onClick={() => session?.setSpeed(value)}
@@ -547,7 +547,7 @@ export function Evolution() {
         ) : (
           <div role="group" aria-label="건너뛰며 진화" className="flex gap-1">
             {[1, 10, 100].map((count) => (
-              <TextButton key={count} disabled={!ready || training !== null || Boolean(result)} onClick={() => session?.advance(count)} aria-label={`${count}세대 건너뛰기`} className="px-2.5 tabular-nums">
+              <TextButton key={count} disabled={!ready || training !== null || Boolean(result)} onClick={() => session?.advance(count)} aria-label={`+${count}세대 건너뛰기`} className="px-2.5 tabular-nums">
                 +{count}
                 <span className="max-sm:sr-only">세대</span>
               </TextButton>

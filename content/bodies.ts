@@ -12,6 +12,16 @@ export const bodies: Partial<
   "games/sequence-memory": () => import("@/content/games/sequence-memory.mdx"),
   "lab/evolution": () => import("@/content/lab/evolution.mdx"),
   "lab/gravity": () => import("@/content/lab/gravity.mdx"),
+  "articles/genetic-algorithm-walking": () =>
+    import("@/content/articles/genetic-algorithm-walking.mdx"),
+  "articles/reward-hacking": () =>
+    import("@/content/articles/reward-hacking.mdx"),
+  "articles/mutation-rate": () =>
+    import("@/content/articles/mutation-rate.mdx"),
+  "articles/code-muscles": () =>
+    import("@/content/articles/code-muscles.mdx"),
+  "articles/ga-vs-rl": () =>
+    import("@/content/articles/ga-vs-rl.mdx"),
   "articles/n-body-simulation": () =>
     import("@/content/articles/n-body-simulation.mdx"),
   "articles/numerical-integration": () =>
