@@ -1,0 +1,32 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": [
+  {
+   "name": "hypot",
+   "hits": 354,
+   "medianNs": 7.81
+  },
+  {
+   "name": "sqrt",
+   "hits": 354,
+   "medianNs": 6.52
+  },
+  {
+   "name": "squared",
+   "hits": 354,
+   "medianNs": 6.4
+  },
+  {
+   "name": "box",
+   "hits": 444,
+   "medianNs": 6.76
+  },
+  {
+   "name": "sweep",
+   "hits": 406,
+   "medianNs": 13.03
+  }
+ ]
+}

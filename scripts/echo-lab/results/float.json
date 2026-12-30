@@ -1,0 +1,25 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": [
+  {
+   "minutes": 1,
+   "ticks": 3600,
+   "float32ErrorMs": -0.744,
+   "float64ErrorMs": -2.1245227799226996e-9
+  },
+  {
+   "minutes": 10,
+   "ticks": 36000,
+   "float32ErrorMs": -102.356,
+   "float64ErrorMs": -2.17028173210565e-7
+  },
+  {
+   "minutes": 60,
+   "ticks": 216000,
+   "float32ErrorMs": -2793.213,
+   "float64ErrorMs": 0.00001822763806558214
+  }
+ ]
+}

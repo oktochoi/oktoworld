@@ -1,0 +1,168 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": {
+  "rows": [
+   {
+    "fps": 30,
+    "jitter": 0,
+    "frames": 1800,
+    "steps": {
+     "2": 1800
+    },
+    "maxLagMs": 0,
+    "equal": true
+   },
+   {
+    "fps": 60,
+    "jitter": 0,
+    "frames": 3600,
+    "steps": {
+     "1": 3600
+    },
+    "maxLagMs": 0,
+    "equal": true
+   },
+   {
+    "fps": 60,
+    "jitter": 0.3,
+    "frames": 3607,
+    "steps": {
+     "0": 277,
+     "1": 3060,
+     "2": 270
+    },
+    "maxLagMs": 16.33,
+    "equal": true
+   },
+   {
+    "fps": 75,
+    "jitter": 0,
+    "frames": 4500,
+    "steps": {
+     "0": 900,
+     "1": 3600
+    },
+    "maxLagMs": 13.33,
+    "equal": true
+   },
+   {
+    "fps": 120,
+    "jitter": 0,
+    "frames": 7200,
+    "steps": {
+     "0": 3600,
+     "1": 3600
+    },
+    "maxLagMs": 8.33,
+    "equal": true
+   },
+   {
+    "fps": 144,
+    "jitter": 0,
+    "frames": 8640,
+    "steps": {
+     "0": 5040,
+     "1": 3600
+    },
+    "maxLagMs": 15.28,
+    "equal": true
+   },
+   {
+    "fps": 144,
+    "jitter": 0.3,
+    "frames": 8648,
+    "steps": {
+     "0": 5048,
+     "1": 3600
+    },
+    "maxLagMs": 16.33,
+    "equal": true
+   },
+   {
+    "fps": 240,
+    "jitter": 0,
+    "frames": 14400,
+    "steps": {
+     "0": 10800,
+     "1": 3600
+    },
+    "maxLagMs": 12.5,
+    "equal": true
+   }
+  ],
+  "timed": [
+   {
+    "fps": 30,
+    "after20s": {
+     "n": 60,
+     "mean": 21.8757,
+     "sd": 11.249,
+     "ci": 2.8464,
+     "min": 6.07902,
+     "p5": 7.08498,
+     "median": 20.5962,
+     "p95": 40.4588,
+     "max": 47.5964
+    }
+   },
+   {
+    "fps": 60,
+    "after20s": {
+     "n": 60,
+     "mean": 0,
+     "sd": 0,
+     "ci": 0,
+     "min": 0,
+     "p5": 0,
+     "median": 0,
+     "p95": 0,
+     "max": 0
+    }
+   },
+   {
+    "fps": 120,
+    "after20s": {
+     "n": 60,
+     "mean": 0,
+     "sd": 0,
+     "ci": 0,
+     "min": 0,
+     "p5": 0,
+     "median": 0,
+     "p95": 0,
+     "max": 0
+    }
+   },
+   {
+    "fps": 144,
+    "after20s": {
+     "n": 60,
+     "mean": 0,
+     "sd": 0,
+     "ci": 0,
+     "min": 0,
+     "p5": 0,
+     "median": 0,
+     "p95": 0,
+     "max": 0
+    }
+   },
+   {
+    "fps": 240,
+    "after20s": {
+     "n": 60,
+     "mean": 0,
+     "sd": 0,
+     "ci": 0,
+     "min": 0,
+     "p5": 0,
+     "median": 0,
+     "p95": 0,
+     "max": 0
+    }
+   }
+  ]
+ }
+}

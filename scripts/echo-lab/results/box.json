@@ -1,0 +1,11 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": {
+  "box": 2000000,
+  "circle": 1571379,
+  "falseShare": 21.43,
+  "theory": 21.46
+ }
+}

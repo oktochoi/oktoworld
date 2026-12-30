@@ -1,0 +1,89 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": {
+  "pairs": 200000,
+  "reach": 34,
+  "rows": [
+   {
+    "name": "걷기와 걷기",
+    "speed": 660,
+    "rate": 60,
+    "step": 11,
+    "chanceOfMiss": {
+     "ends": 0.44,
+     "half": 0.12,
+     "quarter": 0.03,
+     "sweep": 0
+    },
+    "theory": 0.44
+   },
+   {
+    "name": "대시와 걷기",
+    "speed": 1410,
+    "rate": 60,
+    "step": 23.5,
+    "chanceOfMiss": {
+     "ends": 2.04,
+     "half": 0.49,
+     "quarter": 0.12,
+     "sweep": 0
+    },
+    "theory": 2.03
+   },
+   {
+    "name": "대시와 대시",
+    "speed": 2160,
+    "rate": 60,
+    "step": 36,
+    "chanceOfMiss": {
+     "ends": 4.95,
+     "half": 1.18,
+     "quarter": 0.3,
+     "sweep": 0
+    },
+    "theory": 4.89
+   },
+   {
+    "name": "대시와 대시, 초당 30걸음",
+    "speed": 2160,
+    "rate": 30,
+    "step": 72,
+    "chanceOfMiss": {
+     "ends": 25.77,
+     "half": 4.88,
+     "quarter": 1.17,
+     "sweep": 0
+    },
+    "theory": 25.82
+   },
+   {
+    "name": "대시의 네 배인 총알",
+    "speed": 4320,
+    "rate": 60,
+    "step": 72,
+    "chanceOfMiss": {
+     "ends": 25.82,
+     "half": 4.88,
+     "quarter": 1.19,
+     "sweep": 0
+    },
+    "theory": 25.82
+   },
+   {
+    "name": "대시의 여덟 배인 총알",
+    "speed": 8640,
+    "rate": 60,
+    "step": 144,
+    "chanceOfMiss": {
+     "ends": 62.9,
+     "half": 25.8,
+     "quarter": 4.84,
+     "sweep": 0
+    },
+    "theory": 62.91
+   }
+  ]
+ }
+}

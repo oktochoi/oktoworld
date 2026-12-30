@@ -6,6 +6,13 @@ import dynamic from "next/dynamic";
  * 글 안의 체험. 본문은 한 라우트가 모두 다루므로, 그대로 불러오면 어떤 글을 열어도 모든 글의
  * 체험이 함께 내려온다. 여기서 하나씩 나누어 그 글에서만 받는다.
  */
+export const RecordProbe = dynamic(() => import("./echo/record-probe").then((mod) => mod.RecordProbe));
+export const OverlapProbe = dynamic(() => import("./echo/hit-probe").then((mod) => mod.OverlapProbe));
+export const TunnelProbe = dynamic(() => import("./echo/hit-probe").then((mod) => mod.TunnelProbe));
+export const RateProbe = dynamic(() => import("./echo/rate-probe").then((mod) => mod.RateProbe));
+export const SpiralProbe = dynamic(() => import("./echo/rate-probe").then((mod) => mod.SpiralProbe));
+export const FeelProbe = dynamic(() => import("./echo/feel-probe").then((mod) => mod.FeelProbe));
+export const GainProbe = dynamic(() => import("./echo/gain-probe").then((mod) => mod.GainProbe));
 export const EyeProbe = dynamic(() => import("./blink-detection/eye-probe").then((mod) => mod.EyeProbe));
 export const FrameProbe = dynamic(() => import("./browser-timing/frame-probe").then((mod) => mod.FrameProbe));
 export const EvolutionProbe = dynamic(() => import("./evolution/evolution-probe").then((mod) => mod.EvolutionProbe));

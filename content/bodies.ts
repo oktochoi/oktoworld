@@ -22,6 +22,14 @@ export const bodies: Partial<
     import("@/content/articles/maze-generation.mdx"),
   "articles/weighted-paths": () =>
     import("@/content/articles/weighted-paths.mdx"),
+  "articles/replay-system": () =>
+    import("@/content/articles/replay-system.mdx"),
+  "articles/collision-detection": () =>
+    import("@/content/articles/collision-detection.mdx"),
+  "articles/fixed-timestep": () =>
+    import("@/content/articles/fixed-timestep.mdx"),
+  "articles/game-feel": () =>
+    import("@/content/articles/game-feel.mdx"),
   "articles/thousand-mazes": () =>
     import("@/content/articles/thousand-mazes.mdx"),
   "articles/genetic-algorithm-walking": () =>

@@ -327,6 +327,16 @@ describe("ECHO 시간", () => {
     assert.equal(clock.advance(0), 0);
     assert.equal(clock.advance(1 / 60), 1);
   });
+  it("시각이 0.1ms로 반올림되어도 60Hz 화면에서는 한 장면에 꼭 한 걸음이 돈다", () => {
+    const clock = new FixedClock();
+    let last = 0;
+    for (let frame = 1; frame <= 3600; frame++) {
+      const now = Math.round((frame / 60) * 10_000) / 10_000;
+      assert.equal(clock.advance(now - last), 1, `${frame}번째 장면`);
+      assert.ok(clock.alpha >= 0 && clock.alpha < 1);
+      last = now;
+    }
+  });
   it("분신이 200명이어도 한 걸음은 짧다", () => {
     const world = new World({ mode: "practice", seed: 5 });
     const drive = wander(1);

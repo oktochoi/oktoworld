@@ -1,0 +1,91 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": [
+  {
+   "fps": 30,
+   "pressMs": 10,
+   "lostPolling": 69.9,
+   "lostLatched": 0,
+   "waitMeanMs": 16.6
+  },
+  {
+   "fps": 30,
+   "pressMs": 20,
+   "lostPolling": 40.1,
+   "lostLatched": 0,
+   "waitMeanMs": 16.7
+  },
+  {
+   "fps": 30,
+   "pressMs": 30,
+   "lostPolling": 9.9,
+   "lostLatched": 0,
+   "waitMeanMs": 16.6
+  },
+  {
+   "fps": 30,
+   "pressMs": 50,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 16.6
+  },
+  {
+   "fps": 60,
+   "pressMs": 10,
+   "lostPolling": 39.9,
+   "lostLatched": 0,
+   "waitMeanMs": 8.3
+  },
+  {
+   "fps": 60,
+   "pressMs": 20,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 8.3
+  },
+  {
+   "fps": 60,
+   "pressMs": 30,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 8.3
+  },
+  {
+   "fps": 60,
+   "pressMs": 50,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 8.3
+  },
+  {
+   "fps": 144,
+   "pressMs": 10,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 3.5
+  },
+  {
+   "fps": 144,
+   "pressMs": 20,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 3.5
+  },
+  {
+   "fps": 144,
+   "pressMs": 30,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 3.5
+  },
+  {
+   "fps": 144,
+   "pressMs": 50,
+   "lostPolling": 0,
+   "lostLatched": 0,
+   "waitMeanMs": 3.5
+  }
+ ]
+}

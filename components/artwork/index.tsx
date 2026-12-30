@@ -166,6 +166,81 @@ function thousand() {
   );
 }
 
+/** 고리로 이은 기록 테이프와 그 위를 되풀이하는 나. 리플레이 글. */
+function tape() {
+  const loop = "M92 150C92 78 176 70 200 150S308 222 308 150S224 78 200 150S92 222 92 150";
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d={loop} fill="none" stroke={color.ink} strokeWidth="62" strokeLinejoin="round" />
+      <path d={loop} fill="none" stroke={color.paper} strokeWidth="50" />
+      <path d={loop} fill="none" stroke={color.ink} strokeWidth="9" strokeDasharray="1 21" strokeLinecap="round" />
+      {[[116, 98, 0.35], [92, 158, 0.65], [128, 206, 1]].map(([x, y, a]) => (
+        <circle key={x} cx={x} cy={y} r="29" fill={a === 1 ? color.lime : color.blue} fillOpacity={a} stroke={color.ink} strokeWidth="6" strokeOpacity={a} />
+      ))}
+      <circle cx="122" cy="201" r="5" fill={color.ink} />
+      <circle cx="141" cy="201" r="5" fill={color.ink} />
+      <path d="M125 214q7 6 14 0" fill="none" stroke={color.ink} strokeWidth="4" strokeLinecap="round" />
+    </>
+  );
+}
+
+/** 끊긴 자리 사이로 원을 뚫고 지나간 공. 충돌 글. */
+function impact() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      <circle cx="206" cy="156" r="92" fill="none" stroke={color.paper} strokeWidth="6" strokeDasharray="2 14" strokeLinecap="round" />
+      <circle cx="206" cy="156" r="62" fill={color.ink} />
+      <path d="M-10 118H410" stroke={color.paper} strokeWidth="5" opacity="0.5" />
+      {[62, 344].map((x) => (
+        <circle key={x} cx={x} cy="118" r="30" fill={color.lime} stroke={color.ink} strokeWidth="6" />
+      ))}
+      <path d="M122 118l-30 -13l10 13l-10 13zM282 118l-30 -13l10 13l-10 13z" fill={color.paper} />
+      <path d="M157 118l-9 -30l22 14l12 -26l6 28l28 -10l-18 22" fill={color.apricot} stroke={color.ink} strokeWidth="5" strokeLinejoin="round" />
+    </>
+  );
+}
+
+/** 간격이 다른 두 줄의 눈금이 같은 자리에서 만난다. 고정 간격 글. */
+function ticks() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lime} />
+      <rect x="-10" y="54" width="420" height="82" fill={color.ink} />
+      <rect x="-10" y="164" width="420" height="82" fill={color.paper} stroke={color.ink} strokeWidth="6" />
+      <g strokeLinecap="round" strokeWidth="9">
+        <path d="M40 78v34M200 78v34M360 78v34" stroke={color.paper} />
+        <path d="M40 188v34M104 188v34M168 188v34M232 188v34M296 188v34M360 188v34" stroke={color.ink} />
+      </g>
+      <path d="M360 20V280" stroke={color.blue} strokeWidth="8" strokeDasharray="1 17" strokeLinecap="round" />
+      {[95, 205].map((y) => (
+        <circle key={y} cx="360" cy={y} r="25" fill={color.apricot} stroke={color.ink} strokeWidth="6" />
+      ))}
+    </>
+  );
+}
+
+/** 떨어지며 늘어나고 닿으며 눌리는 젤리. 게임 필 글. */
+function bounce() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lilac} />
+      <rect y="238" width="400" height="62" fill={color.ink} />
+      <path d="M44 214C74 46 128 40 178 214" fill="none" stroke={color.blue} strokeWidth="6" strokeDasharray="1 16" strokeLinecap="round" />
+      <ellipse cx="56" cy="150" rx="26" ry="42" transform="rotate(14 56 150)" fill={color.blue} fillOpacity="0.35" />
+      <circle cx="110" cy="80" r="33" fill={color.blue} fillOpacity="0.6" />
+      <g stroke={color.ink} strokeWidth="7">
+        <ellipse className="art-press" cx="258" cy="200" rx="86" ry="38" fill={color.lime} />
+      </g>
+      <circle cx="240" cy="190" r="7" fill={color.ink} />
+      <circle cx="282" cy="190" r="7" fill={color.ink} />
+      <path d="M250 208q11 9 22 0" fill="none" stroke={color.ink} strokeWidth="6" strokeLinecap="round" />
+      <path d="M160 150l-20 -24M208 130l-6 -34M308 130l8 -34M356 150l22 -22" stroke={color.apricot} strokeWidth="10" strokeLinecap="round" />
+    </>
+  );
+}
+
 /** 첫 세대의 주저앉은 몸과 달리는 몸. EVOLUTION. */
 function walker() {
   const eye = (x: number, y: number) => (
@@ -881,6 +956,10 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   grown,
   swamp,
   thousand,
+  tape,
+  impact,
+  ticks,
+  bounce,
   walker,
   generations,
   shortcut,
@@ -922,6 +1001,10 @@ export const artworkTone: Record<ArtworkId, string> = {
   grown: "bg-lime text-ink",
   swamp: "bg-apricot text-ink",
   thousand: onLilac,
+  tape: "bg-apricot text-ink",
+  impact: "on-dark bg-blue text-paper",
+  ticks: "bg-lime text-ink",
+  bounce: onLilac,
   walker: "bg-[#F5F5EF] text-ink",
   generations: "bg-lime text-ink",
   shortcut: "bg-apricot text-ink",

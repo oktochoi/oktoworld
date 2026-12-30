@@ -1,0 +1,11 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": {
+  "games": 300,
+  "saved": 875,
+  "perGame": 2.92,
+  "perMinute": 3.29
+ }
+}

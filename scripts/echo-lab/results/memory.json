@@ -1,0 +1,27 @@
+{
+ "node": "v26.15.1",
+ "cpu": "Apple M4",
+ "date": "2026-12-30",
+ "result": {
+  "echoes": 360,
+  "samples": 600,
+  "expected": 1944000,
+  "typed": 2186672,
+  "objects": 19028240,
+  "timed": 34580208,
+  "speed": [
+   {
+    "echoes": 10,
+    "medianUs": 1.79
+   },
+   {
+    "echoes": 100,
+    "medianUs": 1.83
+   },
+   {
+    "echoes": 1000,
+    "medianUs": 9.88
+   }
+  ]
+ }
+}
