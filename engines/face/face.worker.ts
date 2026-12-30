@@ -7,6 +7,7 @@ import {
   warpFace,
   type PixelImage,
 } from "./align.ts";
+import { download, printModelLog } from "../model-files.ts";
 import type { Point } from "./landmarks.ts";
 import { normalize } from "./math.ts";
 import type { WorkerReply, WorkerRequest } from "./protocol.ts";
@@ -32,34 +33,6 @@ const MAX_FACES = 8;
 
 let landmarker: FaceLandmarker | null = null;
 let embedder: ort.InferenceSession | null = null;
-
-async function download(path: string, onBytes: (count: number) => void) {
-  const response = await fetch(path);
-  if (!response.ok || !response.body) throw new Error("download");
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    length += value.byteLength;
-    onBytes(value.byteLength);
-  }
-  const bytes = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return bytes;
-}
-
-/** 라이브러리가 안내 문구까지 오류로 내보내서 진짜 오류만 남긴다. */
-function printModelLog(line: string) {
-  if (/^(INFO:|I\d{4} |WARNING:|W\d{4} )/.test(line)) console.debug(line);
-  else console.error(line);
-}
 
 async function init() {
   const startedAt = performance.now();

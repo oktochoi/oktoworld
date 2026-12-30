@@ -7,8 +7,10 @@ import {
   MAX_SPEED,
   TRANSITIONS,
   createStealthGame,
+  initialState,
   sectorPlan,
 } from "../features/games/dont-move/controller.ts";
+import { readBests, saveBest, titleFor } from "../features/games/dont-move/records.ts";
 import {
   CAMERA_MISSIONS,
   KEY_MISSIONS,
@@ -299,4 +301,35 @@ test("센서 상태: 가림, 이탈, 흔들림을 구분하고 잠깐은 봐준�
   assert.equal(sense(calm, false, 1800), "lost");
   assert.equal(sense({ ...calm, exposure: 1.3 }, true, 300), "ignore");
   assert.equal(sense({ ...calm, outside: 0.5 }, true, 2000), "unstable");
+});
+
+const memory = (initial) => {
+  const data = new Map(initial ? [["okto:dont-move:best", initial]] : []);
+  return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+};
+const result = (changes) => ({ ...initialState, phase: "RESULT", ...changes });
+
+test("최고 기록은 더 높을 때만 바뀌고 난이도마다 따로 남는다", () => {
+  const store = memory();
+  assert.equal(saveBest(result({ score: 500 }), store).isNew, true);
+  assert.equal(saveBest(result({ score: 300 }), store).isNew, false);
+  assert.equal(saveBest(result({ score: 100, difficulty: "endless" }), store).isNew, true);
+  assert.deepEqual([readBests(store).normal.score, readBests(store).endless.score], [500, 100]);
+  assert.equal(saveBest(result({ score: 0, difficulty: "hard" }), store).isNew, false);
+});
+
+test("저장된 값이 망가졌거나 저장소가 막혀도 멈추지 않는다", () => {
+  assert.deepEqual(readBests(memory("{망가짐")), {});
+  assert.deepEqual(readBests(memory('{"normal":{"score":"높음"},"x":1}')), {});
+  const blocked = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
+  assert.equal(saveBest(result({ score: 10 }), blocked).bests.normal.score, 10);
+});
+
+test("칭호는 실제 기록과 맞아야 한다", () => {
+  const title = (changes) => titleFor(result(changes)).name;
+  assert.equal(title({}), "떨리는 신입 요원");
+  assert.equal(title({ cleared: 4, detections: 5 }), "전설의 탈출자");
+  assert.equal(title({ cleared: 1, detections: 0 }), "은신의 달인");
+  assert.equal(title({ freezes: 4, detections: 0 }), "인간 조각상");
+  assert.equal(title({ missions: 3, detections: 2, freezes: 5 }), "감시망 파괴자");
 });

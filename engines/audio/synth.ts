@@ -37,13 +37,23 @@ export function createSynth() {
   let output: GainNode | null = null;
   let noiseBuffer: AudioBuffer | null = null;
   let muted = false;
+  let level = 1;
+
+  const apply = () => {
+    if (context && output) {
+      output.gain.setTargetAtTime(muted ? 0 : level, context.currentTime, 0.02);
+    }
+  };
 
   return {
+    /** 전체 크기 0~1. */
+    setVolume(value: number) {
+      level = value;
+      apply();
+    },
     setMuted(value: boolean) {
       muted = value;
-      if (context && output) {
-        output.gain.setTargetAtTime(value ? 0 : 1, context.currentTime, 0.02);
-      }
+      apply();
     },
     /** 누르기 이벤트 안에서 불러 소리를 켠다. */
     unlock() {
@@ -51,6 +61,7 @@ export function createSynth() {
       if (!context) {
         context = new AudioContext();
         output = context.createGain();
+        output.gain.value = level;
         output.connect(context.destination);
       }
       if (context.state === "suspended") void context.resume();
