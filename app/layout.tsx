@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: site.url,
   title: {
-    default: `${site.name} · 눌러 보고 원리까지 읽는 곳`,
+    default: `${site.name} · ${site.message}`,
     template: `%s · ${site.name}`,
   },
   description: site.description,

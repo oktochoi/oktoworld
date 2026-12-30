@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryGlyph } from "@/components/artwork/category-glyph";
 import { ContentGrid } from "@/components/content/content-card";
-import { FeaturedBanner } from "@/components/content/featured-banner";
+import {
+  CompanionBanner,
+  FeaturedBanner,
+} from "@/components/content/featured-banner";
 import { SearchBar } from "@/components/content/search-bar";
 import { SectionHeader } from "@/components/content/section-header";
 import { Container } from "@/components/layout/container";
@@ -16,7 +19,9 @@ import {
   getHomeLayout,
   getTopics,
 } from "@/lib/catalog/queries";
+import { site } from "@/lib/site";
 import type { ContentEntry } from "@/lib/catalog/types";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -31,7 +36,7 @@ export default async function HomePage() {
     <Container className="pt-5 md:pt-7">
       <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
         <h1 className="text-[22px] font-extrabold leading-tight md:text-[26px]">
-          눌러 보면 원리가 궁금해집니다
+          {site.message}
         </h1>
         <nav aria-label="카테고리 둘러보기">
           <ul className="-mx-1 flex flex-wrap gap-x-5">
@@ -58,8 +63,14 @@ export default async function HomePage() {
       </div>
 
       {layout.featured && (
-        <div className="mt-3 md:mt-4">
+        <div
+          className={cn(
+            "mt-3 grid gap-4 md:mt-4",
+            layout.companion && "lg:grid-cols-[1.9fr_1fr]",
+          )}
+        >
           <FeaturedBanner entry={layout.featured} />
+          {layout.companion && <CompanionBanner entry={layout.companion} />}
         </div>
       )}
 
@@ -84,7 +95,11 @@ export default async function HomePage() {
         )}
       </div>
 
-      <HomeSection id="all" title="둘러보기" entries={layout.all} />
+      <HomeSection id="all" title={
+          layout.all.every(({ category }) => category === "articles")
+            ? "원리를 읽는 글"
+            : "둘러보기"
+        } entries={layout.all} />
       <HomeSection id="recommended" title="추천" entries={layout.recommended} />
       <HomeSection id="fresh" title="새로 나왔어요" entries={layout.fresh} />
       {layout.byCategory.map(({ category, entries }) => (

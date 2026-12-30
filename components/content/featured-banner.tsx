@@ -40,3 +40,26 @@ export function FeaturedBanner({ entry }: { entry: ContentEntry }) {
     </Link>
   );
 }
+
+/** 콘텐츠가 적은 시기에 대표 배너 옆을 채운다. 좁은 화면에서는 아래에 놓인다. */
+export function CompanionBanner({ entry }: { entry: ContentEntry }) {
+  return (
+    <Link
+      href={contentPath(entry)}
+      className="on-dark group grid grid-cols-[1fr_128px] overflow-hidden rounded-panel bg-ink text-paper sm:grid-cols-[1fr_300px] lg:grid-cols-1 lg:grid-rows-[1fr_auto]"
+    >
+      <div className="flex flex-col justify-center py-5 pl-5 lg:order-2 lg:px-6 lg:pb-5 lg:pt-3">
+        <h2 className="text-[22px] font-extrabold leading-tight decoration-2 underline-offset-4 group-hover:underline">
+          {entry.title}
+        </h2>
+        <p className="mt-1 line-clamp-3 text-[15px] leading-normal text-paper/85 lg:line-clamp-2">
+          {entry.summary}
+        </p>
+      </div>
+      <Artwork
+        id={entry.artwork}
+        className="aspect-[4/3] w-full self-center transition-transform group-hover:scale-[1.03] lg:aspect-auto lg:h-[150px]"
+      />
+    </Link>
+  );
+}

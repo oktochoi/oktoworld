@@ -19,7 +19,7 @@
 ## 코드 배치
 
 - app은 라우팅, 메타데이터, 페이지 합성을 맡는다. components에는 공통 헤더, 카드, 버튼을 둔다.
-- features/reaction-time에는 화면, 상태 전이, 시간 측정, 테스트를 모은다. 다른 게임을 공통 엔진에 억지로 맞추지 않는다.
+- features는 카테고리별로 나눈다(features/games, features/tests, features/articles). 여러 체험이 함께 쓰는 엔진은 React에 의존하지 않는 모듈로 engines에 둔다. features/tests/reaction-time에는 화면, 상태 전이, 시간 측정, 테스트를 모은다. 다른 게임을 공통 엔진에 억지로 맞추지 않는다.
 - content/articles에는 신뢰하는 로컬 MDX만 둔다. lib/catalog에는 공개 목록 조회와 데이터 변환을 둔다.
 - 코드의 고정 slug와 동적 import 매핑으로 실행 모듈을 찾는다. DB 값을 파일 경로나 실행 코드로 직접 사용하지 않는다. 없는 조합은 404로 처리한다.
 - 1단계 로컬 목록은 나중에 DB 조회로 교체할 동일한 인터페이스를 쓴다. 교체 후 두 원본을 동시에 운영하지 않는다.

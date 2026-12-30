@@ -13,8 +13,10 @@ export const site = {
   name: "OKTO WORLD",
   nameKo: "옥토월드",
   locale: "ko_KR",
+  slogan: "Technology meets Play.",
+  message: "기술이 놀이가 되는 세상",
   description:
-    "기술을 직접 눌러 보고 원리까지 읽는 곳. 로그인 없이 브라우저에서 바로 시작하세요.",
+    "컴퓨터 기술로 만든 게임과 테스트를 설치 없이 바로 즐기고, 궁금하면 원리까지 읽어 보세요.",
   url: new URL(resolveSiteUrl()),
 } as const;
 

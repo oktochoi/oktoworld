@@ -15,7 +15,7 @@ export async function SiteFooter() {
         <div>
           <p className="text-lg font-extrabold tracking-tight">{site.name}</p>
           <p className="text-[15px] text-paper/80">
-            눌러 보고, 읽어 보고, 다시 눌러 보세요.
+            {site.slogan}
           </p>
         </div>
         <nav aria-label="바닥글">
@@ -27,6 +27,11 @@ export async function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/about" className={link}>
+                소개
+              </Link>
+            </li>
             <li>
               <Link href="/search" className={link}>
                 검색
