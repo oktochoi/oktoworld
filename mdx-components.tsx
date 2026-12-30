@@ -5,12 +5,12 @@ import Link from "next/link";
 const components: MDXComponents = {
   h2: (props) => (
     <h2
-      className="mb-4 mt-12 text-[28px] font-extrabold leading-tight first:mt-0"
+      className="mb-3 mt-10 text-[22px] font-extrabold leading-snug first:mt-0"
       {...props}
     />
   ),
   h3: (props) => (
-    <h3 className="mb-3 mt-8 text-[21px] font-bold leading-snug" {...props} />
+    <h3 className="mb-2 mt-7 text-lg font-bold leading-snug" {...props} />
   ),
   p: (props) => <p className="my-5" {...props} />,
   ul: (props) => (

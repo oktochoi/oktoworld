@@ -109,17 +109,18 @@ describe("홈 구성", () => {
       ...home.articles,
     ].map(key);
     assert.equal(new Set(shown).size, shown.length);
-    assert.equal(home.recommended.length, 3);
-    assert.equal(home.fresh.length, 3);
+    assert.equal(home.all.length, 0);
+    assert.equal(home.recommended.length, 4);
+    assert.equal(home.fresh.length, 4);
   });
 
-  it("체험 하나와 글 하나면 대표와 글만 채운다", () => {
+  it("콘텐츠가 적으면 나머지를 한 목록에 모은다", () => {
     const article = entry({ category: "articles", slug: "x" });
     const test = entry({ slug: "t" });
     const home = selectHome([article, test]);
     assert.equal(home.featured, test);
-    assert.deepEqual(home.articles, [article]);
-    assert.equal(home.recommended.length + home.fresh.length, 0);
+    assert.deepEqual(home.all, [article]);
+    assert.equal(home.recommended.length + home.articles.length, 0);
   });
 
   it("비어 있어도 오류가 나지 않는다", () => {

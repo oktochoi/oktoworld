@@ -100,7 +100,7 @@ export function ReactionTime() {
       <button
         type="button"
         className={cn(
-          "flex min-h-[340px] w-full touch-manipulation select-none flex-col items-center justify-center rounded-panel px-6 py-10 text-center transition-none md:min-h-[440px]",
+          "flex min-h-[300px] w-full touch-manipulation select-none flex-col items-center justify-center rounded-panel px-6 py-10 text-center transition-none md:min-h-[360px]",
           SURFACE[state.phase],
         )}
         onPointerDown={(event) => {
@@ -133,13 +133,13 @@ export function ReactionTime() {
           className={cn(
             "font-extrabold leading-tight tracking-tight",
             state.phase === "result"
-              ? "text-[clamp(64px,14vw,120px)] tabular-nums"
-              : "text-[clamp(36px,7vw,64px)]",
+              ? "text-[clamp(56px,10vw,88px)] tabular-nums"
+              : "text-[clamp(30px,5vw,44px)]",
           )}
         >
           {title}
         </span>
-        <span className="mt-3 min-h-[1.65em] md:text-lg">{hint}</span>
+        <span className="mt-2 min-h-[1.65em]">{hint}</span>
       </button>
 
       <p role="status" className="sr-only">
@@ -161,12 +161,12 @@ function Records({ records }: { records: number[] }) {
   ];
 
   return (
-    <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+    <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
       <dl className="flex gap-10">
         {stats.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-[28px] font-extrabold tabular-nums leading-tight">
+            <dd className="text-[22px] font-extrabold tabular-nums leading-tight">
               {Math.round(value)}ms
             </dd>
           </div>

@@ -59,8 +59,8 @@ export function FrameProbe() {
   const running = probe.status === "running";
 
   return (
-    <div className="my-8 rounded-cover bg-lilac p-6">
-      <p className="text-[21px] font-bold leading-snug">
+    <div className="my-8 rounded-cover bg-lilac p-5">
+      <p className="text-lg font-bold leading-snug">
         내 화면의 프레임 간격 재기
       </p>
       <p role="status" className="mt-2 min-h-[3.3em] tabular-nums">

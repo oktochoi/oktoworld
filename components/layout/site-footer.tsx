@@ -10,11 +10,11 @@ export async function SiteFooter() {
     "inline-flex min-h-11 items-center text-paper/80 underline-offset-4 hover:text-paper hover:underline";
 
   return (
-    <footer className="on-dark mt-20 bg-ink text-paper md:mt-28">
-      <Container className="flex flex-col gap-8 py-10 md:flex-row md:items-end md:justify-between md:py-14">
+    <footer className="on-dark mt-14 bg-ink text-paper md:mt-16">
+      <Container className="flex flex-col gap-3 py-6 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="text-2xl font-extrabold tracking-tight">{site.name}</p>
-          <p className="mt-2 text-paper/80">
+          <p className="text-lg font-extrabold tracking-tight">{site.name}</p>
+          <p className="text-[15px] text-paper/80">
             눌러 보고, 읽어 보고, 다시 눌러 보세요.
           </p>
         </div>

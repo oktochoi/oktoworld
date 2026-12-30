@@ -17,11 +17,11 @@ export default async function SearchPage() {
   ]);
 
   return (
-    <Container className="pt-10 md:pt-14">
-      <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">
+    <Container className="pt-6 md:pt-8">
+      <h1 className="text-[28px] font-extrabold leading-tight">
         검색
       </h1>
-      <div className="mt-6">
+      <div className="mt-4">
         <Suspense fallback={<SearchSkeleton />}>
           <SearchExplorer
             items={items}
@@ -37,10 +37,10 @@ function SearchSkeleton() {
   return (
     <div>
       <span className="sr-only">검색 화면을 불러오는 중</span>
-      <Skeleton className="h-14" />
+      <Skeleton className="h-12" />
       <Skeleton className="mt-4 h-11 w-60" />
-      <Skeleton className="mt-10 h-24" />
-      <Skeleton className="mt-3 h-24" />
+      <Skeleton className="mt-6 h-16" />
+      <Skeleton className="mt-3 h-16" />
     </div>
   );
 }

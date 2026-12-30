@@ -74,8 +74,8 @@ export function AuthHeading({
   description?: string;
 }) {
   return (
-    <div className="mb-8">
-      <h1 className="text-[34px] font-extrabold leading-tight">{title}</h1>
+    <div className="mb-6">
+      <h1 className="text-[28px] font-extrabold leading-tight">{title}</h1>
       {description && (
         <p className="mt-2 text-muted-foreground">{description}</p>
       )}

@@ -44,8 +44,13 @@ export function selectRelated(
   return [...linked, ...tagged].slice(0, limit);
 }
 
+/** 대표 콘텐츠를 뺀 나머지가 이 수 이하면 섹션을 나누지 않는다. */
+export const SINGLE_LIST_LIMIT = 8;
+
 export interface HomeLayout {
   featured: ContentEntry | null;
+  /** 콘텐츠가 적을 때만 채운다. 이때 아래 섹션은 모두 비어 있다. */
+  all: ContentEntry[];
   recommended: ContentEntry[];
   fresh: ContentEntry[];
   byCategory: { category: CategoryId; entries: ContentEntry[] }[];
@@ -58,11 +63,11 @@ export interface HomeLayout {
  */
 export function selectHome(
   published: readonly ContentEntry[],
-  perSection = 3,
+  perSection = 4,
 ): HomeLayout {
   const used = new Set<ContentEntry>();
   const take = (candidates: ContentEntry[], count: number) => {
-    const picked = candidates
+    const picked = [...new Set(candidates)]
       .filter((entry) => !used.has(entry))
       .slice(0, count);
     picked.forEach((entry) => used.add(entry));
@@ -80,6 +85,10 @@ export function selectHome(
     [...byFeaturedOrder, ...experiences, ...published],
     1,
   );
+  const all =
+    published.length - used.size <= SINGLE_LIST_LIMIT
+      ? take([...experiences, ...published], SINGLE_LIST_LIMIT)
+      : [];
   const recommended = take(byFeaturedOrder, perSection);
   const fresh = take(experiences, perSection);
 
@@ -99,5 +108,5 @@ export function selectHome(
     perSection,
   );
 
-  return { featured, recommended, fresh, byCategory, articles };
+  return { featured, all, recommended, fresh, byCategory, articles };
 }

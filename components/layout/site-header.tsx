@@ -18,7 +18,7 @@ export async function SiteHeader() {
 
   return (
     <header className="relative border-b">
-      <Container className="flex h-16 items-center gap-6">
+      <Container className="flex h-14 items-center gap-6">
         <Link
           href="/"
           aria-label={`${site.name} 홈`}

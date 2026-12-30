@@ -8,7 +8,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-[436px] px-[18px] pt-12 md:pt-20">
+    <div className="mx-auto w-full max-w-[436px] px-[18px] pt-8 md:pt-14">
       {children}
     </div>
   );

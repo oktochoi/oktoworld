@@ -48,14 +48,14 @@ export default async function CategoryPage({ params }: Props) {
   const entries = await getEntriesByCategory(category.id);
 
   return (
-    <Container className="pt-10 md:pt-14">
-      <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">
+    <Container className="pt-6 md:pt-8">
+      <h1 className="text-[28px] font-extrabold leading-tight">
         {category.label}
       </h1>
-      <p className="mt-3 text-muted-foreground md:text-lg">
+      <p className="mt-1 text-muted-foreground">
         {category.description}
       </p>
-      <div className="mt-10">
+      <div className="mt-6">
         {entries.length > 0 ? (
           <ContentGrid entries={entries} headingLevel="h2" />
         ) : (

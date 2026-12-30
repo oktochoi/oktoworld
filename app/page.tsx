@@ -28,11 +28,10 @@ export default async function HomePage() {
   ]);
 
   return (
-    <Container className="pt-8 md:pt-12">
-      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <h1 className="text-[32px] font-extrabold leading-[1.2] md:text-[40px]">
-          눌러 보면
-          <br className="md:hidden" /> 원리가 궁금해집니다
+    <Container className="pt-5 md:pt-7">
+      <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
+        <h1 className="text-[22px] font-extrabold leading-tight md:text-[26px]">
+          눌러 보면 원리가 궁금해집니다
         </h1>
         <nav aria-label="카테고리 둘러보기">
           <ul className="-mx-1 flex flex-wrap gap-x-5">
@@ -59,12 +58,12 @@ export default async function HomePage() {
       </div>
 
       {layout.featured && (
-        <div className="mt-6 md:mt-8">
+        <div className="mt-3 md:mt-4">
           <FeaturedBanner entry={layout.featured} />
         </div>
       )}
 
-      <div className="mt-6 grid gap-x-8 gap-y-2 md:grid-cols-[minmax(0,440px)_1fr] md:items-center">
+      <div className="mt-4 grid gap-x-6 gap-y-1 md:grid-cols-[minmax(0,360px)_1fr] md:items-center">
         <SearchBar />
         {topics.length > 0 && (
           <ul aria-label="주제로 찾기" className="flex flex-wrap gap-x-5">
@@ -72,7 +71,7 @@ export default async function HomePage() {
               <li key={topic}>
                 <Link
                   href={searchPath(topic)}
-                  className="flex min-h-11 min-w-11 items-center text-muted-foreground underline-offset-4 hover:text-blue hover:underline"
+                  className="flex min-h-11 items-center text-[15px] text-muted-foreground underline-offset-4 hover:text-blue hover:underline"
                 >
                   <span aria-hidden="true" className="mr-0.5 text-blue">
                     #
@@ -85,6 +84,7 @@ export default async function HomePage() {
         )}
       </div>
 
+      <HomeSection id="all" title="둘러보기" entries={layout.all} />
       <HomeSection id="recommended" title="추천" entries={layout.recommended} />
       <HomeSection id="fresh" title="새로 나왔어요" entries={layout.fresh} />
       {layout.byCategory.map(({ category, entries }) => (
@@ -120,7 +120,7 @@ function HomeSection({
   if (entries.length === 0) return null;
 
   return (
-    <section aria-labelledby={id} className="mt-16 md:mt-20">
+    <section aria-labelledby={id} className="mt-10 md:mt-12">
       <SectionHeader id={id} title={title} href={href} />
       <ContentGrid entries={entries} />
     </section>

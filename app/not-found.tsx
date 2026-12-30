@@ -7,11 +7,11 @@ export const metadata: Metadata = { title: "페이지를 찾을 수 없어요" }
 
 export default function NotFound() {
   return (
-    <Container className="py-20 md:py-28">
-      <p className="text-[88px] font-extrabold leading-none tracking-tighter text-blue md:text-[136px]">
+    <Container className="py-12 md:py-16">
+      <p className="text-[64px] font-extrabold leading-none tracking-tighter text-blue md:text-[80px]">
         404
       </p>
-      <h1 className="mt-6 text-[28px] font-extrabold leading-tight">
+      <h1 className="mt-4 text-[22px] font-extrabold leading-tight">
         이 주소에는 아무것도 없어요
       </h1>
       <p className="mt-2 text-muted-foreground">

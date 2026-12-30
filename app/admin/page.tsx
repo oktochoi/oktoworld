@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "운영", robots: { index: false } };
 
 export default function AdminPage() {
   return (
-    <Container className="pt-10 md:pt-14">
+    <Container className="pt-6 md:pt-8">
       <Suspense fallback={<Skeleton className="h-60" />}>
         <PublishedList />
       </Suspense>
@@ -30,7 +30,7 @@ async function PublishedList() {
   const entries = await getPublishedEntries();
   return (
     <>
-      <h1 className="text-4xl font-extrabold leading-tight">운영</h1>
+      <h1 className="text-[28px] font-extrabold leading-tight">운영</h1>
       <p className="mt-3 text-muted-foreground">
         공개 중인 콘텐츠 {entries.length}개입니다. 수정은 content/catalog.ts에서
         합니다.

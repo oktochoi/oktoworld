@@ -103,12 +103,12 @@ export function SearchExplorer({
           autoComplete="off"
           enterKeyHint="search"
           placeholder="제목이나 주제로 찾기"
-          className="h-14 w-full rounded-control border border-ink bg-white px-4 text-lg placeholder:text-muted-foreground"
+          className="h-12 w-full rounded-control border border-ink bg-white px-4 text-base placeholder:text-muted-foreground"
         />
       </form>
 
       {categories.length > 1 && (
-        <div className="mt-4">
+        <div className="mt-3">
           <CategoryFilter
             categories={categories}
             value={category}
@@ -117,29 +117,29 @@ export function SearchExplorer({
         </div>
       )}
 
-      <p role="status" className="mt-10 font-semibold">
+      <p role="status" className="mt-6 text-sm font-semibold">
         {results.length > 0 ? `콘텐츠 ${results.length}개` : "찾은 콘텐츠 없음"}
       </p>
 
       {results.length > 0 ? (
-        <ul className="mt-3 border-t border-ink">
+        <ul className="mt-2 border-t border-ink">
           {results.map((item) => (
             <li key={item.href} className="border-b">
               <Link
                 href={item.href}
-                className="group grid grid-cols-[24px_1fr] gap-x-4 py-5 md:grid-cols-[24px_1fr_auto]"
+                className="group grid grid-cols-[20px_1fr_auto] gap-x-3 py-3"
               >
                 <CategoryGlyph
                   id={item.category}
-                  className="mt-1 size-5 text-blue"
+                  className="mt-0.5 size-5 text-blue"
                 />
                 <div>
-                  <h2 className="text-[21px] font-bold leading-[1.35] decoration-2 underline-offset-4 group-hover:underline">
+                  <h2 className="text-[17px] font-bold leading-snug decoration-2 underline-offset-4 group-hover:underline">
                     {item.title}
                   </h2>
-                  <p className="mt-1 text-muted-foreground">{item.summary}</p>
+                  <p className="mt-0.5 line-clamp-1 text-[15px] text-muted-foreground">{item.summary}</p>
                 </div>
-                <span className="col-start-2 mt-2 text-sm font-semibold text-blue md:col-start-auto md:mt-1">
+                <span className="text-sm font-semibold text-blue">
                   {item.categoryLabel}
                 </span>
               </Link>

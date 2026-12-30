@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 
 export default function MyPage() {
   return (
-    <Container className="pt-10 md:pt-14">
-      <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">
+    <Container className="pt-6 md:pt-8">
+      <h1 className="text-[28px] font-extrabold leading-tight">
         내 정보
       </h1>
       <div className="mt-8">
