@@ -5,6 +5,7 @@ import { catalog } from "../content/catalog.ts";
 import { searchItems } from "../lib/catalog/search.ts";
 import {
   selectHome,
+  selectNext,
   selectPublished,
   selectRelated,
 } from "../lib/catalog/select.ts";
@@ -90,6 +91,30 @@ describe("관련 콘텐츠", () => {
     const article = entry({ category: "articles", slug: "x" });
     assert.deepEqual(selectRelated([test, article], test), [article]);
     assert.deepEqual(selectRelated([test, article], article), [test]);
+  });
+});
+
+describe("연결 창", () => {
+  it("출시 콘텐츠마다 글과 체험이 짝을 이루고 이유를 적었다", () => {
+    for (const item of catalog) {
+      const { pair, more } = selectNext(catalog, item);
+      assert.ok(pair, `짝 없음: ${key(item)}`);
+      assert.notEqual(
+        pair.category === "articles",
+        item.category === "articles",
+        key(item),
+      );
+      assert.ok(item.bridge, `연결 문장 없음: ${key(item)}`);
+      assert.ok(!more.includes(pair) && !more.includes(item), key(item));
+    }
+  });
+
+  it("태그만 겹치는 글은 짝으로 삼지 않는다", () => {
+    const test = entry({ slug: "t", tags: ["시간"] });
+    const article = entry({ category: "articles", slug: "x", tags: ["시간"] });
+    const next = selectNext([test, article], test);
+    assert.equal(next.pair, null);
+    assert.deepEqual(next.more, [article]);
   });
 });
 

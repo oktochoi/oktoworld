@@ -27,6 +27,7 @@ export const catalog: readonly ContentEntry[] = [
     publishedAt: "2026-12-30T00:00:00+09:00",
     featuredOrder: 1,
     related: ["articles/browser-timing"],
+    bridge: "방금 나온 기록에는 내 몸이 쓴 시간만 들어 있을까요? 화면과 마우스가 쓴 시간을 나눠 봅니다.",
   },
   {
     category: "games",
@@ -45,6 +46,7 @@ export const catalog: readonly ContentEntry[] = [
     publishedAt: "2026-12-30T18:00:00+09:00",
     featuredOrder: 2,
     related: ["articles/random-numbers"],
+    bridge: "레벨마다 달라지는 별의 순서는 누가 정할까요? 게임에 쓴 코드로 무작위를 뽑는 법을 봅니다.",
   },
   {
     category: "articles",
@@ -57,6 +59,7 @@ export const catalog: readonly ContentEntry[] = [
     artwork: "dice",
     status: "published",
     publishedAt: "2026-12-30T18:00:00+09:00",
+    bridge: "글에서 본 방법으로 순서를 뽑는 게임입니다. 새로 뽑은 순서를 몇 개까지 기억할 수 있을까요?",
   },
   {
     category: "articles",
@@ -69,5 +72,6 @@ export const catalog: readonly ContentEntry[] = [
     artwork: "frames",
     status: "published",
     publishedAt: "2026-12-30T00:00:00+09:00",
+    bridge: "글에서 본 시계와 프레임으로 만든 테스트입니다. 내 반응은 몇 ms인지 재 보세요.",
   },
 ];

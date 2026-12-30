@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Artwork } from "@/components/artwork";
 import { Breadcrumb } from "@/components/content/breadcrumb";
+import { ConnectionPanel } from "@/components/content/connection-panel";
 import { ContentGrid } from "@/components/content/content-card";
 import { EmptyState } from "@/components/content/empty-state";
 import { SectionHeader } from "@/components/content/section-header";
@@ -11,8 +12,8 @@ import { Runtime } from "@/features/runtimes";
 import { contentKey, contentPath } from "@/lib/catalog/categories";
 import {
   getEntry,
+  getNextContent,
   getPublishedEntries,
-  getRelatedEntries,
 } from "@/lib/catalog/queries";
 import type { ContentEntry } from "@/lib/catalog/types";
 import { openGraphBase, site } from "@/lib/site";
@@ -64,7 +65,7 @@ export default async function ContentPage({ params }: Props) {
   if (!loadBody && !entry.sample) notFound();
 
   const Body = loadBody ? (await loadBody()).default : null;
-  const related = await getRelatedEntries(entry);
+  const { pair, more } = await getNextContent(entry);
   const isArticle = entry.category === "articles";
 
   return (
@@ -90,6 +91,7 @@ export default async function ContentPage({ params }: Props) {
         ) : (
           <div className="mt-4">
             <Runtime contentKey={contentKey(entry)} />
+            {pair && <ConnectionPanel from={entry} to={pair} className="mt-4" />}
           </div>
         )}
 
@@ -108,15 +110,22 @@ export default async function ContentPage({ params }: Props) {
             </p>
           )}
         </div>
+        {isArticle && pair && (
+          <ConnectionPanel
+            from={entry}
+            to={pair}
+            className="mx-auto mt-8 max-w-prose"
+          />
+        )}
       </article>
 
-      {related.length > 0 && (
+      {more.length > 0 && (
         <section
-          aria-labelledby="related"
+          aria-labelledby="more"
           className="mt-12 border-t border-ink pt-6"
         >
-          <SectionHeader id="related" title="이어서 보기" />
-          <ContentGrid entries={related} />
+          <SectionHeader id="more" title="다른 콘텐츠" />
+          <ContentGrid entries={more} />
         </section>
       )}
 

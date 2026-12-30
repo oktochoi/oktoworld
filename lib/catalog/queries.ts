@@ -7,7 +7,7 @@ import {
   type Category,
 } from "./categories";
 import type { SearchItem } from "./search";
-import { selectHome, selectPublished, selectRelated } from "./select";
+import { selectHome, selectNext, selectPublished } from "./select";
 import type { CategoryId, ContentEntry } from "./types";
 
 /**
@@ -47,8 +47,8 @@ export async function getEntriesByCategory(category: CategoryId) {
   return entries.filter((entry) => entry.category === category);
 }
 
-export async function getRelatedEntries(entry: ContentEntry) {
-  return selectRelated(await getPublishedEntries(), entry);
+export async function getNextContent(entry: ContentEntry) {
+  return selectNext(await getPublishedEntries(), entry);
 }
 
 export async function getHomeLayout() {

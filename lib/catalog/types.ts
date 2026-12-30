@@ -35,6 +35,8 @@ export interface ContentEntry {
   featuredOrder?: number;
   /** 한쪽에만 적으면 반대쪽에서도 관련 콘텐츠로 조회된다. */
   related?: ContentKey[];
+  /** 짝이 되는 글이나 체험으로 이어 주는 한 문장. 아래쪽 연결 창에 보인다. */
+  bridge?: string;
   /** 개발용 샘플 여부. 출시 데이터에는 쓰지 않는다. */
   sample?: boolean;
 }
