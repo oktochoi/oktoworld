@@ -14,7 +14,7 @@ export interface MotionProfile {
 }
 
 /** 이 아래는 카메라가 아무리 조용해도 사람의 떨림과 구분되지 않는다. */
-export const MIN_FREEZE = 0.012;
+export const MIN_FREEZE = 0.015;
 /** 가만히 있을 때 이보다 많이 움직이면 기준을 정할 수 없다. */
 export const MAX_STILL = 0.08;
 
@@ -23,19 +23,19 @@ const NORMAL_MAD = 1.4826;
 
 export type ProfileProblem = "noisy" | "weak";
 
+/**
+ * 가만히 있을 때의 값에서 '움직였다'의 경계를 정한다. 재는 동안 한 번 움찔해도
+ * 중앙값과 MAD는 거의 바뀌지 않는다. 노이즈가 0에 붙어 MAD가 0이면 최소값을 쓴다.
+ */
+export const freezeThreshold = (still: readonly number[]) =>
+  Math.max(MIN_FREEZE, median(still) + 6 * NORMAL_MAD * mad(still));
+
 export function makeProfile(
   still: readonly number[],
   moving: readonly number[],
 ): { profile: MotionProfile } | { problem: ProfileProblem } {
   const noise = median(still);
-  const spread = mad(still) * NORMAL_MAD;
-  // 재는 동안 한 번 움찔해도 중앙값과 MAD는 거의 바뀌지 않는다. 노이즈가 0에 붙어
-  // MAD가 0인 카메라에서는 90번째 백분위수가 기준을 받쳐 준다.
-  const freezeAt = Math.max(
-    MIN_FREEZE,
-    noise + 6 * spread,
-    percentile(still, 0.9) * 1.6,
-  );
+  const freezeAt = freezeThreshold(still);
   if (freezeAt > MAX_STILL) return { problem: "noisy" };
   const strong = percentile(moving, 0.7);
   if (strong < freezeAt * 1.6) return { problem: "weak" };

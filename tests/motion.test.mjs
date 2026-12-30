@@ -128,7 +128,7 @@ test("개인 기준은 재는 도중 움찔해도 거의 같다", () => {
   const still = Array.from({ length: 60 }, () => 0.004 + next() * 0.006);
   const moving = Array.from({ length: 50 }, () => 0.1 + next() * 0.2);
   const clean = makeProfile(still, moving).profile;
-  const twitch = makeProfile([...still, 0.3, 0.35, 0.28], moving).profile;
+  const twitch = makeProfile([...still.slice(12), ...Array(12).fill(0.3)], moving).profile;
   assert.ok(clean && twitch);
   assert.ok(Math.abs(clean.freezeAt - twitch.freezeAt) / clean.freezeAt < 0.2);
   assert.ok(clean.fullAt > clean.freezeAt * 2);
@@ -205,7 +205,7 @@ const calibrate = (feedStep, limit = 20000) => {
 test("자리, 정지, 움직임 순서로 재고 개인 기준을 만든다", () => {
   const calibration = calibrate(({ step }) => [step === "moving" ? 0.12 : 0.003, true]);
   assert.equal(calibration.step, "done");
-  assert.ok(calibration.profile.freezeAt >= 0.012 && calibration.profile.fullAt > 0.1);
+  assert.ok(calibration.profile.freezeAt >= 0.015 && calibration.profile.fullAt > 0.1);
 });
 
 test("재는 도중 화면을 벗어나면 처음부터 다시 잰다", () => {
