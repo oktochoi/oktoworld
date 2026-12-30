@@ -4,6 +4,10 @@ face_landmarker.task
   Google MediaPipe Face Landmarker. Apache License 2.0. 고치지 않고 배포한다.
   https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
 
+pose_landmarker_lite.task
+  Google MediaPipe Pose Landmarker (lite). Apache License 2.0. 고치지 않고 배포한다.
+  https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker
+
 face-embedding.onnx
   원본: face-reidentification-retail-0095, Open Model Zoo, Copyright (c) Intel Corporation.
   Apache License 2.0.
