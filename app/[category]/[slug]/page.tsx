@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/content/breadcrumb";
 import { Connections } from "@/components/content/connection-panel";
 import { ContentGrid } from "@/components/content/content-card";
 import { EmptyState } from "@/components/content/empty-state";
+import { ReadingGuide } from "@/components/content/reading-guide";
 import { SectionHeader } from "@/components/content/section-header";
 import { Container } from "@/components/layout/container";
 import { bodies } from "@/content/bodies";
@@ -95,7 +96,8 @@ export default async function ContentPage({ params }: Props) {
           </div>
         )}
 
-        <div className="mx-auto mt-8 max-w-prose md:mt-10">
+        <div id="body" className="relative mx-auto mt-8 max-w-prose md:mt-10">
+          {isArticle && Body && <ReadingGuide bodyId="body" />}
           {Body ? (
             <Body />
           ) : (

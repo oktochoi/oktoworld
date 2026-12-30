@@ -1,11 +1,27 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
+import { isValidElement, type ReactNode } from "react";
+
+function plainText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(plainText).join("");
+  return isValidElement<{ children?: ReactNode }>(node) ? plainText(node.props.children) : "";
+}
+
+/** 제목으로 바로 갈 수 있는 주소. "얼마나 걸리나?" → "얼마나-걸리나" */
+const headingId = (node: ReactNode) =>
+  plainText(node)
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .replace(/\s+/g, "-");
 
 /** 본문 글의 모양. 모든 MDX에 같은 규칙을 쓴다. */
 const components: MDXComponents = {
   h2: (props) => (
     <h2
-      className="mb-3 mt-10 text-[22px] font-extrabold leading-snug first:mt-0"
+      id={headingId(props.children)}
+      className="mb-3 mt-10 scroll-mt-6 text-[22px] font-extrabold leading-snug first:mt-0"
       {...props}
     />
   ),
@@ -49,18 +65,18 @@ const components: MDXComponents = {
       tabIndex={0}
       className="my-6 overflow-x-auto border-y border-ink"
     >
-      <table className="w-full min-w-[520px] text-[15px] leading-normal" {...props} />
+      <table className="w-full break-keep text-[15px] leading-normal" {...props} />
     </div>
   ),
   th: (props) => (
     <th
-      className="border-b border-ink/40 px-3 py-2 text-left font-bold first:pl-0"
+      className="min-w-[56px] border-b border-ink/40 px-2 py-2 text-left sm:px-3 font-bold first:pl-0"
       {...props}
     />
   ),
   td: (props) => (
     <td
-      className="border-b border-line px-3 py-2 align-top tabular-nums first:pl-0"
+      className="border-b border-line px-2 py-2 align-top sm:px-3 tabular-nums first:pl-0"
       {...props}
     />
   ),
