@@ -7,6 +7,7 @@ import { ShareButton } from "@/components/content/share-button";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { Button } from "@/components/ui/button";
 import { createSynth, type Synth } from "@/engines/audio/synth";
+import { recordScore } from "@/lib/record-score";
 import { cn } from "@/lib/utils";
 import { drawConstellation } from "./constellation-image";
 import {
@@ -99,6 +100,9 @@ export function SequenceMemory() {
           setStars(createSky(Math.random));
         }
         setBest((value) => Math.max(value, next.score));
+        if (next.phase === "over" && previous.phase !== "over") {
+          recordScore("sequence-memory", next.score);
+        }
         playSound(synth, next, previous);
       },
     });

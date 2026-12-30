@@ -8,6 +8,7 @@ import { ShareButton } from "@/components/content/share-button";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { Button } from "@/components/ui/button";
 import { createSynth, type Synth } from "@/engines/audio/synth";
+import { recordScore } from "@/lib/record-score";
 import { cn } from "@/lib/utils";
 import { createReactionController, type ReactionState } from "./controller";
 import { summarize } from "./report";
@@ -123,9 +124,10 @@ export function ReactionTime() {
   const complete = records.length >= ROUNDS;
   useEffect(() => {
     if (!complete) return;
+    recordScore("reaction-time", summarize(records).average);
     const timer = setTimeout(() => setShowReport(true), REPORT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [complete]);
+  }, [complete, records]);
 
   const press = () => {
     if (complete) return;

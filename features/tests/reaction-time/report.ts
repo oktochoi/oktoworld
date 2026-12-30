@@ -1,4 +1,4 @@
-/** 다섯 번의 기록을 요약한다. 다른 사람과의 비교나 순위는 만들지 않는다. */
+/** 다섯 번의 기록을 요약한다. */
 export interface ReactionReport {
   average: number;
   fastest: number;

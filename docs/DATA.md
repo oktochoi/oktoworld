@@ -11,9 +11,24 @@
 | tags / content_tags | tags.slug unique, 연결 테이블 PK(content_id, tag_id) |
 | content_relations | PK(source_id, target_id), 두 열 모두 contents FK, 자기 연결 금지. 체험 → 글 한 방향 저장 후 역방향 조회 |
 | feedback | id, content_id nullable, message, created_at. 문의 기능 도입 시 서버에서 길이와 요청 빈도 제한 |
+| private.score_tests / score_counts | 테스트별 허용 범위와 점수 구간별 횟수. 플레이마다 행을 만들지 않는다. 직접 읽고 쓸 수 없고 public.record_score로 1만 더한다. 마이그레이션은 supabase/migrations |
 | content_stats | PK(content_id, day), starts, finishes, article_clicks. 실제 집계 도입 시에만 생성 |
 
 status는 draft, published, archived로 제한한다. published는 발행 시각 필수다. 공개 조건은 published이면서 published_at이 현재 이하인 경우다. 목록 인덱스는 category_id, status, published_at 순으로 시작하고 실행 계획으로 조정한다. 아티클도 contents 한 행으로 관리하며 본문은 slug로 MDX와 연결한다.
+
+## 모은 점수 읽기
+
+운영자가 SQL Editor에서 실행한다. 상위 %는 표본이 충분히 쌓이고, 누구나 요청을 되풀이해 점수를 부풀릴 수 있는 문제(요청 빈도 제한)를 해결한 뒤 화면에 보인다.
+
+```sql
+-- 평균과 참여 횟수
+select slug, sum(plays) as plays, round(sum(total) / sum(plays), 1) as average
+from private.score_counts group by slug;
+
+-- 반응속도 250ms는 상위 몇 %인가 (빠를수록 위)
+select round(100.0 * sum(plays) filter (where bucket <= floor(250 / 10)) / sum(plays), 1)
+from private.score_counts where slug = 'reaction-time';
+```
 
 ## 접근 제어
 
