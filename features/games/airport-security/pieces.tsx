@@ -160,7 +160,7 @@ export function Sheet({ title, onClose, wide, children, foot }: { title: string;
             </button>
           )}
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">{children}</div>
+        <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">{children}</div>
         {foot && <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-[#D3DEE9] p-3">{foot}</footer>}
       </section>
     </div>

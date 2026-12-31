@@ -173,6 +173,8 @@ export function AirportSecurity() {
   };
   const start = (next: Career) => {
     session.current?.unlock();
+    // 낮은 화면에서도 계기판과 판정 단추가 함께 보이게 맞춘다
+    root.current?.scrollIntoView({ block: "start" });
     setCareer(next);
     write({ career: next });
     setSheet("");
@@ -283,7 +285,7 @@ export function AirportSecurity() {
       tabIndex={-1}
       role="application"
       aria-label="공항 보안검색대"
-      className={cn("relative flex h-[min(800px,calc(100svh-88px))] min-h-[600px] select-none flex-col overflow-hidden rounded-panel bg-[#EAF0F5] text-[#182D4A] outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none", full && "fixed inset-0 z-50 !h-[100dvh] rounded-none")}
+      className={cn("relative flex scroll-mt-3 h-[min(800px,calc(100svh-88px))] min-h-[600px] select-none flex-col overflow-hidden rounded-panel bg-[#EAF0F5] text-[#182D4A] outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none", full && "fixed inset-0 z-50 !h-[100dvh] rounded-none")}
     >
       <header className="on-dark relative z-20 flex shrink-0 items-center gap-3 bg-[#182D4A] pl-3 pr-1 text-white">
         <p className="flex items-center gap-1.5 text-[14px] font-black tracking-tight">
@@ -294,11 +296,11 @@ export function AirportSecurity() {
           <p className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[13px] font-bold tabular-nums">
             <span>{screen === "slip" ? career.day - 1 : career.day}일째</span>
             <span className="rounded bg-[#FFD460] px-1.5 text-[#182D4A]" data-rank={career.rank}>{rank.name}</span>
-            <span className="flex items-center gap-1" data-money={career.money}><Wallet className="size-4 text-[#FFD460]" aria-hidden="true" />{won(career.money)}</span>
+            <span className={cn("flex items-center gap-1", shift && "max-lg:hidden")} data-money={career.money}><Wallet className="size-4 text-[#FFD460]" aria-hidden="true" />{won(career.money)}</span>
           </p>
         )}
         {shift && (
-          <div className="ml-1 hidden flex-1 items-center gap-4 text-[13px] font-bold tabular-nums md:flex">
+          <div className="ml-1 hidden flex-1 items-center gap-4 text-[13px] font-bold tabular-nums lg:flex">
             <Clock bind={bind} suffix="" />
             <Gauges bind={bind} suffix="" />
           </div>
@@ -311,7 +313,7 @@ export function AirportSecurity() {
         </div>
       </header>
       {shift && (
-        <div className="on-dark z-10 flex shrink-0 items-center gap-3 bg-[#213A5E] px-3 py-1 text-[13px] font-bold tabular-nums text-white md:hidden">
+        <div className="on-dark z-10 flex shrink-0 items-center gap-3 bg-[#213A5E] px-3 py-1 text-[13px] font-bold tabular-nums text-white lg:hidden">
           <Clock bind={bind} suffix="2" />
           <Gauges bind={bind} suffix="2" />
         </div>
@@ -319,7 +321,7 @@ export function AirportSecurity() {
 
       <div ref={box} className="relative flex min-h-0 flex-1 flex-col">
         <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
-        <div ref={spot("hall")} aria-hidden="true" className={cn("relative shrink-0", screen === "title" || screen === "brief" ? "absolute inset-0" : screen === "work" ? "h-[19%] min-h-[104px] md:h-[29%]" : "h-[24%] min-h-[110px] md:h-[30%]")} />
+        <div ref={spot("hall")} aria-hidden="true" className={cn("relative shrink-0", screen === "title" || screen === "brief" ? "absolute inset-0" : screen === "work" ? "h-[19%] min-h-[104px] lg:h-[29%]" : "h-[24%] min-h-[110px] lg:h-[30%]")} />
 
         {broken && <p className="absolute inset-0 flex items-center justify-center bg-[#EAF0F5] p-6 text-center font-semibold">이 브라우저에서는 3D 화면(WebGL)을 켤 수 없어 게임을 시작하지 못했어요. 다른 브라우저로 열어 주세요.</p>}
 
@@ -374,13 +376,13 @@ export function AirportSecurity() {
           <>
             {note && <p key={note.at} role="status" className="pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#182D4A] px-3.5 py-1.5 text-[13px] font-bold text-white shadow-lg motion-safe:animate-in motion-safe:fade-in">{note.text}</p>}
             {shift.chief > 0 && <p className="absolute right-2 top-2 rounded-full bg-[#14181F] px-3 py-1 text-[13px] font-bold text-[#FFD460]">공항장이 보고 있어요</p>}
-            <div className="relative grid min-h-0 flex-1 gap-2 p-2 md:grid-cols-[212px_minmax(0,1fr)_232px] md:gap-2.5 md:p-2.5">
-              <aside className="hidden min-h-0 flex-col gap-2 md:flex" aria-label="지금 승객">
+            <div className="relative grid min-h-0 flex-1 gap-2 p-2 lg:grid-cols-[212px_minmax(0,1fr)_232px] lg:gap-2.5 lg:p-2.5">
+              <aside className="hidden min-h-0 flex-col gap-2 lg:flex" aria-label="지금 승객">
                 <div ref={spot("close")} aria-hidden="true" className="min-h-[90px] flex-1 rounded-[7px] ring-[4px] ring-white" />
                 <Guest shift={shift} line={line} bind={bind} />
               </aside>
-              <main className="flex min-h-0 min-w-0 flex-col gap-2 md:gap-3">
-                <div className="flex items-center gap-2 rounded-control bg-white px-2.5 py-1.5 text-[13px] leading-snug md:hidden">
+              <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:gap-3">
+                <div className="flex items-center gap-2 rounded-control bg-white px-2.5 py-1.5 text-[13px] leading-snug lg:hidden">
                   <span className="shrink-0 border-r border-dashed border-[#9FB2C6] pr-2">
                     <b className="block text-[14px]">{shift.now?.p.name ?? "…"}</b>
                     <span className="font-semibold text-[#326BEE]">{shift.now ? `${placeOf(shift)}행` : ""}</span>
@@ -388,18 +390,18 @@ export function AirportSecurity() {
                   <span className="line-clamp-2 min-h-9 content-center font-medium">{shift.now ? line : "다음 승객이 오고 있어요"}</span>
                 </div>
                 <div className="flex min-h-0 flex-1 p-1.5"><Scan session={live} shift={shift} bindScan={spot("scan")} result={result} thumb={thumb} bind={bind} named={named} tip={tipFor(shift)} /></div>
-                <div className="md:hidden">
-                  <Fold label={<span className="flex items-center gap-1.5">규칙 {shift.rules.length}<span className="flex gap-1">{shift.rules.slice(0, 6).map((r) => {
+                <div className="lg:hidden">
+                  <Fold label={<span className="flex items-center gap-1.5 whitespace-nowrap">규칙 {shift.rules.length}<span className="flex gap-1">{shift.rules.slice(0, 6).map((r) => {
                     const id = r.target.item ?? ({ fruit: "banana", gold: "trophy", alien: "egg", screen: "tablet", wear: "cap", ancient: "relic" } as const)[r.target.tag!];
                     // eslint-disable-next-line @next/next/no-img-element
-                    return <img key={r.id} src={thumb(id, r.when.color)} alt="" className="size-8 rounded-lg bg-[#F1F6FA]" style={{ boxShadow: `inset 0 0 0 2px ${RING[r.action]}` }} />;
+                    return <img key={r.id} src={thumb(id, r.when.color)} alt="" className="size-8 rounded-lg bg-[#F1F6FA] max-[340px]:[&:nth-child(n+6)]:hidden" style={{ boxShadow: `inset 0 0 0 2px ${RING[r.action]}` }} />;
                   })}</span></span>}>
                     <Side shift={shift} session={live} thumb={thumb} bind={bind} />
                   </Fold>
                 </div>
                 <Buttons shift={shift} session={live} />
-              </main>
-              <aside className="hidden min-h-0 flex-col gap-2 md:flex" aria-label="규칙과 장비"><Side shift={shift} session={live} thumb={thumb} bind={bind} /></aside>
+              </div>
+              <aside className="hidden min-h-0 flex-col gap-2 lg:flex" aria-label="규칙과 장비"><Side shift={shift} session={live} thumb={thumb} bind={bind} /></aside>
             </div>
             {shift.card && <StoryCard story={shift.card} session={live} />}
             {paused && !sheet && (
@@ -474,9 +476,9 @@ function Clock({ bind, suffix }: { bind: (name: string) => (n: HTMLElement | nul
 function Gauges({ bind, suffix }: { bind: (name: string) => (n: HTMLElement | null) => void; suffix: string }) {
   return (
     <>
-      <span className="flex items-center gap-1" title="승객 만족도"><Heart className="size-4 fill-[#FF8A88] text-[#FF8A88]" aria-hidden="true" /><span className="sr-only">승객 만족도</span><span ref={bind(`love${suffix}`)} className="w-5" /></span>
-      <span className="flex items-center gap-1" title="관리자 신뢰도"><ShieldCheck className="size-4 text-[#8CC4FF]" aria-hidden="true" /><span className="sr-only">관리자 신뢰도</span><span ref={bind(`trust${suffix}`)} className="w-5" /></span>
-      <span className="flex items-center gap-1" title="연속 정답"><Zap className="size-4 fill-[#FFD460] text-[#FFD460]" aria-hidden="true" /><span className="sr-only">연속 정답</span><span ref={bind(`combo${suffix}`)} className="w-5" /></span>
+      <span className="flex items-center gap-1" title="승객 만족도"><Heart className="size-4 fill-[#FF8A88] text-[#FF8A88]" aria-hidden="true" /><span className="sr-only">승객 만족도</span><span ref={bind(`love${suffix}`)} className="w-7 whitespace-nowrap" /></span>
+      <span className="flex items-center gap-1" title="관리자 신뢰도"><ShieldCheck className="size-4 text-[#8CC4FF]" aria-hidden="true" /><span className="sr-only">관리자 신뢰도</span><span ref={bind(`trust${suffix}`)} className="w-7 whitespace-nowrap" /></span>
+      <span className="flex items-center gap-1" title="연속 정답"><Zap className="size-4 fill-[#FFD460] text-[#FFD460]" aria-hidden="true" /><span className="sr-only">연속 정답</span><span ref={bind(`combo${suffix}`)} className="w-7 whitespace-nowrap" /></span>
     </>
   );
 }

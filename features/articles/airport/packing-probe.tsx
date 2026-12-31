@@ -53,14 +53,14 @@ export function PackProbe() {
         <Slider label={`${Math.min(step, now.placed.length)}번째까지 보기`} value={Math.min(step, now.placed.length)} min={0} max={now.placed.length} onChange={setStep} />
       </div>
       <Action onClick={() => { setSeed(seed + 1); setStep(99); }}>물건 다시 고르기</Action>
-      <ul role="status" className="mt-3 grid gap-2 text-[15px] tabular-nums sm:grid-cols-3">
+      <div role="status"><ul className="mt-3 grid gap-2 text-[15px] tabular-nums sm:grid-cols-3">
         {results.map((r) => (
           <li key={r.id} className="border-t border-ink pt-1.5">
             <b>{r.label}</b> {r.placed.length}/{list.length}개
             <span className="block text-[14px]">{r.missed.length ? `못 넣음: ${r.missed.map((i) => list[i].name).join(", ")}` : "모두 넣었어요"}</span>
           </li>
         ))}
-      </ul>
+      </ul></div>
     </Lab>
   );
 }

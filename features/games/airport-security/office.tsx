@@ -38,8 +38,7 @@ export function Slip({ done, log, thumb, session, calm, onNext }: { done: Settle
         <dl className="min-h-[190px] space-y-0.5">
           {slip.slice(0, shown).map((l) => (
             <div key={l.id} className="flex items-baseline gap-1.5 text-[14px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2">
-              <dt className="font-semibold">{l.name}</dt>
-              <span className="min-w-0 truncate text-[12px] text-[#4C607C]">{l.note}</span>
+              <dt className="min-w-0 truncate font-semibold">{l.name} <span className="ml-0.5 text-[12px] font-normal text-[#4C607C]">{l.note}</span></dt>
               <dd className={cn("ml-auto font-bold tabular-nums", l.amount < 0 && "text-[#B42A2A]")}>{won(l.amount)}</dd>
             </div>
           ))}
@@ -356,7 +355,8 @@ export function Office({ career, session, thumb, onChange, onNext }: { career: C
   const hint = useMemo(() => (career.flags.includes("hint") ? rulesFor(career.seed, career.day).filter((r) => r.since === career.day) : []), [career.flags, career.seed, career.day]);
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-1 overflow-x-auto px-2 pt-2 sm:px-3" role="tablist" aria-label="준비실">
+      <div className="flex shrink-0 items-center gap-1 px-2 pt-2 sm:px-3">
+        <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto" role="tablist" aria-label="준비실">
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} disabled={t.off} title={t.off ? "과장부터 열려요" : undefined} onClick={() => setTab(t.id)} className={cn("relative flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-t-control px-3 text-[14px] font-bold sm:px-4", tab === t.id ? "bg-[#F6F9FC]" : "text-[#3D5270] hover:bg-white/60", t.off && "opacity-60")}>
             {t.off ? <Lock className="size-4" aria-hidden="true" /> : <t.Icon className="size-4" aria-hidden="true" />}
@@ -364,7 +364,8 @@ export function Office({ career, session, thumb, onChange, onNext }: { career: C
             {t.dot && <span className="size-2 rounded-full bg-[#F05252]"><span className="sr-only">승진할 수 있어요</span></span>}
           </button>
         ))}
-        <Button primary onClick={onNext} className="mb-1.5 ml-auto max-sm:hidden" data-next>{career.day}일째 출근<ArrowRight aria-hidden="true" /></Button>
+        </div>
+        <Button primary onClick={onNext} className="mb-1.5 shrink-0 max-sm:hidden" data-next>{career.day}일째 출근<ArrowRight aria-hidden="true" /></Button>
       </div>
       <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto bg-[#F6F9FC] p-2.5 sm:p-3" tabIndex={0} aria-label={tabs.find((t) => t.id === tab)!.name}>
         {hint.length > 0 && tab === "shop" && <div className="mb-2 rounded-control bg-[#EDE6FF] p-2"><p className="mb-1 text-[13px] font-bold">시간 여행자가 알려 준 내일의 규칙</p><ul className="grid gap-1 sm:grid-cols-3">{hint.map((r) => <RuleRow key={r.id} rule={r} day={-1} thumb={thumb} />)}</ul></div>}

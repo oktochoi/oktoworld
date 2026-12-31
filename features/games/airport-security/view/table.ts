@@ -134,7 +134,7 @@ export class Table {
     const quiet = new THREE.Quaternion();
     for (const p of this.pieces) {
       const held = p.thing.key === this.held;
-      const target = held ? new THREE.Vector3(0, this.h * 0.27, 11) : p.home;
+      const target = held ? new THREE.Vector3(0, this.h * 0.07, 11) : p.home;
       p.group.position.lerp(target, k);
       const scale = held ? Math.min(1.7, 8 / p.size) * (this.h / 10.5) * 0.84 : 1;
       p.group.scale.lerp(new THREE.Vector3(scale, scale, scale), k);

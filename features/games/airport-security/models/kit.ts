@@ -83,7 +83,9 @@ export class Kit {
   }
   /** 옆모습을 돌려 만든 모양. [반지름, 높이]. */
   spin(profile: readonly [number, number][], tint: string, o: At & { n?: number } = {}) {
-    return this.add(new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(Math.max(0.001, x), y)), o.n ?? 28), tint, o);
+    // 위에서 아래로 적힌 옆모습은 겉과 속이 뒤집혀 스캐너에서 두께가 음수가 된다.
+    const volume = profile.slice(1).reduce((sum, [x, y], i) => sum + (x + profile[i][0]) ** 2 * (y - profile[i][1]), 0);
+    return this.add(new THREE.LatheGeometry((volume < 0 ? [...profile].reverse() : profile).map(([x, y]) => new THREE.Vector2(Math.max(0.001, x), y)), o.n ?? 28), tint, o);
   }
   /** 평면 그림에 두께를 준다. */
   cut(shape: THREE.Shape, d: number, tint: string, o: At & { bevel?: number } = {}) {

@@ -211,11 +211,11 @@ export function Scan({ session, shift, bindScan, result, thumb, bind, named, tip
         </div>
       )}
       {!open && (
-        <div className="absolute bottom-2 left-2 flex flex-wrap gap-1 pr-28" role={shift.gear.layers ? "group" : undefined} aria-label={shift.gear.layers ? "재질 골라 보기" : undefined}>
+        <div className="absolute bottom-2 left-2 flex flex-wrap gap-1 pr-[104px] sm:pr-28" role={shift.gear.layers ? "group" : undefined} aria-label={shift.gear.layers ? "재질 골라 보기" : undefined}>
           {(Object.keys(COLORS) as Material[]).map((m) => {
-            const dot = <><span className="size-2.5 rounded-full" style={{ background: COLORS[m] }} aria-hidden="true" />{MATERIAL_NAME[m]}</>;
+            const dot = <><span className="size-2.5 rounded-full" style={{ background: COLORS[m] }} aria-hidden="true" /><span className="max-sm:hidden">{MATERIAL_NAME[m]}</span><span className="sm:hidden">{SHORT[m]}</span></>;
             return shift.gear.layers ? (
-              <button key={m} type="button" aria-pressed={session.look.keep === m} onClick={() => session.keep(m)} className={cn("flex min-h-8 items-center gap-1 rounded-lg px-2 text-[12px] font-semibold", session.look.keep === m ? "bg-[#182D4A] text-white" : "bg-white/90 text-[#182D4A]")}>{dot}</button>
+              <button key={m} type="button" aria-pressed={session.look.keep === m} onClick={() => session.keep(m)} className={cn("flex min-h-9 items-center gap-1 rounded-lg px-1.5 text-[12px] sm:px-2 font-semibold", session.look.keep === m ? "bg-[#182D4A] text-white" : "bg-white/90 text-[#182D4A]")}>{dot}</button>
             ) : (
               <span key={m} className="hidden items-center gap-1 rounded-lg bg-white/80 px-1.5 py-0.5 text-[12px] font-semibold text-[#182D4A] sm:flex">{dot}</span>
             );
@@ -232,6 +232,8 @@ export function Scan({ session, shift, bindScan, result, thumb, bind, named, tip
     </div>
   );
 }
+/** 좁은 화면의 재질 이름. */
+const SHORT: Record<Material, string> = { organic: "음식", electronic: "전자", household: "생활", special: "특수", unknown: "?" };
 export function Buttons({ shift, session }: { shift: Shift; session: Session }) {
   return (
     <div className="grid shrink-0 grid-cols-4 gap-1.5 sm:gap-2" role="group" aria-label="판정">
