@@ -1,32 +1,21 @@
 "use client";
 
-import { ArrowLeft, Flag, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Flag, FlipHorizontal2, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { CAMERAS, KINDS } from "@/engines/night/anomalies";
-import { BREACH, CUT, LOCK } from "@/engines/night/levels";
 import { catalogs, location as place, themes, type Theme } from "@/engines/night/themes";
 import { cn } from "@/lib/utils";
 import { ENDINGS, ENDING_IDS, type Saved } from "./records";
+import { RULES } from "./rules";
 import { Still, subject } from "./still";
-
-const MANUAL = [
-  { id: "watch", title: "본다", text: "카메라를 돌려 보며 평소 모습을 외운다. 처음 30초는 아무 일도 없다." },
-  { id: "report", title: "신고한다", text: "달라진 것이 있으면 그 화면에서 종류를 골라 신고한다. 틀린 신고가 이어지면 회선이 잠시 막힌다." },
-  { id: "limit", title: "쌓아 두지 않는다", text: "이상현상이 한도까지 쌓이면 경보가 울린다. 경보가 끝나기 전에 하나라도 줄인다." },
-  { id: "door", title: "두드리면 잠근다", text: `누가 경비실 문을 두드리면 신고로는 막지 못한다. ${BREACH}초 안에 문을 잠근다. 한 번 잠그면 ${LOCK.wait}초 뒤에 다시 잠글 수 있다.` },
-  { id: "nine", title: "CAM 09는 없다", text: "카메라는 여덟 대뿐이다. CAM 09가 목록에 보이면 들여다보지 말고 회선을 끊는다." },
-  { id: "same", title: "모든 화면에 같은 것", text: `같은 물건이 모든 카메라에 보이면 신고하지 말고 회선을 끊는다. 회선은 ${CUT.wait}초에 한 번 끊을 수 있다.` },
-] as const;
-const SPARE = { id: "nine", title: "이름 없는 CAM 09", text: "이름이 적혀 있으면 평소처럼 살핀다. 이름이 사라지고 붉게 변하면 들여다보지 말고 회선을 끊는다." };
-const EXTRA = { id: "extra", title: "여섯 시가 되면 문을 연다", text: "밖에 서 있는 사람도 오늘 근무자다. 들여보내고 자리를 바꿔 준다." };
 
 const url = (name: string) => ({ backgroundImage: `url(/games/night-shift/paper/${name}.webp)` });
 
 /** 장소마다 다른 종이. 연구소는 결재받은 공문, 학교는 당직 공책, 놀이공원은 직원에게 나눠 준 안내장이다. */
 const PAPER = {
-  lab: { title: "야간 근무 지침서", from: "해무연구소 시설관리실", first: "교대하기 전에 평소 화면을 먼저 기억할 것. 이 문서는 관제실 밖으로 가져가지 않는다.", guard: "경비실", ink: "text-[#22251F]", soft: "text-[#46483B]", pick: "bg-[#F0C93A]/55", number: "font-black tabular-nums" },
-  school: { title: "숙직하는 사람이 지킬 일", from: "자명고등학교 숙직실", first: "종은 치지 않는다. 종이 울렸다면 누가 친 것이다.", guard: "숙직실", ink: "text-[#20306E]", soft: "text-[#3A4372]", pick: "bg-[#FF8FA0]/40", number: "font-bold tabular-nums" },
-  park: { title: "밤 근무를 도와줘!", from: "퐁이랜드 새 직원 안내장", first: "손님이 모두 돌아간 다음에 읽어요. 퐁이는 아직 돌아가지 않았어요.", guard: "관리실", ink: "text-[#4A1E22]", soft: "text-[#6B3A3A]", pick: "bg-[#FFD85C]/60", number: "" },
+  lab: { title: "야간 근무자 수칙", from: "해무연구소 시설관리실", ink: "text-[#22251F]", pen: "text-[#1F3C78]", soft: "text-[#46483B]", pick: "bg-[#F0C93A]/55", number: "font-black tabular-nums" },
+  school: { title: "숙직 선생님께", from: "자명고등학교 숙직실", ink: "text-[#20306E]", pen: "text-[#8E1C19]", soft: "text-[#3A4372]", pick: "bg-[#FF8FA0]/40", number: "font-bold tabular-nums" },
+  park: { title: "퐁이와 여섯 가지 약속", from: "퐁이랜드 새 직원 안내장", ink: "text-[#4A1E22]", pen: "text-[#2B1A1C]", soft: "text-[#6B3A3A]", pick: "bg-[#FFD85C]/60", number: "" },
 } as const;
 
 /** 빨간 펜으로 그은 두 줄. */
@@ -99,15 +88,29 @@ function Head({ theme }: { theme: Theme }) {
   );
 }
 
-export function Manual({ theme, changed, playing, onFlag, onClose }: { theme: Theme; changed: boolean; playing: boolean; onFlag: (line: "extra" | "other") => void; onClose: () => void }) {
+/** 별표 두 개로 감싼 말만 굵게 적는다. */
+const Marked = ({ text }: { text: string }) => text.split("**").map((part, i) => (i % 2 ? <b key={i} className="font-extrabold">{part}</b> : part));
+
+/** 정중한 수칙서. 시간이 지나 다시 펼치면 여백의 낙서와 뒷면의 글이 늘어나 있다. */
+export function Manual({ theme, hour, changed, playing, onFlag, onClose }: { theme: Theme; hour: number; changed: boolean; playing: boolean; onFlag: (line: "extra" | "other") => void; onClose: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
+  const [back, setBack] = useState(false);
+  const [bare, setBare] = useState(false);
+  // 읽는 동안 줄이 밀리면 엉뚱한 줄을 누르게 되므로, 펼친 순간의 시각으로 고정한다.
+  const [since] = useState(hour);
+  const sheet = useRef<HTMLElement>(null);
   const p = PAPER[theme];
-  // "여섯 줄"은 번호가 붙은 줄만 센다. 마지막 안내는 번호 없이 적는다.
-  const lines = MANUAL.map((line) => (line.id === "nine" && theme !== "lab" ? SPARE : line.id === "door" ? { ...line, text: line.text.replace("경비실", p.guard) } : line));
-  const shown = changed ? [...lines, EXTRA] : lines;
+  const r = RULES[theme];
+  const shown = changed ? [...r.lines, r.extra] : r.lines;
+  const turn = () => {
+    setBack(!back);
+    setPicked(null);
+    sheet.current?.parentElement?.scrollTo({ top: 0 });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) sheet.current?.animate([{ transform: "perspective(1400px) rotateY(80deg)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
+  };
   return (
     <div role="dialog" aria-label="업무 지침서" className="absolute inset-0 z-30 overflow-y-auto bg-[#020506]/90 px-3 py-4 sm:p-6">
-      <section style={{ ...url(theme), backgroundSize: "100% 100%" }} className={cn("relative mx-auto w-full max-w-[600px] pb-6 pr-5 shadow-[0_18px_60px_#000,0_2px_0_rgba(255,255,255,0.25)_inset] sm:pr-8", theme === "park" ? "pl-5 pt-10 sm:pl-8" : "pl-12 pt-6 sm:pl-16", p.ink)}>
+      <section ref={sheet} style={{ ...url(theme), backgroundSize: "100% 100%" }} className={cn("relative mx-auto w-full max-w-[600px] pb-6 pr-5 shadow-[0_18px_60px_#000,0_2px_0_rgba(255,255,255,0.25)_inset] sm:pr-8", theme === "park" ? "pl-5 pt-10 sm:pl-8" : "pl-12 pt-6 sm:pl-16", p.ink)}>
         {theme === "lab" && [22, 72].map((y) => <span key={y} aria-hidden="true" style={{ top: `${y}%` }} className="absolute left-3.5 size-5 rounded-full bg-[#0A0D0D] shadow-[inset_0_2px_3px_#000,0_1px_0_rgba(255,255,255,0.4)] sm:left-5" />)}
         {theme === "school" && (
           <>
@@ -126,36 +129,57 @@ export function Manual({ theme, changed, playing, onFlag, onClose }: { theme: Th
           <X aria-hidden="true" />
         </button>
         {theme === "lab" && <span aria-hidden="true" style={url("ring")} className="pointer-events-none absolute bottom-10 right-2 size-[170px] bg-contain" />}
-        <Head theme={theme} />
-        <p className={cn("mt-3 text-[15px] font-semibold leading-relaxed", theme === "lab" ? "border border-[#22251F]/45 px-3 py-1.5" : theme === "school" ? "text-[#A5221F]" : "")}>{p.first}</p>
-        <ol className={cn("mt-2", theme === "lab" && "border-t border-[#22251F]/45")}>
-          {shown.map((line, i) => {
-            const extra = line.id === "extra";
-            return (
-              <li key={line.id} className={cn("border-b", theme === "lab" ? "border-[#22251F]/45" : theme === "school" ? "border-[#5E78B8]/45" : "border-dashed border-[#B63A3A]/45", extra && "text-[#8E1512]")}>
-                <button type="button" disabled={!playing} aria-pressed={picked === line.id} onClick={() => setPicked(picked === line.id ? null : line.id)} className={cn("flex w-full gap-3 px-1 py-2 text-left", picked === line.id ? p.pick : playing && "hover:bg-black/[0.06]")}>
-                  <span className={cn("shrink-0", theme === "park" ? cn("mt-0.5 flex size-7 items-center justify-center rounded-full text-sm font-black text-[#F6E8D6]", extra ? "bg-[#5A0F0E]" : "bg-[#B63A3A]") : "w-6", p.number)}>{i + 1}{theme !== "park" && "."}</span>
-                  <span className="min-w-0">
-                    <span className="relative inline-block text-base font-extrabold">
-                      {line.title}
-                      {theme === "school" && (line.id === "door" || line.id === "nine") && <Scrawl className="-bottom-1.5 left-0" />}
-                    </span>
-                    <span className={cn("block text-[15px] font-medium leading-relaxed", extra ? "" : p.soft)}>{line.text}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <div className={cn("relative mt-5 px-4 py-3 text-[15px] leading-relaxed", theme === "lab" ? "border-2 border-[#B3231F]/75 text-[#8E1C19]" : theme === "school" ? "rotate-[-0.8deg] bg-[#F1DF84] text-[#3B3310] shadow-[0_3px_8px_rgba(0,0,0,0.3)]" : "bg-[#B63A3A] text-[#FBEFE0] [clip-path:polygon(0_0,100%_0,100%_32%,98%_50%,100%_68%,100%_100%,0_100%,0_68%,2%_50%,0_32%)]")}>
-          {theme === "school" && <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-2" />}
-          <b className="font-extrabold">지침은 여섯 줄이다.</b> 일곱 번째 줄이 보이면 따르지 말고 그 줄을 신고한다.
-        </div>
-        {playing && (
-          <button type="button" disabled={!picked} onClick={() => { onFlag(picked === "extra" ? "extra" : "other"); setPicked(null); }} className="mt-4 flex min-h-12 w-full items-center justify-center gap-1.5 bg-[#1C211E] text-[15px] font-bold text-[#F1EEDF] hover:bg-[#8E1512] disabled:bg-transparent disabled:text-current disabled:outline disabled:outline-1 disabled:outline-current/50">
+        {back ? (
+          <div className="min-h-[420px]">
+            {/* 앞면 제목이 종이 뒤로 비친다. */}
+            <p aria-hidden="true" className="w-fit -scale-x-100 select-none text-[clamp(24px,6vw,32px)] font-black leading-tight opacity-10">{p.title}</p>
+            <div className={cn("mt-6 -rotate-1 space-y-6 pr-6 text-[17px] font-medium leading-[1.9]", p.pen)}>
+              {r.back.filter((part) => part.at <= since).map((part, i) => (
+                <p key={part.at} style={{ marginLeft: i * 10, rotate: `${i * -0.7}deg` }}>{part.text}</p>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            <Head theme={theme} />
+            <p className="mt-3 text-[15px] font-medium leading-relaxed">{r.first}</p>
+            <ol className={cn("mt-2 border-t", theme === "lab" ? "border-[#22251F]/45" : theme === "school" ? "border-[#5E78B8]/45" : "border-dashed border-[#B63A3A]/45")}>
+              {shown.map((line, i) => (
+                <li key={line.id} className={cn("border-b", theme === "lab" ? "border-[#22251F]/45" : theme === "school" ? "border-[#5E78B8]/45" : "border-dashed border-[#B63A3A]/45")}>
+                  <button type="button" disabled={!playing} aria-pressed={picked === line.id} onClick={() => setPicked(picked === line.id ? null : line.id)} className={cn("flex w-full gap-3 px-1 py-2.5 text-left text-[15px] font-medium leading-relaxed", picked === line.id ? p.pick : playing && "hover:bg-black/[0.06]")}>
+                    <span className={cn("shrink-0", theme === "park" ? "flex size-7 items-center justify-center rounded-full bg-[#B63A3A] text-sm font-black text-[#F6E8D6]" : "w-6", p.number)}>{i + 1}{theme !== "park" && "."}</span>
+                    <span className="min-w-0"><Marked text={line.text} /></span>
+                  </button>
+                  {r.notes.filter((note) => note.under === line.id && note.at <= since).map((note) => (
+                    <p key={note.text} className={cn("-mt-1 w-fit pb-2 pl-12 text-[14px] font-medium italic", i % 2 ? "-rotate-1" : "rotate-[0.8deg]", p.pen)}>{note.text}</p>
+                  ))}
+                </li>
+              ))}
+            </ol>
+            <div className={cn("relative mt-5 px-4 py-3 text-[15px] leading-relaxed", theme === "lab" ? "border-2 border-[#B3231F]/75 text-[#8E1C19]" : theme === "school" ? "rotate-[-0.8deg] bg-[#F1DF84] text-[#3B3310] shadow-[0_3px_8px_rgba(0,0,0,0.3)]" : "bg-[#B63A3A] text-[#FBEFE0] [clip-path:polygon(0_0,100%_0,100%_32%,98%_50%,100%_68%,100%_100%,0_100%,0_68%,2%_50%,0_32%)]")}>
+              {theme === "school" && <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-2" />}
+              <Marked text={r.last} />
+            </div>
+            <p className="mt-3 text-[14px] font-medium">{theme === "park" ? "여백의 글씨는 앞사람이 남겼어요. 신고하지 않아도 돼요." : "여백의 글씨는 앞사람이 남긴 것입니다. 신고하지 않으셔도 됩니다."}</p>
+            <p className="flex flex-wrap items-center gap-x-1.5 text-[14px] font-medium">
+              {r.blot.before}
+              <button type="button" onClick={() => setBare(true)} disabled={bare} aria-label={bare ? undefined : "지워진 글자 읽기"} className="flex min-h-11 items-center">
+                {bare ? <b className="font-extrabold text-[#8E1512]">{r.blot.hidden}</b> : <span aria-hidden="true" className="h-[18px] w-20 -rotate-1 bg-[#14110F]" />}
+              </button>
+              {r.blot.after}
+            </p>
+          </>
+        )}
+        <div className="relative mt-3 flex gap-2">
+          <button type="button" onClick={turn} className={cn("flex min-h-12 items-center justify-center gap-1.5 border border-current px-3 text-[15px] font-bold hover:bg-black/10 sm:px-4", (back || !playing) && "flex-1")}>
+            <FlipHorizontal2 aria-hidden="true" className="size-4 max-sm:hidden" /> {back ? "앞면 보기" : "뒷면 보기"}
+          </button>
+          {playing && !back && (
+            <button type="button" disabled={!picked} onClick={() => { onFlag(picked === "extra" ? "extra" : "other"); setPicked(null); }} className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-1.5 bg-[#1C211E] text-[15px] font-bold text-[#F1EEDF] hover:bg-[#8E1512] disabled:bg-transparent disabled:text-current disabled:outline disabled:outline-1 disabled:outline-current/50">
             <Flag aria-hidden="true" className="size-4" /> {picked ? "고른 줄을 신고하기" : "이상한 줄이 있으면 고르세요"}
           </button>
-        )}
+          )}
+        </div>
       </section>
     </div>
   );

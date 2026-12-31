@@ -417,7 +417,7 @@ export function NightShift() {
           onMenu={() => session.current?.menu()}
         />
       )}
-      {sheet === "manual" && <Manual theme={theme} changed={Boolean(shift?.page) && phase === "playing"} playing={phase === "playing"} onFlag={(line) => session.current?.flag(line)} onClose={() => setSheet("none")} />}
+      {sheet === "manual" && <Manual theme={theme} hour={phase === "playing" ? shift?.hour ?? 0 : 0} changed={Boolean(shift?.page) && phase === "playing"} playing={phase === "playing"} onFlag={(line) => session.current?.flag(line)} onClose={() => setSheet("none")} />}
       {sheet === "codex" && saved && <Codex theme={theme} saved={saved} onClose={() => setSheet("none")} />}
       {sheet === "settings" && (
         <div role="dialog" aria-label="설정" className="absolute right-2 top-12 z-40 w-[min(320px,calc(100%-16px))] space-y-3 rounded-cover border border-white/15 bg-[#151C20] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.6)]">
