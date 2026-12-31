@@ -20,6 +20,9 @@ const runtimes: Partial<Record<ContentKey, React.ComponentType>> = {
   "tests/reaction-time": dynamic(() =>
     import("./tests/reaction-time/reaction-time").then((mod) => mod.ReactionTime),
   ),
+  "games/airport-security": dynamic(() =>
+    import("./games/airport-security/airport-security").then((mod) => mod.AirportSecurity),
+  ),
   "games/laser-escape": dynamic(() =>
     import("./games/laser-escape/laser-escape").then((mod) => mod.LaserEscape),
   ),

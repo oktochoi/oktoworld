@@ -69,7 +69,9 @@ export function openBag({ size, shell, style }: Pick<Bag, "size" | "shell" | "st
     k.box(w - 0.2, h - 0.2, 0.4, c.dark, { at: [0, 0, 0], r: 0.18 }).box(w - 1, h - 1, 0.2, lining, { at: [0, 0, 0.3], r: 0.08, surface: "matte" });
     for (let i = 0; i < 6; i++) k.box(0.05, h - 1.4, 0.05, "#FFFFFF", { at: [((i + 0.5) / 6 - 0.5) * (w - 1.4), 0, 0.42], r: 0.02 });
     if (lid) k.box(w * 0.7, h * 0.34, 0.2, "#D9C7A6", { at: [0, -h * 0.16, 0.5], r: 0.09, surface: "matte" }).tube([[-w * 0.34, h * 0.03, 0.65], [0, -h * 0.01, 0.7], [w * 0.34, h * 0.03, 0.65]], 0.09, "#FFFFFF");
-    k.box(w + 0.1, h + 0.1, 0.18, c.trim, { at: [0, 0, depth + 0.05], r: 0.08, dense: 0 });
+    const edge = outline([[-w / 2 - 0.05, -h / 2 - 0.05], [w / 2 + 0.05, -h / 2 - 0.05], [w / 2 + 0.05, h / 2 + 0.05], [-w / 2 - 0.05, h / 2 + 0.05]]);
+    edge.holes.push(outline([[-w / 2 + 0.35, -h / 2 + 0.35], [w / 2 - 0.35, -h / 2 + 0.35], [w / 2 - 0.35, h / 2 - 0.35], [-w / 2 + 0.35, h / 2 - 0.35]]));
+    k.cut(edge, 0.2, c.trim, { at: [0, 0, depth + 0.02], bevel: 0.03 });
     return k.done();
   };
   const base = mesh(once(`b/${size}/${shell}/${style}`, () => {

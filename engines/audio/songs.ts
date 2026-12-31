@@ -137,3 +137,42 @@ export function duel(random: Random): Song {
     },
   };
 }
+
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+/** AIRPORT SECURITY. 대합실에 흐르는 가벼운 라운지. 줄이 길어지면 박자가 조금씩 빨라진다. */
+export function lounge(random: Random): Song {
+  const KEY = 60;
+  const tone = (key: number, degree: number) => key + MAJOR[((degree % 7) + 7) % 7] + 12 * Math.floor(degree / 7);
+  const CHORDS: Rows = [[0, 5, 1, 4], [0, 2, 3, 4], [3, 2, 1, 4], [0, 3, 1, 4], [5, 1, 4, 0]];
+  // 엇박에 얹는 화음. 앞으로 살짝 당겨져 흔들린다.
+  const COMPS: Rows = [[0, 6, 10], [3, 6, 12], [2, 6, 11, 14], [0, 3, 10]];
+  const RHYTHM: Rows = [[0, 3, 6, 12, 18, 22], [2, 6, 10, 16, 19, 24], [4, 6, 11, 16, 22, 26], [0, 6, 14, 20, 24]];
+  interface Part { chords: readonly number[]; comp: readonly number[]; tune: Motif; walk: boolean }
+  const next = phrases<Part>((b) => ({
+    chords: other(random, CHORDS, b?.chords ?? null),
+    comp: other(random, COMPS, b?.comp ?? null),
+    tune: motif(random, pick(random, RHYTHM)),
+    walk: random() < 0.5,
+  }));
+  return {
+    bpm: (heat, pace) => (heat === 0 ? 92 : 104 + pace * 16 + (heat === 3 ? 8 : 0)),
+    bar(heat) {
+      const { in8, phrase, part } = next();
+      const root = part.chords[in8 % 4];
+      const out: Note[] = [];
+      const add = (voice: Voice, step: number, length: number, note: number, power: number) => out.push({ voice, step, length, pitch: note, power });
+      for (const d of [0, 2, 4, 6]) add("pad", 0, 16, tone(KEY, root + d), heat === 0 ? 0.6 : 0.4);
+      // 낮은 줄은 으뜸음과 다섯째 음을 오간다
+      const bass: [number, number][] = part.walk && heat > 1 ? [[0, 0], [4, 2], [8, 4], [12, 5]] : [[0, 0], [6, 4], [8, 4], [14, 0]];
+      for (const [s, d] of bass) add("bass", s, s % 8 === 0 ? 4 : 2, tone(KEY - 24, root + d), s % 8 === 0 ? 0.62 : 0.4);
+      for (const s of part.comp) for (const d of [2, 4, 6]) add("pluck", s, 2, tone(KEY + 12, root + d), 0.34);
+      if (heat === 0) return out;
+      for (const s of [0, 8]) add("kick", s, 1, 0, 0.42);
+      for (let s = 0; s < 16; s += 2) add("hat", s, 1, 0, s % 4 === 2 ? 0.5 : 0.24);
+      for (const s of heat > 1 ? [3, 6, 10, 12] : [4, 12]) add("snare", s, 1, 0, 0.16);
+      if (in8 === 7) for (const s of [13, 14, 15]) add("snare", s, 1, 0, 0.2);
+      if (phrase % 2 === 1 || heat === 3) for (const n of part.tune) if (Math.floor(n.step / 16) === in8 % 2) add("lead", n.step % 16, n.length, tone(KEY + 12, root + n.degree), 0.34);
+      return out;
+    },
+  };
+}

@@ -50,7 +50,7 @@ void main() {
   }
   vec3 paper = mix(vec3(0.93, 0.975, 0.985), vec3(0.86, 0.93, 0.95), length(vUv - 0.5) * 1.1);
   float grain = hash(floor(vUv / cell) + floor(time * 12.0));
-  vec3 c = paper * exp(-a * (1.0 + (grain - 0.5) * noise * 1.6)) + (grain - 0.5) * noise * 0.35;
+  vec3 c = paper * exp(-a * 1.18 * (1.0 + (grain - 0.5) * noise * 1.6)) + (grain - 0.5) * noise * 0.35;
   // 아직 지나지 않은 쪽은 비어 있다
   float shown = step(vUv.x, sweep);
   c = mix(paper * 0.94, c, shown);

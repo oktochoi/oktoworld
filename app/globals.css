@@ -277,3 +277,15 @@
     transform: none;
   }
 }
+/* AIRPORT SECURITY 판정 도장과 승진 종이 꽃가루 */
+@keyframes airport-stamp {
+  0% { opacity: 0; transform: rotate(-12deg) scale(2.1); }
+  22% { opacity: 1; transform: rotate(-12deg) scale(0.94); }
+  32%, 100% { opacity: 1; transform: rotate(-12deg) scale(1); }
+}
+.airport-stamp { transform: rotate(-12deg); animation: airport-stamp 0.5s ease-out both; }
+@keyframes airport-confetti {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(860px) rotate(760deg); opacity: 0.5; }
+}
+.airport-confetti { animation: airport-confetti 2.6s ease-in infinite; }
