@@ -17,40 +17,67 @@ const color = {
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
-/** 여섯 화면 가운데 하나에만 누가 서 있다. NIGHT SHIFT. */
+/** 감시 화면 세 개. 켜 둔 복도에 누가 서 있다. NIGHT SHIFT. */
 function monitors() {
-  const w = 116;
-  const h = 88;
-  const at = (i: number) => ({ x: 17 + (i % 3) * 125, y: 56 + Math.floor(i / 3) * 99 });
+  // 큰 화면은 자명고등학교 복도, 오른쪽은 퐁이랜드와 해무연구소.
   return (
     <>
       <rect width="400" height="300" fill="#07090B" />
-      {[0, 1, 2, 3, 4, 5].map((i) => {
-        const { x, y } = at(i);
-        const odd = i === 4;
-        const tone = ["#1F4638", "#4A4130", "#1D3350", "#51371A", "#2C5A46", "#3A4048"][i];
-        return (
-          <g key={i} transform={`translate(${x} ${y})`}>
-            <rect x="-4" y="-4" width={w + 8} height={h + 8} rx="7" fill="#1A2024" />
-            <rect width={w} height={h} rx="3" fill={tone} />
-            <path d={`M0 0L42 30V54L0 ${h}zM${w} 0L74 30V54L${w} ${h}z`} fill="#000" fillOpacity="0.32" />
-            <path d={`M0 ${h}L42 54H74L${w} ${h}z`} fill="#fff" fillOpacity="0.12" />
-            <rect x="42" y="30" width="32" height="24" fill="#050709" fillOpacity={odd ? 0.55 : 0.75} />
-            <path d="M50 8h16" stroke="#EFFFF6" strokeWidth="4" strokeLinecap="round" />
-            {odd && (
-              <g fill="#030404">
-                <ellipse cx="58" cy="28" rx="5" ry="7" fill="#C9C2B2" />
-                <path d="M46 40q12-10 24 0l3 26h-6l-1 14h-16l-1-14h-6z" />
-              </g>
-            )}
-            <circle cx="10" cy="11" r="4" fill={odd ? "#D94A4A" : "#fff"} fillOpacity={odd ? 1 : 0.35} />
-          </g>
-        );
-      })}
-      <rect x={at(4).x - 6} y={at(4).y - 6} width={w + 12} height={h + 12} rx="9" fill="none" stroke="#85E6BA" strokeWidth="6" />
-      <path d="M22 30H118" stroke="#85E6BA" strokeWidth="9" strokeLinecap="round" />
-      <path d="M136 30H176" stroke="#fff" strokeOpacity="0.3" strokeWidth="9" strokeLinecap="round" />
-      <circle cx="370" cy="30" r="8" fill="#D94A4A" />
+      <rect x="12" y="46" width="234" height="208" rx="9" fill="#1A2226" />
+      <g transform="translate(20 54)">
+        <rect width="218" height="192" fill="#1D4236" />
+        <path d="M0 0H218L136 62H82z" fill="#0F241E" />
+        <path d="M0 192H218L136 112H82z" fill="#4C7B68" />
+        <path d="M82 112H136L146 122H72z" fill="#2F5648" />
+        <path d="M218 0L136 62V112L218 192z" fill="#173329" />
+        <path d="M218 36L186 55V110L218 131zM177 60L158 71V101L177 109z" fill="#1F3F7A" />
+        <path d="M202 45V121M218 82L186 82M167 66V105M177 85H158" stroke="#0F241E" strokeWidth="3" />
+        <path d="M22 52L56 68V132L22 166zM64 72L76 78V112L64 124z" fill="#2B6B58" />
+        <path d="M30 76L46 81V104L30 104z" fill="#0F241E" />
+        <path d="M8 34L52 53V70L8 56z" fill="#0F241E" />
+        <path d="M17 45L42 55" stroke="#D5E8C8" strokeWidth="5" />
+        <path d="M94 8L124 8L118 22H99z" fill="#EFFFE6" />
+        <path d="M103 34H115L113 40H105z" fill="#EFFFE6" />
+        <ellipse cx="109" cy="176" rx="29" ry="6" fill="#1D4236" />
+        <path d="M99 148H107V176H99zM111 148H119V176H111z" fill="#0B1210" />
+        <path d="M94 92L84 134M124 92L134 134" stroke="#0B1210" strokeWidth="10" strokeLinecap="round" />
+        <circle cx="82" cy="141" r="5" fill="#CFC5B4" />
+        <circle cx="136" cy="141" r="5" fill="#CFC5B4" />
+        <path d="M93 88H125L131 156H87z" fill="#0B1210" />
+        <path d="M100 88L109 101L118 88z" fill="#E6E9E1" />
+        <path d="M106 98H112L114 119L109 125L104 119z" fill="#C23A3A" />
+        <path d="M109 47C94 47 89 58 89 72V112L96 105L101 114L105 100H113L117 114L122 105L129 112V72C129 58 124 47 109 47z" fill="#050807" />
+        <path d="M107 62Q104 78 107 97H111Q109 78 111 62z" fill="#CFC5B4" />
+      </g>
+      <rect x="15" y="49" width="228" height="202" rx="7" fill="none" stroke="#85E6BA" strokeWidth="6" />
+      <circle cx="34" cy="68" r="6" fill="#E5484D" />
+      <rect x="254" y="46" width="134" height="100" rx="9" fill="#1A2226" />
+      <g transform="translate(260 52)">
+        <rect width="122" height="88" fill="#2A1C44" />
+        <path d="M0 0H122V12A10 9 0 0 1 102 12A10 9 0 0 1 81 12A10 9 0 0 1 61 12A10 9 0 0 1 41 12A10 9 0 0 1 20 12A10 9 0 0 1 0 12z" fill="#B63A3A" />
+        <path d="M20 0H41V12A10 9 0 0 1 20 12zM61 0H81V12A10 9 0 0 1 61 12zM102 0H122V12A10 9 0 0 1 102 12z" fill="#EBDCC6" />
+        <path d="M46 52C36 34 36 18 44 17S56 34 56 50M68 50C68 32 74 15 82 18S84 38 76 53" fill="#EDE4DA" stroke="#EDE4DA" strokeWidth="6" strokeLinejoin="round" />
+        <path d="M47 45C42 34 42 25 45 24S52 36 52 46M71 45C72 34 77 24 80 26S78 38 75 46" fill="#D98C98" />
+        <path d="M35 88C29 83 27 77 27 70C27 54 42 42 61 42S95 54 95 70C95 77 93 83 87 88z" fill="#EDE4DA" />
+        <circle cx="48" cy="66" r="7" fill="#120B12" />
+        <circle cx="74" cy="66" r="7" fill="#120B12" />
+        <circle cx="48" cy="66" r="2.6" fill="#FF4B4B" />
+        <circle cx="74" cy="66" r="2.6" fill="#FF4B4B" />
+        <path d="M57 75H65L61 80z" fill="#C9566A" />
+      </g>
+      <rect x="254" y="154" width="134" height="100" rx="9" fill="#1A2226" />
+      <g transform="translate(260 160)">
+        <rect width="122" height="88" fill="#59614F" />
+        <path d="M0 62H122V88H0z" fill="#3A4036" />
+        <rect x="70" y="10" width="38" height="52" fill="#20261F" />
+        <path d="M89 10V62" stroke="#59614F" strokeWidth="3" />
+        <path d="M8 6H52L48 12H12z" fill="#F4F6DC" />
+        <path d="M12 12H48L62 62H0z" fill="#747C64" />
+        <g fill="none" stroke="#0C100D" strokeWidth="5" strokeLinecap="round">
+          <path d="M36 60V72M24 78L36 72L48 78" />
+        </g>
+        <path d="M22 53H50V60H22zM23 28H30V54H23z" fill="#0C100D" />
+      </g>
     </>
   );
 }
