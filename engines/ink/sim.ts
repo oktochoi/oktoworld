@@ -103,6 +103,8 @@ export class Sim {
   tick = 0;
   status: "run" | "won" | "lost" = "run";
   cause: Cause | null = null;
+  /** 이기거나 진 걸음. 그 뒤에도 세계는 계속 움직인다. */
+  end = 0;
   /** 진 까닭이 된 물체의 자리. */
   readonly spot = { x: 0, y: 0 };
   /** 판을 벗어난 곳에서 물체를 더 넣는 쪽(무한 모드). */
@@ -487,6 +489,7 @@ export class Sim {
   lose(cause: Cause, x: number, y: number) {
     if (this.status !== "run") return;
     this.status = "lost";
+    this.end = this.tick;
     this.cause = cause;
     this.spot.x = x;
     this.spot.y = y;
@@ -664,6 +667,7 @@ export class Sim {
       : this.things.every((t) => t.kind !== "cage" || t.open >= 0);
     if (done) {
       this.status = "won";
+      this.end = this.tick;
       const p = this.octos[0].thing.body.getPosition();
       this.say("win", p.x, p.y, 1);
     } else if (level.aim !== "survive" && time >= level.time) this.lose("late", this.octos[0].thing.body.getPosition().x, this.octos[0].thing.body.getPosition().y);
@@ -713,7 +717,7 @@ export class Sim {
       case "gem": return this.pickups.every((p) => p.t !== "gem" || p.taken);
       case "clash": return stats.clash;
       case "aloft": return this.strokes.length > 0 && !stats.touched;
-      case "time": return this.tick * STEP <= s.n;
+      case "time": return (this.end || this.tick) * STEP <= s.n;
       case "bounce": return stats.bounces >= s.n;
       case "ink": return this.cost <= s.n + 1e-6;
     }

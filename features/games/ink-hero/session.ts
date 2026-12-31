@@ -237,7 +237,7 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, synth: Sy
   const finish = () => {
     given = true;
     const won = task.mode === "chaos" ? false : sim.status === "won";
-    const seconds = sim.tick * STEP;
+    const seconds = sim.end * STEP;
     const cost = sim.cost;
     const code = encode(sim.strokes.slice(0, 60));
     const f = { mode: task.mode, id: task.level.id, won, stars: sim.stars, ink: cost, budget: task.level.ink, strokes: sim.strokes, code, seconds, day: task.day, depth: task.depth, sim };
@@ -388,6 +388,8 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, synth: Sy
     if (e.button || gone) return;
     synth.unlock();
     music.play();
+    // 잉크 단추에 남은 초점을 거둬 온다. 그래야 그린 뒤의 스페이스가 시작이 된다.
+    canvas.closest<HTMLElement>("[tabindex]")?.focus({ preventScroll: true });
     const p = place(e);
     if (phase === "edit") {
       hand = { id: e.pointerId, kind: e.pointerType };
@@ -626,7 +628,9 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, synth: Sy
       if (sim.status !== "run") ended += dt;
       const drawing = pen && live() && phase === "run";
       const pace = drawing ? SLOW : sim.status === "lost" && ended < 0.6 && !calm ? 0.25 : 1;
-      acc = Math.min(acc + dt * pace, 0.1);
+      // 이긴 뒤 풍선이 옥토를 화면 밖으로 데려가지 않게, 멀어지면 그 자리에서 기뻐한다.
+      const stay = sim.status === "won" && sim.octos.some((o) => o.thing.body.getPosition().y > 8.6 && Math.abs(o.thing.body.getLinearVelocity().y) > 0.3);
+      acc = stay ? 0 : Math.min(acc + dt * pace, 0.1);
       while (acc >= STEP) {
         acc -= STEP;
         show(sim.step());
@@ -664,7 +668,7 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, synth: Sy
     const waves = storm?.wave;
     on.onGauge({
       left: Math.max(0, left() - (pen?.cost ?? 0)), full: task.mode === "chaos" ? TANK : task.level.ink, par: task.mode === "chaos" ? -1 : task.level.ink - task.level.par, ink,
-      time: task.level.aim === "survive" && task.mode !== "chaos" ? Math.min(1, (sim.tick * STEP) / task.level.time) : -1, seconds: sim.tick * STEP,
+      time: task.level.aim === "survive" && task.mode !== "chaos" ? Math.min(1, (sim.tick * STEP) / task.level.time) : -1, seconds: (sim.end || sim.tick) * STEP,
       wave: waves?.notice && sim.tick - waves.notice.tick < 130 ? waves.notice.text : "", octo: view.speech({ x: o.x, y: o.y + 1.15 }), live: live(),
     });
   };
