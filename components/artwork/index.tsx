@@ -1,5 +1,6 @@
 import type { ArtworkId } from "@/lib/catalog/types";
 import { screamArtworks, screamGrounds } from "./dont-scream";
+import { inkArtworks, inkGrounds } from "./ink-hero";
 import { isobox, rewindtape, searchgrid, sightcone, timethief, twolines } from "./time-thief";
 
 /**
@@ -1517,6 +1518,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   coins,
   ruleboard,
   ...screamArtworks,
+  ...inkArtworks,
   timethief,
   rewindtape,
   twolines,
@@ -1593,6 +1595,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   coins: "bg-lime text-ink",
   ruleboard: onInk,
   ...screamGrounds,
+  ...inkGrounds,
   timethief: "on-dark bg-[#0B1030] text-paper",
   rewindtape: onLilac,
   twolines: onInk,

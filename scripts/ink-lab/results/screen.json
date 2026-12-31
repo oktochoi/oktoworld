@@ -1,0 +1,11 @@
+{
+ "machine": "Apple M4, Chrome 159, production 빌드, 60Hz 화면. 15층을 시작하고 5초 동안 requestAnimationFrame 간격(ms)",
+ "frames": [
+  { "width": 1280, "cpu": 1, "fps": 60.2, "p50": 16.7, "p95": 17.7, "max": 20 },
+  { "width": 390, "cpu": 1, "fps": 60.1, "p50": 16.6, "p95": 17.8, "max": 22 },
+  { "width": 390, "cpu": 4, "fps": 60.2, "p50": 16.7, "p95": 18.0, "max": 19 },
+  { "width": 390, "cpu": 6, "fps": 60.1, "p50": 16.7, "p95": 18.1, "max": 23 }
+ ],
+ "restarts": { "level": "05", "times": 100, "heapMbBefore": 10.63, "heapMbAfter": 10.84, "nodesBefore": 614, "nodesAfter": 614 },
+ "samePrint": { "levels": 18, "sizes": ["1280x860", "390x844 터치"], "matchNode": 36 }
+}
