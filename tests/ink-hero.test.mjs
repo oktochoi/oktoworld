@@ -207,3 +207,24 @@ test("이어지는 층은 순서대로이고 끝없는 그림책은 끝이 없�
   const c = creative({ ink: 10, strokes: 3 }, { ink: 2, strokes: [1], sim: { stats: { touched: false, clash: true } } });
   assert.equal(c.total, 48 + 20 + 10 + 10);
 });
+
+test("삼각함수는 Math와 거의 같고, planck은 우리 것을 붙잡고, Math는 되돌아와 있다", async () => {
+  const exact = await import("../engines/ink/exact.ts");
+  const { Rot } = await import("../engines/ink/planck.ts");
+  assert.match(String(Math.sin), /native code/);
+  assert.match(String(Math.cos), /native code/);
+  assert.match(String(Math.atan2), /native code/);
+  let differ = 0;
+  for (let i = -4000; i <= 4000; i++) {
+    const a = i * 0.0137;
+    assert.ok(Math.abs(exact.sin(a) - Math.sin(a)) < 1e-15 && Math.abs(exact.cos(a) - Math.cos(a)) < 1e-15);
+    const [x, y] = [Math.cos(a) * 3, Math.sin(a * 1.7) * 2];
+    assert.ok(Math.abs(exact.atan2(y, x) - Math.atan2(y, x)) < 2e-15);
+    const rot = new Rot(a);
+    assert.equal(rot.s, exact.sin(a));
+    assert.equal(rot.c, exact.cos(a));
+    if (Math.sin(a) !== exact.sin(a)) differ++;
+  }
+  // 끝자리가 다른 값이 섞여 있어야 위의 견줌이 뜻을 가진다.
+  assert.ok(differ > 0);
+});

@@ -1,0 +1,25 @@
+{
+ "machine": "Node v26.15.1, Chrome 159.0.8154.113, WebKit 27.2",
+ "exact": {
+  "nodeChrome": {
+   "runs": 164,
+   "same": 164,
+   "outcome": 164,
+   "apart": 0
+  },
+  "nodeWebKit": {
+   "runs": 164,
+   "same": 164,
+   "outcome": 164,
+   "apart": 0
+  }
+ },
+ "native": {
+  "chromeWebKit": {
+   "runs": 164,
+   "same": 47,
+   "outcome": 164,
+   "apart": 1.74499372324175e-14
+  }
+ }
+}

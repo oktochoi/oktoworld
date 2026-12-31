@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Circle, World } from "planck";
+import { Box, Circle, World } from "@/engines/ink/planck";
 import { useMemo, useState } from "react";
 import { STEP } from "@/engines/ink/sim";
 import { Slider } from "../face-match/slider";

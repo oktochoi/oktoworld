@@ -1,4 +1,5 @@
 import { createRandom, type Random } from "../random.ts";
+import { cos, sin, tan } from "./exact.ts";
 import type { P } from "./geometry.ts";
 import { box, W, type Fall, type Item, type Level, type Theme } from "./level.ts";
 import type { InkId } from "./materials.ts";
@@ -9,7 +10,7 @@ import { costOf, refine, type Stroke } from "./stroke.ts";
 export const MAKER = 1;
 type Draft = Pick<Level, "aim" | "time" | "goal" | "idea" | "inks" | "octos" | "items"> & { tries: Stroke[][]; theme: Theme; name: string };
 const draw = (ink: InkId, points: readonly P[], tick = 0): Stroke => ({ ink, points: refine(points).line, tick });
-const dome = (x: number, y: number, rx: number, ry: number): P[] => Array.from({ length: 23 }, (_, i) => [x - Math.cos((i / 22) * Math.PI) * rx, y + Math.sin((i / 22) * Math.PI) * ry]);
+const dome = (x: number, y: number, rx: number, ry: number): P[] => Array.from({ length: 23 }, (_, i) => [x - cos((i / 22) * Math.PI) * rx, y + sin((i / 22) * Math.PI) * ry]);
 const land = (...p: P[]): Item => ({ t: "land", look: "earth", p });
 const island = (x: number, w: number, y: number): Item => land([x - w / 2, y], [x - w * 0.42, y - 0.9], [x, y - 1.5], [x + w * 0.42, y - 0.9], [x + w / 2, y]);
 const between = (r: Random, a: number, b: number) => a + (b - a) * r();
@@ -75,7 +76,7 @@ function lift(r: Random, d: number): Draft {
   const items: Item[] = [box(-7, -3, 24, y + 3), { t: "basket", x, y: y + 0.58 }, { t: "nest", x, y: top }];
   for (const s of [-1, 1]) items.push({ t: "thorn", x: x + s * between(r, 2, 2.7), y: between(r, 4.6, 6), w: 1.3 });
   if (push) items.push({ t: "wind", x: 5, y: 5, w: 12, h: 3, push, from: 0, to: 14 });
-  const ring = (q: number) => [draw("balloon", [[x, y + 1.8] as P, ...Array.from({ length: 21 }, (_, i): P => [x + Math.sin((i / 20) * Math.PI * 2) * q, y + 2.1 + q - Math.cos((i / 20) * Math.PI * 2) * q])])];
+  const ring = (q: number) => [draw("balloon", [[x, y + 1.8] as P, ...Array.from({ length: 21 }, (_, i): P => [x + sin((i / 20) * Math.PI * 2) * q, y + 2.1 + q - cos((i / 20) * Math.PI * 2) * q])])];
   return {
     name: windy ? "바람 부는 하늘길" : "하늘로 가는 바구니", theme: "sky", aim: "reach", time: 14, inks: ["normal", "balloon"], items,
     goal: "풍선을 고리에 이어 둥지까지 올라가요", idea: "떠받치는 힘이 무게보다 커야 떠올라요. 풍선 잉크를 고리에 닿게 그려요.",
@@ -92,7 +93,7 @@ function chime(r: Random): Draft {
   const cage = items[3] as Extract<Item, { t: "cage" }>;
   const tries: Stroke[][] = [];
   for (let deg = 8; deg <= 30; deg += 1.5) {
-    const s = Math.tan((deg * Math.PI) / 180) * 1.1;
+    const s = tan((deg * Math.PI) / 180) * 1.1;
     tries.push([draw("rubber", [[x - 0.55, 2.12], [x - 0.55, 2.3 + s], [x + 0.55, 2.3], [x + 0.55, 2.12]])]);
   }
   return { name: "튕겨서 댕댕", theme: "dusk", aim: "free", time: 12, inks: ["normal", "rubber"], items, goal: "공을 튕겨 종을 울려요", idea: "비스듬한 면에 부딪힌 공은 거울에 비친 빛처럼 꺾여요.", octos: [{ x: cage.x, y: 2.42 }], tries };
@@ -117,8 +118,8 @@ function gust(r: Random, d: number): Draft {
 function lever(r: Random): Draft {
   const a = -between(r, 0.28, 0.36);
   const x = between(r, 4.8, 5.2);
-  const wall = x + 2.5 * Math.cos(a) + 0.24;
-  const y = 2.4 + 2.5 * Math.sin(-a) - between(r, 0.02, 0.2);
+  const wall = x + 2.5 * cos(a) + 0.24;
+  const y = 2.4 + 2.5 * sin(-a) - between(r, 0.02, 0.2);
   const items: Item[] = [box(-7, -3, 24, 4.4), { t: "plank", x, y: 2.4, w: 5, a, pin: true, stiff: 0.05, limit: -a }, { t: "land", look: "stone", p: [[wall, 1.4], [17, 1.4], [17, y], [wall, y]] }, { t: "nest", x: 9, y }];
   return {
     name: "번쩍 드는 널", theme: "dusk", aim: "reach", time: 12, inks: ["normal", "steel"], items,

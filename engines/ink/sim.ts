@@ -1,5 +1,6 @@
-import { Box, Chain, Circle, RevoluteJoint, World, type Body, type Contact, type Fixture } from "planck";
+import { Box, Chain, Circle, RevoluteJoint, World, type Body, type Contact, type Fixture } from "./planck.ts";
 import { createRandom } from "../random.ts";
+import { atan2, cos, hypot, sin } from "./exact.ts";
 import { addMass, gap, inside, segmentDistance, type Mass, type P } from "./geometry.ts";
 import { H, W, type Fall, type Item, type Level, type Special } from "./level.ts";
 import { INKS, THICK, type InkId } from "./materials.ts";
@@ -343,11 +344,11 @@ export class Sim {
       const back = points[i - 1];
       if (next) {
         const [dx, dy] = [next[0] - p[0], next[1] - p[1]];
-        out.push(body.createFixture({ shape: new Box(Math.hypot(dx, dy) / 2, half, { x: (p[0] + next[0]) / 2, y: (p[1] + next[1]) / 2 }, Math.atan2(dy, dx)), density: 0, friction, restitution: bounce, userData: ink }));
+        out.push(body.createFixture({ shape: new Box(hypot(dx, dy) / 2, half, { x: (p[0] + next[0]) / 2, y: (p[1] + next[1]) / 2 }, atan2(dy, dx)), density: 0, friction, restitution: bounce, userData: ink }));
       }
-      const turn = back && next ? Math.atan2(next[1] - p[1], next[0] - p[0]) - Math.atan2(p[1] - back[1], p[0] - back[0]) : Math.PI;
+      const turn = back && next ? atan2(next[1] - p[1], next[0] - p[0]) - atan2(p[1] - back[1], p[0] - back[0]) : Math.PI;
       // 되돌아온 곳은 사인이 0에 가까워도 끝이 둥글어야 한다.
-      if (Math.cos(turn) < 0 || Math.abs(Math.sin(turn)) > 0.12) out.push(body.createFixture({ shape: new Circle({ x: p[0], y: p[1] }, half), density: 0, friction, restitution: bounce, userData: ink }));
+      if (cos(turn) < 0 || Math.abs(sin(turn)) > 0.12) out.push(body.createFixture({ shape: new Circle({ x: p[0], y: p[1] }, half), density: 0, friction, restitution: bounce, userData: ink }));
     });
     return out;
   }
@@ -517,7 +518,7 @@ export class Sim {
           c.at += item.every;
           if (item.w < 0) {
             const gun = level.items.find((i): i is Get<"cannon"> => i.t === "cannon" && i.x === item.x && i.y === item.y)!;
-            this.round("rock", item.x + Math.cos(gun.a) * 0.7, item.y + Math.sin(gun.a) * 0.7, item.r!, Math.cos(gun.a) * gun.v, Math.sin(gun.a) * gun.v);
+            this.round("rock", item.x + cos(gun.a) * 0.7, item.y + sin(gun.a) * 0.7, item.r!, cos(gun.a) * gun.v, sin(gun.a) * gun.v);
             this.say("fire", item.x, item.y, gun.v);
           } else this.fall(item.fall, item.x + (this.random() - 0.5) * item.w, item.y, item.r);
         }
@@ -611,7 +612,7 @@ export class Sim {
         under.y = u.y;
       }
     }
-    o.slope = o.ground ? Math.atan2(-nx, ny) : 0;
+    o.slope = o.ground ? atan2(-nx, ny) : 0;
     if (!o.walk || !o.ground || o.home || this.status !== "run") return;
     // 바닥을 따라 정해진 빠르기로 걷는다. 발의 힘은 정해져 있어 가파르면 못 오른다.
     const along = { x: ny, y: -nx };
@@ -632,7 +633,7 @@ export class Sim {
     for (const t of this.things.slice()) {
       const p = t.body.getPosition();
       const v = t.body.getLinearVelocity();
-      if (!Number.isFinite(p.x + p.y + v.x + v.y) || Math.hypot(v.x, v.y) > BROKEN) return this.lose("broken", 5, 5);
+      if (!Number.isFinite(p.x + p.y + v.x + v.y) || hypot(v.x, v.y) > BROKEN) return this.lose("broken", 5, 5);
       if (t.kind === "gate" && t.open >= 0 && (this.tick - t.open) * this.dt > t.h / 2.4) t.body.setLinearVelocity({ x: 0, y: 0 });
       if (t.kind === "plank" && t.tag === "pin" && Math.abs(t.body.getAngle() - t.pa) > 0.004) this.stats.lever ||= this.things.some((i) => i.kind === "ink" && Math.abs(i.body.getPosition().x - p.x) < t.w && i.body.getPosition().y > p.y && i.body.getPosition().y < p.y + 2);
       if (t.kind === "hail" && (this.tick - t.born) * this.dt > 4 + 1e-9) this.remove(t);
@@ -648,7 +649,7 @@ export class Sim {
     if (this.status !== "run") return;
     for (const o of this.octos) {
       const p = o.thing.body.getPosition();
-      o.moved = Math.max(o.moved, Math.hypot(p.x - o.sx, Math.max(0, Math.abs(p.y - o.sy) - 0.25)));
+      o.moved = Math.max(o.moved, hypot(p.x - o.sx, Math.max(0, Math.abs(p.y - o.sy) - 0.25)));
       this.stats.moved = Math.max(this.stats.moved, o.moved);
       if (p.y < this.sea) {
         this.say("sink", p.x, this.sea, 2, "octo");
@@ -657,11 +658,11 @@ export class Sim {
       if (p.y < -0.6) return this.lose("fell", p.x, 0);
       if (p.y > H + 1.6 || p.x < -1.2 || p.x > W + 1.2) return this.lose("flew", Math.max(0, Math.min(W, p.x)), Math.max(0, Math.min(H, p.y)));
       for (const s of this.pickups)
-        if (!s.taken && Math.hypot(p.x - s.x, p.y - s.y) < OCTO + 0.38) {
+        if (!s.taken && hypot(p.x - s.x, p.y - s.y) < OCTO + 0.38) {
           s.taken = true;
           this.say(s.t, s.x, s.y, 1);
         }
-      if (!o.home && this.nests.some((n) => Math.hypot(p.x - n.x, p.y - n.y - 0.42) < 0.62)) o.home = true;
+      if (!o.home && this.nests.some((n) => hypot(p.x - n.x, p.y - n.y - 0.42) < 0.62)) o.home = true;
     }
     const done =
       level.aim === "survive" ? time >= level.time
@@ -682,14 +683,14 @@ export class Sim {
   }
   /** a에서 b까지 막힘 없이 그을 수 있는가. 벽, 옥토, 물체, 구름, 종이 밖은 막힌 곳이다. */
   free = (a: P, b: P) => {
-    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.08));
+    const n = Math.max(1, Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) / 0.08));
     const m = THICK / 2 + 0.01;
     for (let i = 0; i <= n; i++) {
       const p: P = [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n];
       if (p[0] < m || p[0] > W - m || p[1] < m || p[1] > H - m) return false;
       for (const item of this.level.items) {
         if (item.t === "cloud" && item.w >= 0 && Math.abs(p[0] - item.x) < Math.max(0.9, item.w / 2 + 0.5) && Math.abs(p[1] - item.y - 0.2) < 0.7) return false;
-        if (item.t === "cannon" && Math.hypot(p[0] - item.x, p[1] - item.y) < 0.85) return false;
+        if (item.t === "cannon" && hypot(p[0] - item.x, p[1] - item.y) < 0.85) return false;
       }
       for (const t of this.things) {
         if (t.kind === "ink" || t.kind === "drop" || (t.kind === "cage" && t.open >= 0)) continue;
@@ -699,7 +700,7 @@ export class Sim {
           const shape = f.getShape();
           if (shape.getType() === "circle") {
             const c = shape as Circle;
-            if (Math.hypot(q.x - c.m_p.x, q.y - c.m_p.y) < shape.m_radius + m + extra) return false;
+            if (hypot(q.x - c.m_p.x, q.y - c.m_p.y) < shape.m_radius + m + extra) return false;
           } else {
             const v = (shape as Chain | Box).m_vertices;
             const loop = v.map((k): P => [k.x, k.y]);

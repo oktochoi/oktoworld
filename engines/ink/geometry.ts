@@ -1,8 +1,10 @@
+import { hypot } from "./exact.ts";
+
 /** 그린 선을 다루는 셈. 자리는 모두 미터이고 y는 위로 커진다. */
 export type P = readonly [number, number];
 export type Path = readonly P[];
 
-export const dist = (a: P, b: P) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+export const dist = (a: P, b: P) => hypot(b[0] - a[0], b[1] - a[1]);
 export function pathLength(path: Path) {
   let sum = 0;
   for (let i = 1; i < path.length; i++) sum += dist(path[i - 1], path[i]);
@@ -13,7 +15,7 @@ export function segmentDistance(p: P, a: P, b: P) {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
   const long = dx * dx + dy * dy;
   const t = long ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / long)) : 0;
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  return hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 const side = (a: P, b: P, c: P) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 export const crosses = (a: P, b: P, c: P, d: P) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;

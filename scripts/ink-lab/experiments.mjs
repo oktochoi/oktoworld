@@ -4,7 +4,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
-import { Box, Circle, World } from "planck";
+import { Box, Circle, World } from "../../engines/ink/planck.ts";
 import { make, play } from "../../engines/ink/generate.ts";
 import { dist, massOf, pathLength, resample, segmentDistance, simplify, smooth } from "../../engines/ink/geometry.ts";
 import { DREAMS, LEVELS } from "../../engines/ink/levels.ts";

@@ -6,12 +6,12 @@
    "near": 100,
    "even": 159,
    "line": 28,
-   "penMs": 0.0197,
-   "resampleMs": 0.0108,
+   "penMs": 0.0187,
+   "resampleMs": 0.0115,
    "smoothMs": 0.0017,
-   "simplifyMs": 0.0376,
-   "refineMs": 0.0296,
-   "bodyMs": 0.1003,
+   "simplifyMs": 0.03,
+   "refineMs": 0.023,
+   "bodyMs": 0.1184,
    "rawLength": 11.043,
    "length": 10.986,
    "far": 0.0253
@@ -21,12 +21,12 @@
    "near": 632,
    "even": 162,
    "line": 24,
-   "penMs": 0.0442,
-   "resampleMs": 0.0085,
-   "smoothMs": 0.0017,
-   "simplifyMs": 0.0148,
+   "penMs": 0.0417,
+   "resampleMs": 0.0062,
+   "smoothMs": 0.0113,
+   "simplifyMs": 0.007,
    "refineMs": 0.0255,
-   "bodyMs": 0.044,
+   "bodyMs": 0.0585,
    "rawLength": 11.708,
    "length": 10.993,
    "far": 0.0254
@@ -36,12 +36,12 @@
    "near": 843,
    "even": 165,
    "line": 25,
-   "penMs": 0.1848,
-   "resampleMs": 0.0137,
-   "smoothMs": 0.0022,
-   "simplifyMs": 0.0155,
-   "refineMs": 0.0249,
-   "bodyMs": 0.0469,
+   "penMs": 0.1018,
+   "resampleMs": 0.0104,
+   "smoothMs": 0.0111,
+   "simplifyMs": 0.008,
+   "refineMs": 0.021,
+   "bodyMs": 0.0796,
    "rawLength": 43.309,
    "length": 10.987,
    "far": 0.0275
@@ -112,27 +112,27 @@
  "pieces": [
   {
    "pieces": 10,
-   "stepMs": 0.085,
-   "p95": 0.257,
-   "buildMs": 0.1018
+   "stepMs": 0.088,
+   "p95": 0.256,
+   "buildMs": 0.0977
   },
   {
    "pieces": 30,
-   "stepMs": 0.161,
-   "p95": 0.277,
-   "buildMs": 0.2155
+   "stepMs": 0.169,
+   "p95": 0.289,
+   "buildMs": 0.2362
   },
   {
    "pieces": 100,
-   "stepMs": 0.507,
-   "p95": 1.002,
-   "buildMs": 0.702
+   "stepMs": 0.501,
+   "p95": 1.079,
+   "buildMs": 0.5236
   },
   {
    "pieces": 300,
-   "stepMs": 5.829,
-   "p95": 21.998,
-   "buildMs": 5.5831
+   "stepMs": 5.946,
+   "p95": 25.089,
+   "buildMs": 3.2243
   }
  ],
  "epsilon": [
@@ -242,35 +242,35 @@
  "rdpTime": [
   {
    "n": 100,
-   "hand": 0.018799999999999997
+   "hand": 0.014
   },
   {
    "n": 1000,
-   "hand": 0.1469
+   "hand": 0.10840000000000001
   },
   {
    "n": 10000,
-   "hand": 0.8597999999999999
+   "hand": 0.4749
   },
   {
    "n": 100000,
-   "hand": 8.484200000000001
+   "hand": 4.650899999999999
   }
  ],
  "rdpWorst": [
   {
    "n": 100,
-   "ms": 0.0773,
+   "ms": 0.0413,
    "points": 100
   },
   {
    "n": 1000,
-   "ms": 6.5138,
+   "ms": 3.0052,
    "points": 1000
   },
   {
    "n": 10000,
-   "ms": 669.9029,
+   "ms": 295.6437,
    "points": 10000
   }
  ],
@@ -565,7 +565,7 @@
  "verify": {
   "solutions": 46,
   "steps": 22435,
-  "ms": 305
+  "ms": 331
  },
  "same": {
   "runs": 100,
@@ -757,9 +757,9 @@
  ],
  "make": {
   "n": 500,
-  "median": 5.9,
-  "p95": 17.6,
-  "max": 38.7,
+  "median": 6.2,
+  "p95": 18,
+  "max": 39.3,
   "rejected": 32
  },
  "bodies": [
@@ -767,27 +767,27 @@
    "bodies": 10,
    "contacts": 22,
    "median": 0.015,
-   "p95": 0.023,
+   "p95": 0.024,
    "max": 0.06
   },
   {
    "bodies": 100,
    "contacts": 392,
-   "median": 0.316,
-   "p95": 0.438,
-   "max": 3.12
+   "median": 0.326,
+   "p95": 0.508,
+   "max": 3.19
   },
   {
    "bodies": 200,
    "contacts": 861,
-   "median": 0.545,
-   "p95": 5.796,
-   "max": 13.89
+   "median": 0.552,
+   "p95": 6.067,
+   "max": 15.02
   }
  ],
  "heap": {
   "restarts": 500,
-  "before": 10.19,
-  "after": 10.05
+  "before": 10.26,
+  "after": 10.14
  }
 }

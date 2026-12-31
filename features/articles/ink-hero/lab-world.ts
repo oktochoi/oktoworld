@@ -1,4 +1,4 @@
-import { Box, Circle, World, type Body } from "planck";
+import { Box, Circle, World, type Body } from "@/engines/ink/planck";
 import { addMass, massOf, type P } from "@/engines/ink/geometry";
 import { INKS, THICK, type InkId } from "@/engines/ink/materials";
 
