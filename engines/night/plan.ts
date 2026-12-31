@@ -1,5 +1,6 @@
 import { createRandom } from "../random.ts";
-import { ANOMALIES, type Anomaly, type Kind, type Room, type SpecialId } from "./anomalies.ts";
+import { catalogs, type Theme } from "./themes.ts";
+import { type Anomaly, type Kind, type Room, type SpecialId } from "./anomalies.ts";
 import { LEVELS, type Level } from "./levels.ts";
 import { SCENES } from "./scenes.ts";
 
@@ -25,12 +26,12 @@ export const drawable = (a: Anomaly) => a.visualEffect !== "patch" || a.progress
  * 그래서 같은 씨앗을 받은 두 사람은 같은 순서로 같은 일을 겪는다.
  * 실제로 일어나는 때는 화면을 보고 있는지에 따라 조금 늦춰질 수 있다(shift.ts).
  */
-export function makePlan(seed: number, level: Level, round = 0): Plan {
+export function makePlan(seed: number, level: Level, round = 0, theme:Theme="lab"): Plan {
   const rules = LEVELS[level];
   const random = createRandom((seed ^ Math.imul(round + 1, 0x9e3779b1)) >>> 0);
   for (let i = 0; i < 3; i++) random();
   const cameras = rules.cameras;
-  const usable = ANOMALIES.filter((a) => (a.cameraId === "any" || cameras.includes(a.cameraId)) && a.progressionStages.every((s) => !s.camera || cameras.includes(s.camera)) && drawable(a));
+  const usable = catalogs[theme].events.filter((a) => (a.cameraId === "any" || cameras.includes(a.cameraId)) && a.progressionStages.every((s) => !s.camera || cameras.includes(s.camera)) && (theme!=="lab" || drawable(a)));
   const entries: Entry[] = [];
   const used = new Map<string, number>();
   const perCamera = new Map<Room, number>(cameras.map((c) => [c, 0]));
@@ -86,12 +87,31 @@ export function makePlan(seed: number, level: Level, round = 0): Plan {
     const at = (lo: number, hi: number) => Math.round(((lo + random() * (hi - lo)) / 6) * rules.night * 10) / 10;
     specials.push({ at: at(1.9, 2.7), id: "cam09" }, { at: at(3.4, 4.1), id: "page" }, { at: at(4.6, 5.2), id: "dolls" });
     // 숨은 이야기의 조각 하나는 어느 밤에나 있어야 한다.
-    if (cameras.includes("office") && !entries.some((e) => e.id === "office/screens-guard")) {
+    if (theme==="lab" && cameras.includes("office") && !entries.some((e) => e.id === "office/screens-guard")) {
       const late = entries.filter((e) => e.camera === "office" && e.at > rules.night / 2 && !e.id.startsWith("any/"));
       if (late.length) late[0].id = "office/screens-guard";
       else entries.push({ at: Math.round(rules.night * 0.55 * 10) / 10, camera: "office", id: "office/screens-guard" });
       entries.sort((a, b) => a.at - b.at);
     }
+  }
+  if(theme!=="lab"){
+    // Camera nine is the auxiliary feed. Replace existing slots, never add to the difficulty budget.
+    const {stories,events}=catalogs[theme]
+    const eligible=stories.filter(a=>a.progressionStages.every(s=>s.camera==="unknown" || cameras.includes(s.camera!)))
+    const rare=theme==="school"?stories[1]:stories[2]
+    const common=eligible.filter(a=>a!==rare)
+    const story=eligible.includes(rare)&&random()<.16?rare:common[Math.floor(random()*common.length)]
+    const ninth=events.filter(a=>a.cameraId==="unknown")
+    function replace(at:number,a:Anomaly,exact=false){
+      const slot=entries.filter(e=>!e.id.endsWith("/visitor")).sort((x,y)=>Math.abs(x.at-at)-Math.abs(y.at-at))[0]
+      if(slot){slot.id=a.id;slot.camera=a.cameraId as Room;if(exact)slot.at=at}
+    }
+    if(story){
+      const when=story===rare?(theme==="school"?197/360:.69):.61
+      replace(rules.night*when,story,true)
+    }
+    replace(rules.night*.86,ninth[Math.floor(random()*ninth.length)])
+    entries.sort((a,b)=>a.at-b.at)
   }
   return { entries, specials };
 }

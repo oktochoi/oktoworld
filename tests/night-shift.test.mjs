@@ -6,7 +6,7 @@ import { BREACH, LEVELS, LEVEL_IDS, PROCESS, SPAM, STARE } from "../engines/nigh
 import { drawable, makePlan } from "../engines/night/plan.ts";
 import { SCENES } from "../engines/night/scenes.ts";
 import { Shift, report } from "../engines/night/shift.ts";
-import { challengeUrl, daySeed, parse, readChallenge } from "../features/games/night-shift/records.ts";
+import { challengeUrl, parse, readChallenge } from "../features/games/night-shift/records.ts";
 import { createRandom } from "../engines/random.ts";
 
 const run = (shift, seconds, each) => {
@@ -324,6 +324,5 @@ describe("NIGHT SHIFT 기록과 공유", () => {
     assert.deepEqual(readChallenge(new URL(challengeUrl("https://a.b", c)).search), c);
     assert.equal(readChallenge("?v=0&seed=1&level=easy"), "old");
     assert.equal(readChallenge("?v=1&seed=zzzzzzzz&level=easy"), null);
-    assert.notEqual(daySeed("2026-12-31"), daySeed("2027-01-01"));
   });
 });

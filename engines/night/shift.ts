@@ -1,4 +1,5 @@
-import { ANOMALIES, BY_ID, CAMERAS, type ActionId, type Anomaly, type CameraId, type Effect, type Kind, type Room, type SoundId, type SpecialId } from "./anomalies.ts";
+import { alternate,catalogs,kindAt, type Theme } from "./themes.ts";
+import { ANOMALIES, CAMERAS, type ActionId, type Anomaly, type CameraId, type Effect, type Kind, type Room, type SoundId, type SpecialId } from "./anomalies.ts";
 import { BREACH, CUT, LEVELS, LOCK, PROCESS, RESTORE, SPAM, STARE, type Level, type Rules } from "./levels.ts";
 import { makePlan, type Plan } from "./plan.ts";
 import { SCENES } from "./scenes.ts";
@@ -62,6 +63,7 @@ export class Shift {
   readonly rules: Rules;
   readonly level: Level;
   readonly seed: number;
+  readonly theme: Theme;
   elapsed = 0;
   viewing: CameraId;
   active: Active[] = [];
@@ -94,12 +96,13 @@ export class Shift {
   private strain = 0;
   private hourNow = 0;
 
-  constructor(options: { seed: number; level: Level }) {
+  constructor(options: { seed: number; level: Level; theme?:Theme }) {
+    this.theme=options.theme??"lab";
     this.seed = options.seed;
     this.level = options.level;
     this.rules = LEVELS[options.level];
     this.viewing = this.rules.cameras[0];
-    this.plan = makePlan(options.seed, options.level);
+    this.plan = makePlan(options.seed, options.level,0,this.theme);
   }
   /** 0~6. 무한 근무에서는 여섯 시가 되지 않고 다시 자정으로 돌아간다. */
   get hour() {
@@ -109,15 +112,26 @@ export class Shift {
     return this.round;
   }
   get cameras(): readonly CameraId[] {
-    return this.cam09 ? [...this.rules.cameras, "unknown"] : this.rules.cameras;
+    return this.cam09 || this.theme!=="lab" ? [...this.rules.cameras, "unknown"] : this.rules.cameras;
   }
   get load() {
     return this.active.length;
   }
   get canReport() {
-    return !this.ending && !this.sending && this.wait <= 0 && this.suspended <= 0 && this.cut.hold <= 0 && this.viewing !== "unknown";
+    return !this.ending && !this.sending && this.wait <= 0 && this.suspended <= 0 && this.cut.hold <= 0 && (this.viewing !== "unknown" || (this.theme!=="lab" && !this.cam09));
   }
 
+  /** 개발 화면에서 실제 신고 처리와 전환을 반복 확인한다. */
+  inspect(camera:CameraId,id:string){
+    if(process.env.NODE_ENV!=="development")return
+    this.plan={entries:[],specials:[]}
+    this.late=[];this.active=[];this.restoring.clear();this.sending=null
+    this.wait=this.suspended=0
+    this.cam09=null
+    if(camera==="unknown"&&this.theme==="lab")this.startSpecial("cam09")
+    if(id)this.start({id,camera,tries:6})
+    this.look(camera)
+  }
   look(camera: CameraId) {
     if (this.cameras.includes(camera)) this.viewing = camera;
   }
@@ -215,25 +229,37 @@ export class Shift {
         this.round++;
         this.base = this.elapsed;
         this.hourNow = 0;
-        this.plan = makePlan(this.seed, this.level, this.round);
+        this.plan = makePlan(this.seed, this.level, this.round,this.theme);
       } else this.finish();
     }
   }
 
+  private stageHere(a:Active,camera:CameraId){
+    if(a.anomaly.id==="school/lobby/0317"){
+      return a.anomaly.progressionStages.findIndex(s=>s.camera===camera)
+    }
+    return a.camera===camera?a.stage:-1
+  }
   view(camera: CameraId = this.viewing): View {
-    if (camera === "unknown") {
+    if (camera === "unknown" && (this.theme==="lab" || this.cam09)) {
       const seen = this.cam09?.watched ?? 0;
       return { camera, frames: seen > STARE.closer ? ["closer"] : seen > STARE.someone ? ["someone"] : [], effect: null, effectAge: 0, offline: this.cut.hold > 0 };
     }
-    const here = this.active.filter((a) => a.camera === camera);
+    const here = this.active.filter((a) => this.stageHere(a,camera)>=0);
     const effect = here.find((a) => a.anomaly.visualEffect !== "patch");
-    const frames = here.flatMap((a) => (a.anomaly.progressionStages.length ? [a.anomaly.progressionStages[a.stage].frame] : []));
+    const frames = here.flatMap(a=>{
+      const frame=a.anomaly.progressionStages[this.stageHere(a,camera)]?.frame
+      if(!frame)return []
+      const alt=this.theme==="lab"?null:alternate(this.theme,camera,frame)
+      const period=frame==="tempo"?.31:frame==="ball"?.48:1.55
+      return [alt&&Math.floor((this.elapsed-a.stageAt)/period)%2?alt:frame]
+    });
     if (this.dolls) frames.push("doll");
     return { camera, frames, effect: (effect?.anomaly.visualEffect as Effect) ?? null, effectAge: effect ? this.elapsed - effect.since : 0, offline: this.cut.hold > 0 || this.restoring.has(camera) };
   }
   /** 이 카메라의 지금 신고 거리. 시험과 도움말에서 쓴다. */
   answers(camera: CameraId): Kind[] {
-    return this.active.filter((a) => a.camera === camera && a.breach === null).map((a) => a.anomaly.category);
+    return this.active.filter((a) => this.stageHere(a,camera)>=0 && a.breach === null).map((a) => kindAt(a.anomaly,this.stageHere(a,camera)));
   }
 
   // ── 안쪽 ──
@@ -250,6 +276,7 @@ export class Shift {
       const theirs = new Set([other.camera, ...other.anomaly.progressionStages.map((s) => s.camera ?? other.origin)]);
       const meet = [...places].filter((p) => theirs.has(p));
       if (!meet.length) continue;
+      if(this.theme!=="lab" && a.visualEffect==="patch" && other.anomaly.visualEffect==="patch")return true;
       // 화면 효과는 한 번에 하나. 조각 그림과는 함께 있을 수 있다.
       const effects = Number(a.visualEffect !== "patch") + Number(other.anomaly.visualEffect !== "patch");
       if (effects === 2) return true;
@@ -268,8 +295,9 @@ export class Shift {
     return this.active.filter((x) => x.camera === camera).length >= 2;
   }
   private start(entry: { id: string; camera: Room; tries: number }) {
-    const a = BY_ID.get(entry.id);
+    const a = catalogs[this.theme].byId.get(entry.id);
     if (!a) return true;
+    if(this.cam09 && a.progressionStages.some(s=>(s.camera??entry.camera)==="unknown"))return false;
     if (this.clashes(a, entry.camera) || this.restoring.has(entry.camera)) return false;
     // 눈앞에서 바뀌면 누구나 안다. 다른 곳을 볼 때까지 기다리되 오래는 못 버틴다.
     const forced = this.viewing === entry.camera && a.triggerConditions.unwatched;
@@ -291,11 +319,11 @@ export class Shift {
     table[id]();
   }
   private advance(a: Active, dt: number) {
-    if (a.camera === this.viewing && a.seenAt === null && this.cut.hold <= 0) a.seenAt = this.elapsed;
+    if (this.stageHere(a,this.viewing)>=0 && a.seenAt === null && this.cut.hold <= 0) a.seenAt = this.elapsed;
     const stages = a.anomaly.progressionStages;
     const next = stages[a.stage + 1];
-    const busy = this.sending?.camera === a.camera;
-    if (next && !busy && this.elapsed - a.stageAt >= next.after) {
+    const busy = !!this.sending&&this.stageHere(a,this.sending.camera)>=0;
+    if (next && !busy && a.anomaly.id!=="school/lobby/0317" && this.elapsed - a.stageAt >= next.after) {
       a.stage++;
       a.stageAt = this.elapsed;
       if (next.camera) a.camera = next.camera;
@@ -332,7 +360,7 @@ export class Shift {
     this.note(a, "found");
     this.right++;
     this.active = this.active.filter((x) => x !== a);
-    if (a.anomaly.id === "office/screens-guard") this.clues.screens = true;
+    if (a.anomaly.id === "office/screens-guard" || (this.theme!=="lab"&&a.camera==="unknown")) this.clues.screens = true;
     this.restoring.set(a.camera, RESTORE);
     this.act(a.anomaly.onResolve, a.camera);
     this.events.push({ type: "found", camera: a.camera, name: a.anomaly.name, took: this.elapsed - a.since });
@@ -341,9 +369,11 @@ export class Shift {
     const { camera, kind } = this.sending!;
     this.sending = null;
     // 문 앞까지 온 사람은 신고로 막을 수 없다.
-    const here = this.active.filter((a) => a.camera === camera && a.breach === null);
-    const hit = here.find((a) => a.anomaly.category === kind) ?? here.find((a) => a.anomaly.also.includes(kind));
+    const here = this.active.filter((a) => this.stageHere(a,camera)>=0 && a.breach === null);
+    const hit = here.find((a) => kindAt(a.anomaly,this.stageHere(a,camera)) === kind) ?? here.find((a) => (!a.anomaly.progressionStages[a.stage]?.kind && a.anomaly.also.includes(kind)) || (a.anomaly.progressionStages[a.stage]?.kind==="intruder" && (kind==="extra"||kind==="mirror")));
     if (hit) {
+      hit.stage=this.stageHere(hit,camera)
+      hit.camera=camera
       this.close(hit);
       return;
     }
@@ -361,7 +391,7 @@ export class Shift {
     }
   }
   private startSpecial(id: SpecialId) {
-    if (id === "cam09") this.cam09 = { since: this.elapsed, watched: 0 };
+    if (id === "cam09") { this.cam09 = { since: this.elapsed, watched: 0 }; if(this.theme!=="lab" && this.viewing==="unknown")this.viewing=this.rules.cameras[0]; }
     else if (id === "dolls") this.dolls = { since: this.elapsed };
     else this.page = { since: this.elapsed };
     this.events.push({ type: "special", id, on: true });
@@ -446,7 +476,7 @@ export function report(shift: Shift): Report {
   const missed = shift.history.length - found.length;
   const accuracy = shift.right + shift.wrong ? shift.right / (shift.right + shift.wrong) : null;
   const average = found.length ? found.reduce((sum, h) => sum + h.took, 0) / found.length : null;
-  const raw = found.reduce((sum, h) => sum + 100 * (BY_ID.get(h.id)?.severity ?? 2) + Math.max(0, 60 - h.took), 0) - shift.wrong * 60 - missed * 40;
+  const raw = found.reduce((sum, h) => sum + 100 * (catalogs[shift.theme].byId.get(h.id)?.severity ?? 2) + Math.max(0, 60 - h.took), 0) - shift.wrong * 60 - missed * 40;
   const survived = shift.ending === "normal" || shift.ending === "perfect" || shift.ending === "truth";
   const rate = shift.history.length ? found.length / shift.history.length : 0;
   const grade = !survived && shift.level !== "endless" ? "D" : rate >= 0.97 && shift.wrong <= 1 ? "S" : rate >= 0.88 && shift.wrong <= 4 ? "A" : rate >= 0.72 ? "B" : "C";

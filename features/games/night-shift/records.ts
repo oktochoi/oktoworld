@@ -1,4 +1,4 @@
-import { CODEX } from "../../../engines/night/anomalies.ts";
+import { catalogs,isTheme,type Theme } from "../../../engines/night/themes.ts";
 import { LEVEL_IDS, type Level } from "../../../engines/night/levels.ts";
 import type { EndingId, Report } from "../../../engines/night/shift.ts";
 
@@ -30,17 +30,18 @@ export const DEFAULT: Settings = { volume: 0.7, muted: false, calm: false, grain
 export interface Saved {
   version: 1;
   best: Partial<Record<Level, Best>>;
-  daily?: { day: string } & Best;
   codex: string[];
   endings: EndingId[];
   settings?: Partial<Settings>;
 }
 const KEY = "okto:night-shift";
+const storageKey=(theme:Theme)=>theme==="lab"?KEY:KEY+":"+theme;
 const between = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && v >= lo && v <= hi;
 const GRADES = ["S", "A", "B", "C", "D"];
 
 /** 저장된 글을 믿지 않고 아는 것만 골라 읽는다. */
-export function parse(text: string | null): Saved {
+export function parse(text: string | null,theme:Theme="lab"): Saved {
+  const CODEX=catalogs[theme].codex;
   const out: Saved = { version: 1, best: {}, codex: [], endings: [] };
   try {
     const raw = JSON.parse(text ?? "null");
@@ -50,8 +51,6 @@ export function parse(text: string | null): Saved {
       const found = best(raw.best?.[level]);
       if (found) out.best[level] = found;
     }
-    const today = best(raw.daily);
-    if (today && /^\d{4}-\d\d-\d\d$/.test(raw.daily.day)) out.daily = { day: raw.daily.day, ...today };
     if (Array.isArray(raw.codex)) out.codex = CODEX.filter((id) => raw.codex.includes(id));
     if (Array.isArray(raw.endings)) out.endings = ENDING_IDS.filter((id) => raw.endings.includes(id));
     const s = raw.settings;
@@ -66,55 +65,48 @@ export function parse(text: string | null): Saved {
   }
   return out;
 }
-export function read(): Saved {
+export function read(theme:Theme="lab"): Saved {
   try {
-    return parse(localStorage.getItem(KEY));
+    return parse(localStorage.getItem(storageKey(theme)),theme);
   } catch {
     return parse(null);
   }
 }
-function write(saved: Saved) {
+function write(saved: Saved,theme:Theme="lab") {
   try {
-    localStorage.setItem(KEY, JSON.stringify(saved));
+    localStorage.setItem(storageKey(theme), JSON.stringify(saved));
   } catch {
     // 저장할 수 없어도 근무는 이어진다.
   }
 }
 export const saveSettings = (settings: Settings) => write({ ...read(), settings });
 
-export function record({ level, daily, report, ending, found }: { level: Level; daily: string | null; report: Report; ending: EndingId; found: string[] }) {
-  const saved = read();
+export function record({ theme="lab",level, report, ending, found }: { theme?:Theme;level: Level; report: Report; ending: EndingId; found: string[] }) {
+  const saved = read(theme);
+  const CODEX=catalogs[theme].codex;
   const mine: Best = { score: report.score, grade: report.grade, seconds: Math.round(report.elapsed) };
-  const before = daily ? (saved.daily?.day === daily ? saved.daily : undefined) : saved.best[level];
+  const before = saved.best[level];
   const newBest = !before || mine.score > before.score;
   const fresh = found.filter((id) => !saved.codex.includes(id));
   if (newBest) {
-    if (daily) saved.daily = { day: daily, ...mine };
-    else saved.best[level] = mine;
+    saved.best[level] = mine;
   }
   saved.codex = CODEX.filter((id) => saved.codex.includes(id) || found.includes(id));
   const newEnding = !saved.endings.includes(ending);
   if (newEnding) saved.endings = [...saved.endings, ending];
-  write(saved);
+  write(saved,theme);
   return { before: before ?? null, newBest, fresh, newEnding };
 }
 
-/** 하루는 한국 시각으로 바뀐다. */
-export const today = (now = Date.now()) => new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
-export function daySeed(day: string) {
-  let h = 0x811c9dc5;
-  for (const c of `night-shift:${day}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
-  return h >>> 0;
-}
-
 export interface Challenge {
+  theme?:Theme;
   level: Level;
   seed: number;
   score: number;
 }
 /** 자료가 바뀌면 같은 씨앗이라도 다른 밤이 된다. 주소에 판 번호를 함께 적는다. */
 export const EDITION = 1;
-export const challengeUrl = (origin: string, { level, seed, score }: Challenge) => `${origin}/games/night-shift?v=${EDITION}&level=${level}&seed=${seed.toString(36)}&score=${score}`;
+export const challengeUrl = (origin: string, { level, seed, score,theme }: Challenge) => `${origin}/games/night-shift?v=${EDITION}&level=${level}&seed=${seed.toString(36)}&score=${score}${theme&&theme!=="lab"?"&theme="+theme:""}`;
 export function readChallenge(search: string): Challenge | "old" | null {
   const q = new URLSearchParams(search);
   if (!q.has("seed")) return null;
@@ -124,5 +116,6 @@ export function readChallenge(search: string): Challenge | "old" | null {
   const seed = parseInt(text, 36);
   const score = Number(q.get("score"));
   if (!level || !/^[0-9a-z]{1,7}$/.test(text) || seed > 0xffffffff) return null;
-  return { level, seed, score: Number.isInteger(score) && score >= 0 && score < 1e7 ? score : 0 };
+  const theme=q.get("theme");
+  return { ...(isTheme(theme)&&theme!=="lab"?{theme}:{}),level, seed, score: Number.isInteger(score) && score >= 0 && score < 1e7 ? score : 0 };
 }

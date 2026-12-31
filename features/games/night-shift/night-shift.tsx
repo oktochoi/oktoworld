@@ -4,18 +4,20 @@ import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, DoorClosed, Pause, 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import type { Synth } from "@/engines/audio/synth";
-import { CAMERAS, CODEX, KINDS, KIND_IDS, type CameraId, type Kind } from "@/engines/night/anomalies";
+import { catalogs,isTheme,location as place,themes,type Theme } from "@/engines/night/themes";
+import { CAMERAS, KINDS, KIND_IDS, type CameraId, type Kind } from "@/engines/night/anomalies";
 import { LEVELS, LEVEL_IDS, type Level } from "@/engines/night/levels";
 import { label, type Event, type Shift } from "@/engines/night/shift";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, Range, Segments } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { MixRanges, createVoice } from "../voice";
-import { Button, Codex, Manual, ReportSheet } from "./panels";
-import { DEFAULT, challengeUrl, daySeed, read, readChallenge, saveSettings, today, type Challenge, type Saved, type Settings } from "./records";
+import { Button, ReportSheet } from "./panels";
+import { Codex, Manual } from "./papers";
+import { DEFAULT, challengeUrl, read, readChallenge, saveSettings, type Challenge, type Saved, type Settings } from "./records";
 import { createSession, type Phase, type Result, type Session } from "./session";
 
-type Choice = Level | "daily";
+type Choice = Level;
 type Sheet = "none" | "kinds" | "manual" | "codex" | "settings";
 const fresh = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const clockText = (hour: number) => {
@@ -36,6 +38,16 @@ interface Line {
 }
 
 export function NightShift() {
+  const [inspecting,inspect]=useState(false);
+  const [selected,selectTheme]=useState<Theme|null>(null);
+  const theme=selected??"lab";
+  const CODEX=catalogs[theme].codex;
+  useEffect(()=>{
+    if(process.env.NODE_ENV==="development")inspect(new URLSearchParams(location.search).has("night-inspect"));
+    const link=readChallenge(location.search);
+    if(link&&link!=="old"){selectTheme(link.theme??"lab");return}
+    try{const saved=localStorage.getItem("okto:night-shift:theme");selectTheme(isTheme(saved)?saved:"lab")}catch{selectTheme("lab")}
+  },[]);
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const session = useRef<Session | null>(null);
@@ -80,11 +92,11 @@ export function NightShift() {
   );
 
   useEffect(() => {
-    if (!canvas.current || !root.current) return;
+    if (!selected||!canvas.current || !root.current) return;
     const voice = createVoice();
-    const found = read();
+    const found = read(theme);
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mine = { ...DEFAULT, calm, ...found.settings };
+    const mine = { ...DEFAULT, calm, ...read().settings };
     voice.setVolume(mine.volume);
     voice.setMuted(mine.muted);
     setSettings(mine);
@@ -97,11 +109,11 @@ export function NightShift() {
         onEvent,
         onResult: (next) => {
           setResult(next);
-          setSaved(read());
+          setSaved(read(theme));
         },
         onTrouble: setTrouble,
       },
-      voice,
+      voice,theme,
     );
     made.apply(mine);
     session.current = made;
@@ -115,7 +127,7 @@ export function NightShift() {
     setTrouble(false);
     const got = readChallenge(location.search);
     if (got === "old") setMessage("이상현상이 바뀌어 받은 밤을 그대로 열 수 없어요");
-    else if (got) {
+    else if (got && (got.theme??"lab")===theme) {
       setChallenge(got);
       setChoice(got.level);
     }
@@ -127,7 +139,7 @@ export function NightShift() {
       voice.dispose();
       session.current = null;
     };
-  }, [onEvent]);
+  }, [onEvent,theme,selected]);
 
   useEffect(() => {
     if (!notice) return;
@@ -150,9 +162,8 @@ export function NightShift() {
   };
   const begin = useCallback(
     (which: Choice) => {
-      const day = which === "daily" ? today() : null;
-      const level: Level = which === "daily" ? "normal" : which;
-      const seed = day ? daySeed(day) : challenge?.level === level ? challenge.seed : fresh();
+      const level: Level = which;
+      const seed = challenge?.level === level ? challenge.seed : fresh();
       setChoice(which);
       setSheet("none");
       setLines([]);
@@ -160,11 +171,12 @@ export function NightShift() {
       setMessage("");
       setResult(null);
       root.current?.focus({ preventScroll: true });
-      void session.current?.start(level, seed, day).then(() => {
+      try{localStorage.setItem("okto:night-shift:theme",theme)}catch{}
+      void session.current?.start(level, seed).then(() => {
         if (session.current?.phase === "playing") tell("평소 모습을 외워 두세요. 곧 달라지기 시작해요", "plain");
       });
     },
-    [challenge, tell],
+    [challenge, tell,theme],
   );
   const openKinds = useCallback(() => {
     if (session.current?.shift?.canReport) setSheet("kinds");
@@ -223,7 +235,7 @@ export function NightShift() {
   const share = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(challengeUrl(location.origin, { level: result.shift.level, seed: result.shift.seed, score: result.report.score }));
+      await navigator.clipboard.writeText(challengeUrl(location.origin, { theme,level: result.shift.level, seed: result.shift.seed, score: result.report.score }));
       setMessage("주소를 복사했어요. 받은 사람도 같은 순서로 같은 일을 겪어요");
     } catch {
       setMessage("주소를 복사하지 못했어요");
@@ -237,7 +249,6 @@ export function NightShift() {
   const shown: CameraId = wrongName && shift ? (["parking", "storage", "laboratory"] as const)[shift.seed % 3] : (shift?.viewing ?? "lobby");
   const best = saved?.best[choice as Level];
   // 날짜는 브라우저에서 기록을 읽은 뒤에만 확인한다.
-  const todays = saved?.daily && saved.daily.day === today() ? saved.daily : null;
 
   return (
     <div
@@ -289,7 +300,20 @@ export function NightShift() {
               if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(event.clientY - from.y) * 1.5) session.current?.turn(dx < 0 ? 1 : -1);
             }}
           >
-            <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
+            <canvas key={theme} ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
+            {process.env.NODE_ENV==="development"&&inspecting&&phase==="playing"&&shift&&(
+              <select aria-label="카메라 사건 검수" className="absolute left-2 top-10 z-20 max-w-[80%] bg-black text-xs text-white" value="" onChange={event=>{
+                const [camera,id]=event.target.value.split(":")
+                session.current?.inspect(camera as CameraId,id)
+              }}>
+                <option disabled value="">개발용 · 카메라와 사건</option>
+                {([...shift.rules.cameras,"unknown"] as CameraId[]).map(camera=>
+                  <optgroup key={camera} label={place(theme,camera).name||"CAM 09"}>
+                    <option value={camera+":"}>{label(camera)} 정상</option>
+                    {[...catalogs[theme].byId.values()].filter(a=>a.cameraId===camera&&a.progressionStages.every(s=>!s.camera||shift.cameras.includes(s.camera))).map(a=><option key={a.id} value={camera+":"+a.id}>{a.name}</option>)}
+                  </optgroup>)}
+              </select>
+            )}
             {on && shift && <Overlay shift={shift} shown={shown} notice={notice} />}
             {trouble && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#050709]/80 p-4 text-center">
@@ -326,18 +350,29 @@ export function NightShift() {
                 SHIFT
               </h2>
               <p className="mt-4 text-[17px] font-bold leading-relaxed text-[#DCE6E0]">
-                자정부터 여섯 시까지, 화면에서 달라진 것을 찾아 신고하세요.
+                {themes[theme].about}
               </p>
+              <div role="group" aria-label="감시 장소" className="mt-3 grid grid-cols-3 gap-1.5">
+                {(Object.keys(themes) as Theme[]).map(id=>(
+                  <button key={id} type="button" disabled={phase==="loading"} aria-pressed={id===theme}
+                    onClick={()=>{if(id!==theme){setChallenge(null);selectTheme(id)}}}
+                    className={cn("relative overflow-hidden rounded-[9px] border-2 bg-[#101518] py-2 text-sm font-bold text-[#F0F6F2]",id===theme?"border-[#85E6BA]":"border-transparent hover:border-[#B8C7BE]")}>
+                    <span aria-hidden="true" className="absolute inset-0 bg-cover bg-center opacity-45" style={{backgroundImage:`url(/games/night-shift/expansion/thumb-${id}.webp)`}}/>
+                    <span className="relative block [text-shadow:0_1px_3px_black]">{themes[id].name}</span>
+                    <span className="relative block text-xs [text-shadow:0_1px_3px_black]">{id==="lab"?"연구소":id==="school"?"폐교":"놀이공원"} · 9구역</span>
+                  </button>
+                ))}
+              </div>
               <div role="group" aria-label="근무 난이도" className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                {([...LEVEL_IDS, "daily"] as Choice[]).map((id) => (
+                {LEVEL_IDS.map((id) => (
                   <button key={id} type="button" aria-pressed={choice === id} onClick={() => setChoice(id)} className={cn("min-h-11 rounded-[9px] px-3 text-sm font-bold", choice === id ? "bg-[#85E6BA] text-[#07110D]" : "bg-[#101518]/90 text-[#DCE6E0] hover:bg-[#222C31]")}>
-                    {id === "daily" ? "오늘의 밤" : LEVELS[id].name}
+                    {LEVELS[id].name}
                   </button>
                 ))}
               </div>
               <p className="mt-2 text-sm font-semibold text-[#B8C7BE]">
-                {choice === "daily" ? "오늘은 누구에게나 같은 밤이에요. 카메라 여섯 대, 8분" : LEVELS[choice].about}
-                {choice === "daily" ? (todays ? `, 내 기록 ${todays.score.toLocaleString("ko-KR")}점` : "") : challenge?.level === choice && challenge.score > 0 ? `, 받은 도전 ${challenge.score.toLocaleString("ko-KR")}점` : best ? `, 최고 ${best.score.toLocaleString("ko-KR")}점` : ""}
+                {LEVELS[choice].about}
+                {challenge?.level === choice && challenge.score > 0 ? `, 받은 도전 ${challenge.score.toLocaleString("ko-KR")}점` : best ? `, 최고 ${best.score.toLocaleString("ko-KR")}점` : ""}
               </p>
               <Button primary disabled={phase === "loading"} onClick={() => begin(choice)} className="mt-4 min-h-[54px] w-full max-w-[300px] text-lg">
                 <Play aria-hidden="true" className="fill-current" /> {phase === "loading" ? "카메라 연결 중" : "근무 시작"}
@@ -382,8 +417,8 @@ export function NightShift() {
           onMenu={() => session.current?.menu()}
         />
       )}
-      {sheet === "manual" && <Manual changed={Boolean(shift?.page) && phase === "playing"} playing={phase === "playing"} onFlag={(line) => session.current?.flag(line)} onClose={() => setSheet("none")} />}
-      {sheet === "codex" && saved && <Codex saved={saved} onClose={() => setSheet("none")} />}
+      {sheet === "manual" && <Manual theme={theme} changed={Boolean(shift?.page) && phase === "playing"} playing={phase === "playing"} onFlag={(line) => session.current?.flag(line)} onClose={() => setSheet("none")} />}
+      {sheet === "codex" && saved && <Codex theme={theme} saved={saved} onClose={() => setSheet("none")} />}
       {sheet === "settings" && (
         <div role="dialog" aria-label="설정" className="absolute right-2 top-12 z-40 w-[min(320px,calc(100%-16px))] space-y-3 rounded-cover border border-white/15 bg-[#151C20] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.6)]">
           <PanelHead title="설정" onClose={() => setSheet("none")} />
@@ -405,14 +440,14 @@ export function NightShift() {
 const print = "font-bold tabular-nums text-[#F0F6F2] [text-shadow:0_1px_3px_#000,0_0_8px_rgba(0,0,0,.8)]";
 function Overlay({ shift, shown, notice }: { shift: Shift; shown: CameraId; notice: { text: string; tone: Line["tone"] } | null }) {
   const view = shift.view();
-  const nobody = shift.viewing === "unknown";
+  const nobody = shift.viewing === "unknown" && !!shift.cam09;
   const frozen = view.effect === "freeze" ? view.effectAge : 0;
   const at = shift.hour - (6 * frozen) / shift.rules.night;
   return (
     <div className="pointer-events-none absolute inset-0 p-2.5 text-[13px] sm:p-3.5 sm:text-[15px]">
       <div className="flex justify-between">
         <p className={print}>
-          {label(nobody ? "unknown" : shown)} <span className="ml-1">{nobody ? "" : CAMERAS[shown].en}</span>
+          {label(nobody ? "unknown" : shown)} <span className="ml-1">{nobody ? "" : place(shift.theme,shown).en}</span>
         </p>
         <p className={cn(print, "flex items-center gap-1.5")}>
           <span aria-hidden="true" className="size-2.5 rounded-full bg-[#D94A4A] motion-safe:animate-[night-rec_2s_steps(1)_infinite]" />
@@ -472,9 +507,9 @@ function Desk({ shift, lines, picking, onLook, onTurn, onPick, onSend, onCancel,
       </div>
       <div role="group" aria-label="카메라" className="grid grid-cols-4 gap-1.5 lg:grid-cols-2 landscape:max-lg:grid-cols-2">
         {shift.cameras.map((id) => (
-          <button key={id} type="button" aria-pressed={shift.viewing === id} aria-label={`${label(id)} ${CAMERAS[id].name}`} onClick={() => onLook(id)} className={cn("min-h-[46px] rounded-[9px] px-1 text-[13px] font-bold leading-tight lg:min-h-[42px] lg:px-2.5 lg:text-left", shift.viewing === id ? "bg-[#85E6BA] text-[#07110D]" : id === "unknown" ? "bg-[#3A1413] text-[#FFB59E] hover:bg-[#54201E]" : "bg-[#1C2429] text-[#DCE6E0] hover:bg-[#2A353B]")}>
+          <button key={id} type="button" aria-pressed={shift.viewing === id} aria-label={`${label(id)} ${(id==="unknown"&&shift.cam09?"":place(shift.theme,id).name)}`} onClick={() => onLook(id)} className={cn("min-h-[46px] rounded-[9px] px-1 text-[13px] font-bold leading-tight lg:min-h-[42px] lg:px-2.5 lg:text-left", shift.viewing === id ? "bg-[#85E6BA] text-[#07110D]" : id === "unknown" && shift.cam09 ? "bg-[#3A1413] text-[#FFB59E] hover:bg-[#54201E]" : "bg-[#1C2429] text-[#DCE6E0] hover:bg-[#2A353B]")}>
             <span className="tabular-nums lg:mr-0.5">{String(CAMERAS[id].no).padStart(2, "0")}</span>{" "}
-            <span className="max-lg:block">{CAMERAS[id].name}</span>
+            <span className="max-lg:block">{(id==="unknown"&&shift.cam09?"":place(shift.theme,id).name)}</span>
           </button>
         ))}
       </div>

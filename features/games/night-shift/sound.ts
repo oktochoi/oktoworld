@@ -1,3 +1,4 @@
+import type {Theme} from "@/engines/night/themes";
 import type { Drone, NoiseOptions, Synth } from "@/engines/audio/synth";
 import { CAMERAS, type CameraId, type Room, type SoundId } from "@/engines/night/anomalies";
 
@@ -13,7 +14,7 @@ const LIFT = 6;
  * 화면을 보지 않아도 어느 쪽에서 난 소리인지 짐작할 수 있다.
  * 가장 큰 소리도 경보보다 크지 않게 묶어 갑자기 놀라는 소리를 쓰지 않는다.
  */
-export function createSound(synth: Synth) {
+export function createSound(synth: Synth,theme:Theme="lab") {
   /** 좁은 띠만 남긴 소음은 적은 크기보다 훨씬 작게 들린다. 만들어 잰 값(scripts/night-lab/browser.mjs)에 맞춰 키운다. */
   const noise = (options: NoiseOptions) => synth.noise({ ...options, volume: (options.volume ?? 0.2) * LIFT });
   let hum: Drone | null = null;
@@ -55,7 +56,7 @@ export function createSound(synth: Synth) {
   return {
     start() {
       synth.unlock();
-      hum ??= synth.drone([60, 120.6, 180.2]);
+      hum ??= synth.drone(theme==="lab"?[60, 120.6, 180.2]:theme==="school"?[58,116.7,232]:[47,92.6,139]);
       low ??= synth.drone([41, 43.3]);
     },
     /** 화면을 바꿀 때마다 그 방의 바탕 소리로 옮긴다. */
@@ -74,6 +75,8 @@ export function createSound(synth: Synth) {
     },
     happen(id: SoundId, camera: Room, viewing: CameraId) {
       play[id](CAMERAS[camera].pan, away(camera, viewing));
+      if(theme==="school"&&camera==="office")synth.tone(146.83,{duration:1.4,volume:.043*away(camera,viewing),type:"triangle"});
+      if(theme==="park"&&camera==="hallway") noise({duration:.92,frequency:671,slideTo:177,volume:.072*away(camera,viewing),pan:CAMERAS[camera].pan,sharpness:9});
     },
     step(camera: Room, viewing: CameraId) {
       play.steps(CAMERAS[camera].pan, away(camera, viewing));

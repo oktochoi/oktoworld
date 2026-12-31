@@ -14,7 +14,7 @@ export const CAMERAS = {
   unknown: { no: 9, name: "", en: "", pan: 0 },
 } as const;
 export type CameraId = keyof typeof CAMERAS;
-export type Room = Exclude<CameraId, "unknown">;
+export type Room = CameraId;
 
 export const KINDS = {
   move: { name: "물건 위치·모양", hint: "옮겨지거나 돌아가거나 넘어진 것" },
@@ -46,6 +46,7 @@ export interface Stage {
   frame: string;
   /** 다른 카메라로 옮겨 가는 단계. */
   camera?: Room;
+  kind?: Kind;
 }
 export interface Anomaly {
   id: string;
@@ -75,7 +76,7 @@ export interface Anomaly {
 }
 
 type Extra = Partial<Pick<Anomaly, "also" | "severity" | "spawnWeight" | "minimumHour" | "maximumHour" | "duration" | "affectedObjects" | "incompatibleEvents" | "soundEffect" | "onActivate" | "onResolve" | "onExpire" | "visualEffect">> & { stages?: Stage[]; watched?: boolean };
-function make(cameraId: Room | "any", key: string, category: Kind, name: string, note: string, more: Extra = {}): Anomaly {
+export function make(cameraId: Room | "any", key: string, category: Kind, name: string, note: string, more: Extra = {}): Anomaly {
   const { stages, watched, ...rest } = more;
   const effect = rest.visualEffect ?? "patch";
   return {

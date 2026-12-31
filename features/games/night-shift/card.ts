@@ -1,7 +1,7 @@
 import { CAMERAS } from "@/engines/night/anomalies";
-import { SCENES } from "@/engines/night/scenes";
+
 import { SIDE, paintCard, picture } from "../card-kit";
-import { src } from "./film";
+import { patchFor,src } from "./film";
 import { ENDINGS } from "./records";
 import type { Result } from "./session";
 import { subject } from "./still";
@@ -9,19 +9,19 @@ import { subject } from "./still";
 /** 야간 근무 보고서. 위에는 놓친 것이 찍힌 화면, 없으면 가장 오래 본 화면을 붙인다. */
 export function nightCard({ shift, report }: Result): Promise<Blob> {
   const ending = ENDINGS[shift.ending ?? "normal"];
-  const missed = shift.history.find((h) => h.outcome === "missed" && subject(h.id, h.camera, h.frame).frame);
-  const of = missed ? subject(missed.id, missed.camera, missed.frame) : null;
+  const missed = shift.history.find((h) => h.outcome === "missed" && subject(h.id, h.camera, h.frame,shift.theme).frame);
+  const of = missed ? subject(missed.id, missed.camera, missed.frame,shift.theme) : null;
   const camera = of?.camera ?? report.favorite ?? "lobby";
   return paintCard(`${ending.name}${of?.name ?? ""}`, async (c, write) => {
     c.fillStyle = "#0B0F11";
     c.fillRect(0, 0, SIDE, SIDE);
     const [x, y, w] = [60, 150, SIDE - 120];
     const h = (w * 9) / 16;
-    c.drawImage(await picture(src(camera, "base")), x, y, w, h);
-    const patch = of?.frame ? SCENES[camera].patches[of.frame] : undefined;
+    c.drawImage(await picture(src(camera, "base",shift.theme)), x, y, w, h);
+    const patch = of?.frame ? patchFor(shift.theme,camera,of.frame) : undefined;
     if (patch && of?.frame) {
       const [px, py, pw, ph] = patch.box;
-      c.drawImage(await picture(src(camera, of.frame)), x + px * w, y + py * h, pw * w, ph * h);
+      c.drawImage(await picture(src(camera, of.frame,shift.theme)), x + px * w, y + py * h, pw * w, ph * h);
       const f = patch.focus;
       if (f && f[2] < 0.7) {
         c.strokeStyle = "#E6AD59";

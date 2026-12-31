@@ -1,12 +1,23 @@
 import type { CameraId } from "@/engines/night/anomalies";
-import { SCENES } from "@/engines/night/scenes";
+import {folder,scene,specialFrame,type Theme} from "@/engines/night/themes";
+import type {Patch} from "@/engines/night/scenes";
 
 export const WIDTH = 1280;
 export const HEIGHT = 720;
-export const src = (room: CameraId, key: string) => `/games/night-shift/${room}/${key}.webp`;
+export const src = (room: CameraId, key: string,theme:Theme="lab") =>
+  theme!=="lab" && key==="doll"?`/games/night-shift/expansion/${theme}.webp`:
+  `/games/night-shift/${folder(theme,room)}/${specialFrame(theme,key)}.webp`;
+export function patchFor(theme:Theme,room:CameraId,key:string):Patch|undefined {
+ if(theme!=="lab"&&key==="doll"){
+   const box:Patch["box"]=[.68,.35,theme==="school"?.152:.116,.475]
+   return {box,focus:box,share:.04,contrast:60,bytes:0}
+ }
+ return scene(theme,room)?.patches[specialFrame(theme,key)]
+}
 
 /** 그림을 한 번만 내려받아 풀어 둔다. 떠날 때 모두 놓아준다. */
-export function createFilm() {
+export function createFilm(theme:Theme="lab") {
+  const srcFor=(room:CameraId,key:string)=>src(room,key,theme);
   const held = new Map<string, ImageBitmap>();
   const pending = new Map<string, Promise<ImageBitmap | null>>();
   const failed = new Set<string>();
@@ -14,7 +25,7 @@ export function createFilm() {
   let bytes = 0;
 
   const load = (room: CameraId, key: string): Promise<ImageBitmap | null> => {
-    const url = src(room, key);
+    const url = srcFor(room, key);
     const have = held.get(url);
     if (have) return Promise.resolve(have);
     const going = pending.get(url);
@@ -44,23 +55,25 @@ export function createFilm() {
     return job;
   };
   return {
+    theme,
+    scene:(room:CameraId)=>scene(theme,room),
     load,
     get(room: CameraId, key: string) {
-      return held.get(src(room, key)) ?? null;
+      return held.get(srcFor(room, key)) ?? null;
     },
-    failed: (room: CameraId, key: string) => failed.has(src(room, key)),
+    failed: (room: CameraId, key: string) => failed.has(srcFor(room, key)),
     get bytes() {
       return bytes;
     },
     /** 정상 모습 위에 조각을 얹는다. 아직 없는 조각이 있으면 false. */
     paint(to: CanvasRenderingContext2D, room: CameraId, frames: readonly string[]) {
-      const base = held.get(src(room, "base"));
+      const base = held.get(srcFor(room, "base"));
       if (!base) return false;
       to.drawImage(base, 0, 0, WIDTH, HEIGHT);
       let whole = true;
       for (const key of frames) {
-        const patch = SCENES[room].patches[key];
-        const image = held.get(src(room, key));
+        const patch = patchFor(theme,room,key);
+        const image = held.get(srcFor(room, key));
         if (!patch) continue;
         if (!image) {
           whole = false;
@@ -73,7 +86,7 @@ export function createFilm() {
     },
     /** 한동안 안 쓸 조각을 버린다. */
     drop(room: CameraId, key: string) {
-      const url = src(room, key);
+      const url = srcFor(room, key);
       held.get(url)?.close();
       held.delete(url);
     },

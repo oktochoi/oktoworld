@@ -1,7 +1,7 @@
 import type { Synth } from "@/engines/audio/synth";
 import { ANOMALIES, type CameraId, type Kind } from "@/engines/night/anomalies";
 import type { Level } from "@/engines/night/levels";
-import { SCENES } from "@/engines/night/scenes";
+import {alternate,type Theme} from "@/engines/night/themes";
 import { Shift, report, type Event, type Report } from "@/engines/night/shift";
 import { createCctv, type Shot } from "./cctv";
 import { createFilm } from "./film";
@@ -12,7 +12,6 @@ export type Phase = "menu" | "loading" | "playing" | "paused" | "ending" | "repo
 export interface Result {
   shift: Shift;
   report: Report;
-  daily: string | null;
   before: { score: number } | null;
   newBest: boolean;
   fresh: string[];
@@ -28,15 +27,15 @@ export interface Hooks {
 }
 const STEP = 0.05;
 /** 시작 화면 뒤에서 돌아가는 카메라. */
-const TOUR: CameraId[] = ["hallway", "lobby", "entrance", "office"];
+const ORIGINAL: CameraId[] = ["hallway", "lobby", "entrance", "office"];
 
-export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Synth) {
-  const film = createFilm();
-  const sound = createSound(synth);
+export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Synth,theme:Theme="lab") {
+  const TOUR:CameraId[]=theme==="lab"?ORIGINAL:theme==="school"?["lobby","hallway","office","unknown"]:["hallway","parking","lobby","unknown"];
+  const film = createFilm(theme);
+  const sound = createSound(synth,theme);
   const cctv = createCctv(canvas, film);
   let phase: Phase = "menu";
   let shift: Shift | null = null;
-  let daily: string | null = null;
   let settings: Pick<Settings, "calm" | "grain"> = { calm: false, grain: 1 };
   let raf = 0;
   let last = 0;
@@ -48,6 +47,7 @@ export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Sy
   let endAt = 0;
   let endShot: Shot | null = null;
   let alarmAt = 0;
+  let inspecting=false;
   let broken = false;
   let tour = 0;
   let run = 0;
@@ -94,7 +94,7 @@ export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Sy
   const tension = () => (shift ? Math.min(1, shift.active.length / shift.rules.most + (shift.active.some((a) => a.breach !== null) ? 0.6 : 0)) : 0);
 
   const need = (camera: CameraId, frames: readonly string[]) => {
-    for (const key of ["base", ...(SCENES[camera].patches.flicker ? ["flicker"] : []), ...frames]) {
+    for (const key of ["base", ...(film.scene(camera)?.patches.flicker ? ["flicker"] : []), ...frames]) {
       if (film.get(camera, key)) continue;
       void film.load(camera, key).then((image) => {
         if (disposed) return;
@@ -110,7 +110,8 @@ export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Sy
   /** 로비의 벽시계. 거꾸로 가는 동안에는 실제보다 빠르게 뒤로 돈다. */
   const clock = () => {
     if (!shift) return 0.05;
-    const back = shift.active.find((a) => a.anomaly.visualEffect === "clock");
+    if(shift.active.some(a=>a.anomaly.id.endsWith("/0317")))return 3+17/60;
+    const back = shift.active.find((a) => a.anomaly.visualEffect === "clock" || (a.camera===shift?.viewing&&a.anomaly.id==="school/lobby/clock"));
     if (!back) return ((shift.hour % 12) + 12) % 12;
     const since = shift.elapsed - back.since;
     return (((shift.hour - since * 0.22) % 12) + 12) % 12;
@@ -176,17 +177,22 @@ export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Sy
   /** 지금 나타나 있는 것의 그림을 보기 전에 받아 둔다. */
   const ahead = () => {
     if (!shift) return;
-    for (const a of shift.active) for (const stage of a.anomaly.progressionStages) void film.load(stage.camera ?? a.origin, stage.frame);
+    for (const a of shift.active) for (const stage of a.anomaly.progressionStages) {
+      const room=stage.camera??a.origin
+      void film.load(room,stage.frame)
+      const second=alternate(theme,room,stage.frame)
+      if(second)void film.load(room,second)
+    }
     if (shift.cam09) for (const key of ["base", "someone", "closer"]) void film.load("unknown", key);
-    if (shift.dolls) for (const camera of shift.rules.cameras) void film.load(camera, "doll");
+    if (shift.dolls) for (const camera of shift.cameras) void film.load(camera, "doll");
     if (shift.active.some((a) => a.anomaly.severity === 3)) void film.load("entrance", "visitor-4");
   };
   const finish = () => {
     if (!shift?.ending) return;
     const made = report(shift);
     const found = shift.history.filter((h) => h.outcome === "found").map((h) => h.id);
-    const saved = record({ level: shift.level, daily, report: made, ending: shift.ending, found });
-    hooks.onResult({ shift, report: made, daily, ...saved });
+    const saved = inspecting?{before:null,newBest:false,fresh:[],newEnding:false}:record({ theme,level: shift.level, report: made, ending: shift.ending, found });
+    hooks.onResult({ shift, report: made, ...saved });
     enter("report");
   };
   const hidden = () => {
@@ -213,17 +219,17 @@ export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Sy
       return shift;
     },
     film,
-    async start(level: Level, seed: number, day: string | null) {
+    async start(level: Level, seed: number) {
       const mine = ++run;
       sound.start();
-      shift = new Shift({ seed, level });
-      daily = day;
+      inspecting=false;
+      shift = new Shift({ seed, level,theme });
       rest = 0;
       told = 0;
       alarmAt = 0;
       endShot = null;
       enter("loading");
-      const got = await Promise.all(shift.rules.cameras.map((camera) => film.load(camera, "base")));
+      const got = await Promise.all(shift.cameras.map((camera) => film.load(camera, "base")));
       if (disposed || mine !== run) return;
       broken = got.some((image) => !image);
       hooks.onTrouble(broken);
@@ -231,6 +237,14 @@ export function createSession(canvas: HTMLCanvasElement, hooks: Hooks, synth: Sy
       cctv.hit(1);
       hooks.onTick();
       enter("playing");
+    },
+    inspect(camera:CameraId,id:string){
+      if(process.env.NODE_ENV!=="development"||!shift||phase!=="playing")return
+      inspecting=true
+      shift.inspect(camera,id)
+      flush()
+      cctv.hit(.5)
+      hooks.onTick()
     },
     look(camera: CameraId) {
       if (phase !== "playing" || !shift || shift.viewing === camera) return;

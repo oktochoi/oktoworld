@@ -1,11 +1,12 @@
 "use client";
 
-import { ANOMALIES, BY_ID, SPECIALS, type CameraId, type Effect, type SpecialId } from "@/engines/night/anomalies";
-import { SCENES } from "@/engines/night/scenes";
+import { ANOMALIES, SPECIALS, type CameraId, type Effect, type SpecialId } from "@/engines/night/anomalies";
+import { catalogs, type Theme } from "@/engines/night/themes";
 import { cn } from "@/lib/utils";
-import { src } from "./film";
+import { patchFor,src } from "./film";
 
 export interface Subject {
+  theme?:Theme;
   camera: CameraId;
   frame: string | null;
   effect: Effect | null;
@@ -13,17 +14,17 @@ export interface Subject {
   note: string;
 }
 /** 기록과 도감에 적힌 이름표에서 그림을 찾는다. */
-export function subject(id: string, camera?: CameraId, frame?: string | null): Subject {
+export function subject(id: string, camera?: CameraId, frame?: string | null,theme:Theme="lab"): Subject {
   if (id.startsWith("special/")) {
     const key = id.slice(8) as SpecialId;
     const { name, note } = SPECIALS[key];
-    return { camera: key === "cam09" ? "unknown" : "lobby", frame: key === "dolls" ? "doll" : key === "cam09" ? "someone" : null, effect: null, name, note };
+    return { theme,camera: key === "cam09" ? "unknown" : "lobby", frame: key === "dolls" ? "doll" : key === "cam09" ? "someone" : null, effect: null, name, note:theme!=="lab"&&key==="cam09"?"보조 회선의 이름이 사라졌다":note };
   }
-  const a = BY_ID.get(id) ?? ANOMALIES[0];
+  const a = catalogs[theme].byId.get(id) ?? ANOMALIES[0];
   const last = a.progressionStages[a.progressionStages.length - 1];
-  const stage = frame ? a.progressionStages.find((s) => s.frame === frame) : a.severity === 3 ? a.progressionStages[a.progressionStages.length - 2] : last;
+  const stage = frame ? a.progressionStages.find((s) => s.frame === frame && (!s.camera||s.camera===camera)) : a.severity === 3 ? a.progressionStages[a.progressionStages.length - 2] : last;
   const home = a.cameraId === "any" ? (camera ?? "hallway") : a.cameraId;
-  return { camera: stage?.camera ?? (a.cameraId === "any" ? home : a.cameraId), frame: stage?.frame ?? null, effect: a.visualEffect === "patch" ? null : a.visualEffect, name: a.name, note: a.note };
+  return { theme,camera: stage?.camera ?? (a.cameraId === "any" ? home : a.cameraId), frame: stage?.frame ?? null, effect: a.visualEffect === "patch" ? null : a.visualEffect, name: a.name, note: a.note };
 }
 
 const LOOK: Partial<Record<Effect, React.CSSProperties>> = {
@@ -39,7 +40,7 @@ const LOOK: Partial<Record<Effect, React.CSSProperties>> = {
 
 /** 게임과 같은 그림으로 정상 모습과 달라진 모습을 보여 준다. zoom이면 달라진 곳을 크게. */
 export function Still({ of, normal, zoom, mark, className }: { of: Subject; normal?: boolean; zoom?: boolean; mark?: boolean; className?: string }) {
-  const patch = of.frame ? SCENES[of.camera].patches[of.frame] : undefined;
+  const patch = of.frame ? patchFor(of.theme??"lab",of.camera,of.frame) : undefined;
   const focus = patch?.focus;
   let view: React.CSSProperties = {};
   if (zoom && focus) {
@@ -56,10 +57,10 @@ export function Still({ of, normal, zoom, mark, className }: { of: Subject; norm
         <div className="absolute inset-0" style={!normal && of.effect ? LOOK[of.effect] : undefined}>
           {/* 크기가 정해진 정적 그림이고 이미 WebP로 줄여 두었다. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src(of.camera, "base")} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full" />
+          <img src={src(of.camera, "base",of.theme)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full" />
           {!normal && patch && of.frame && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src(of.camera, of.frame)} alt="" loading="lazy" decoding="async" className="absolute max-w-none" style={{ left: `${patch.box[0] * 100}%`, top: `${patch.box[1] * 100}%`, width: `${patch.box[2] * 100}%`, height: `${patch.box[3] * 100}%` }} />
+            <img src={src(of.camera, of.frame,of.theme)} alt="" loading="lazy" decoding="async" className="absolute max-w-none" style={{ left: `${patch.box[0] * 100}%`, top: `${patch.box[1] * 100}%`, width: `${patch.box[2] * 100}%`, height: `${patch.box[3] * 100}%` }} />
           )}
         </div>
         {mark && focus && focus[2] < 0.7 && (

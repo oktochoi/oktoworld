@@ -75,6 +75,7 @@ void main() {
     vec2 d = vec2(0.035 + 0.006 * sin(time * 0.7), -0.012);
     color = mix(color, max(color, read(p + d) * 0.85), ghost);
   }
+  if (hasDim < -0.5) color *= 1.0 - flicker * 0.24;
   if (hasDim > 0.5) {
     vec3 on = texture2D(plain, p).rgb + 0.02;
     vec3 off = texture2D(dim, p).rgb + 0.02;

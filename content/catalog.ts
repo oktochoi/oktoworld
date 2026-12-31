@@ -110,7 +110,7 @@ export const catalog: readonly ContentEntry[] = [
     technologies: ["AudioWorklet", "RMS", "A*", "HRTF", "Three.js"],
     howTo: [
       "마이크를 켜고 방의 소리와 내 말소리를 재요. 마이크가 없으면 발소리만으로 할 수 있어요.",
-      "WASD와 마우스로, 휴대폰은 화면의 원으로 움직여요. 웅크리면 조용하고 뛰면 다 들려요.",
+      "WASD와 마우스로, 휴대폰은 조이스틱으로 움직여요. 웅크리면 조용하고 뛰면 다 들려요.",
       "녀석은 눈이 없어요. 소리를 냈다면 그 자리를 떠나고, 마주치면 멈춰서 숨을 죽이세요.",
     ],
     artwork: "dontscream",
@@ -397,7 +397,7 @@ export const catalog: readonly ContentEntry[] = [
     tags: ["액션", "로그라이크", "보스전"],
     technologies: ["마르코프 연쇄", "톰프슨 표집", "효용 기반 AI", "Canvas 2D"],
     howTo: [
-      "WASD로 움직이고 마우스로 겨눠요. 휴대폰에서는 왼쪽을 끌어 움직이면 알아서 겨누고 쏴요.",
+      "WASD로 움직이고 마우스로 겨눠요. 휴대폰에서는 조이스틱으로 움직이면 알아서 겨누고 쏴요.",
       "위험할 때 스페이스로 대시하면 탄환을 통과해요. 적을 쓰러뜨릴 때마다 능력을 하나 골라 키워요.",
       "적은 내가 피하는 쪽과 자주 서는 자리를 배워요. 습관을 바꾸면 예측이 빗나가요.",
     ],
@@ -489,7 +489,7 @@ export const catalog: readonly ContentEntry[] = [
     slug: "night-shift",
     title: "NIGHT SHIFT 심야 CCTV 관제실",
     summary:
-      "문 닫는 연구소의 마지막 야간 근무입니다. 자정부터 여섯 시까지 CCTV를 돌려 보며 조금 전과 달라진 것을 찾아 신고하세요. 모든 것이 눈에 띄게 바뀌지는 않습니다.",
+      "해무연구소, 자명고등학교, 퐁이랜드의 밤을 지키는 야간 근무입니다. 자정부터 여섯 시까지 CCTV를 돌려 보며 조금 전과 달라진 것을 찾아 신고하세요. 모든 것이 눈에 띄게 바뀌지는 않습니다.",
     tags: ["공포", "관찰", "CCTV"],
     technologies: ["WebGL 셰이더", "경로 추적 렌더링", "씨앗 난수", "Web Audio"],
     howTo: [
@@ -536,7 +536,7 @@ export const catalog: readonly ContentEntry[] = [
     readingMinutes: 14,
     status: "published",
     publishedAt: "2026-12-31T03:58:00+09:00",
-    bridge: "오늘의 근무는 모두에게 같은 씨앗으로 만들어집니다. 규칙이 짜 놓은 밤을 직접 버텨 보세요.",
+    bridge: "같은 씨앗으로 짜인 밤을 직접 버티고, 결과 화면의 도전 주소를 보내 보세요.",
   },
   {
     category: "articles",
@@ -589,7 +589,7 @@ export const catalog: readonly ContentEntry[] = [
     tags: ["아케이드", "생존", "분신"],
     technologies: ["고정 시간 간격", "연속 충돌 검사", "입력 기록과 재생", "Canvas 2D"],
     howTo: [
-      "방향키나 WASD로 움직이며 노란 보석을 모아요. 휴대폰에서는 아무 데나 대고 끌면 돼요.",
+      "방향키나 WASD로 움직이며 노란 보석을 모아요. 휴대폰에서는 조이스틱을 밀어요.",
       "10초마다 지난 10초의 내가 분신이 되어 같은 길을 되풀이해요. 닿으면 끝나요.",
       "스페이스나 번개 단추로 대시하면 분신을 뚫고 지나가요. 3초마다 쓸 수 있어요.",
     ],
@@ -670,7 +670,7 @@ export const catalog: readonly ContentEntry[] = [
     tags: ["미로", "인공지능", "대결"],
     technologies: ["A* 탐색", "그래프 탐색", "절차적 생성", "Canvas 2D"],
     howTo: [
-      "방향키나 WASD로 움직여요. 휴대폰에서는 가고 싶은 쪽으로 밀면 갈림길까지 달려요.",
+      "방향키나 WASD로 움직여요. 휴대폰에서는 조이스틱을 밀어요. 설정에서 밀기나 방향키로 바꿀 수 있어요.",
       "AI가 길을 생각하는 동안 먼저 출발해 노란 출구에 닿으면 이겨요.",
       "단계를 넘기면 미로가 넓어지고 상대가 바뀌어요. 끝은 없어요.",
     ],

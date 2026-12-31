@@ -1,5 +1,5 @@
 import type { Effect, CameraId } from "@/engines/night/anomalies";
-import { SCENES } from "@/engines/night/scenes";
+
 import { HEIGHT, WIDTH, type Film } from "./film";
 import { FRAGMENT, VERTEX } from "./shader";
 
@@ -92,12 +92,15 @@ export function createCctv(canvas: HTMLCanvasElement, film: Film) {
   setup();
 
   /** 로비 시계의 바늘. 벽이 비스듬히 보이므로 화면에 찍힌 세 점으로 기울기를 맞춘다. */
-  const hands = (hour: number) => {
-    const spot = SCENES.lobby.points.clock;
+  const hands = (hour: number,camera:CameraId) => {
+    const spot = film.scene(camera).points.clock;
     if (!spot) return;
     const [c, x, y] = spot.map(([a, b]) => [a * WIDTH, b * HEIGHT]);
     flat.save();
     flat.setTransform(x[0] - c[0], x[1] - c[1], y[0] - c[0], y[1] - c[1], c[0], c[1]);
+    if(film.theme==="school"){
+      flat.fillStyle="#c8c5b5";flat.beginPath();flat.arc(0,0,.77,0,Math.PI*2);flat.fill();
+    }
     flat.strokeStyle = "#16171a";
     flat.lineCap = "round";
     for (const [turn, length, width] of [[hour / 12, 0.5, 0.085], [hour % 1, 0.76, 0.055]]) {
@@ -113,14 +116,15 @@ export function createCctv(canvas: HTMLCanvasElement, film: Film) {
 
   const compose = (shot: Shot) => {
     const minute = Math.round(shot.clock * 60);
+    const clock=film.scene(shot.camera)?.points.clock;
     const key = `${shot.camera}|${shot.frames.join()}`;
-    if (key === shown && ready && (shot.camera !== "lobby" || minute === clockWas)) return true;
+    if (key === shown && ready && (!clock || minute === clockWas)) return true;
     ready = film.paint(flat, shot.camera, shot.frames);
     if (!film.get(shot.camera, "base")) return false;
     // 시계가 가려지는 정전 때는 바늘도 어둠에 묻힌다.
-    if (shot.camera === "lobby") {
+    if (clock) {
       flat.globalAlpha = shot.frames.includes("lights-out") ? 0 : 0.92;
-      hands(shot.clock);
+      hands(shot.clock,shot.camera);
       flat.globalAlpha = 1;
     }
     shown = key;
@@ -133,7 +137,7 @@ export function createCctv(canvas: HTMLCanvasElement, film: Film) {
       if (dim) {
         upload(1, plain);
         // 조각으로 저장된 경우에도 화면 전체 크기로 맞춘다.
-        const box = SCENES[shot.camera].patches.flicker.box;
+        const box = film.scene(shot.camera).patches.flicker.box;
         const whole = document.createElement("canvas");
         whole.width = WIDTH / 2;
         whole.height = HEIGHT / 2;
@@ -180,7 +184,7 @@ export function createCctv(canvas: HTMLCanvasElement, film: Film) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.size, canvas.width, canvas.height);
       gl.uniform1f(at.time, t);
-      gl.uniform1f(at.hasDim, hasDim ? 1 : 0);
+      gl.uniform1f(at.hasDim, hasDim ? 1 : film.theme==="lab"?0:-1);
       // 가끔 짧게 떨리는 형광등. 정상 화면에도 있는 움직임이라 신고 대상이 아니다.
       const wave = Math.sin(t * 0.83 + shot.camera.length) + Math.sin(t * 0.31 + 2);
       const blink = wave > 1.45 ? 0.1 + 0.2 * Math.abs(Math.sin(t * 23)) : 0.03 * Math.abs(Math.sin(t * 7));
