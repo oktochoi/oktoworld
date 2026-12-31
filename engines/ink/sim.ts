@@ -97,6 +97,8 @@ export class Sim {
   readonly things: Thing[] = [];
   readonly octos: Octo[] = [];
   readonly pickups: Pickup[] = [];
+  /** 한 걸음의 길이(초). 게임은 바꾸지 않는다. 걸음이 달라지면 어떻게 되는지 재는 실험과 글만 바꾼다. */
+  dt = STEP;
   readonly stats: Stats = { bounces: 0, clash: false, touched: false, lever: false, moved: 0, caught: 0 };
   readonly strokes: Stroke[] = [];
   events: Event[] = [];
@@ -343,8 +345,9 @@ export class Sim {
         const [dx, dy] = [next[0] - p[0], next[1] - p[1]];
         out.push(body.createFixture({ shape: new Box(Math.hypot(dx, dy) / 2, half, { x: (p[0] + next[0]) / 2, y: (p[1] + next[1]) / 2 }, Math.atan2(dy, dx)), density: 0, friction, restitution: bounce, userData: ink }));
       }
-      const bend = back && next ? Math.abs(Math.sin(Math.atan2(next[1] - p[1], next[0] - p[0]) - Math.atan2(p[1] - back[1], p[0] - back[0]))) : 1;
-      if (bend > 0.12) out.push(body.createFixture({ shape: new Circle({ x: p[0], y: p[1] }, half), density: 0, friction, restitution: bounce, userData: ink }));
+      const turn = back && next ? Math.atan2(next[1] - p[1], next[0] - p[0]) - Math.atan2(p[1] - back[1], p[0] - back[0]) : Math.PI;
+      // 되돌아온 곳은 사인이 0에 가까워도 끝이 둥글어야 한다.
+      if (Math.cos(turn) < 0 || Math.abs(Math.sin(turn)) > 0.12) out.push(body.createFixture({ shape: new Circle({ x: p[0], y: p[1] }, half), density: 0, friction, restitution: bounce, userData: ink }));
     });
     return out;
   }
@@ -506,7 +509,7 @@ export class Sim {
       t.pa = t.body.getAngle();
     }
     this.tick++;
-    const time = this.tick * STEP;
+    const time = this.tick * this.dt;
     if (this.status !== "lost") {
       for (const c of this.clouds)
         while (c.at <= time && c.at <= c.item.to + 1e-9) {
@@ -522,7 +525,7 @@ export class Sim {
     }
     for (const w of this.winds) if (time >= w.from && time <= w.to) this.blow(w);
     for (const b of this.bolts) {
-      const tick = Math.round(b.at * 60);
+      const tick = Math.round(b.at / this.dt);
       const x = b.x === "octo" ? this.octos[0].thing.body.getPosition().x : b.x;
       if (this.tick === tick - 100) this.say("warn", x, 0, 1);
       if (this.tick === tick) this.strike(x);
@@ -540,7 +543,7 @@ export class Sim {
       }
     }
     for (const o of this.octos) this.walk(o);
-    world.step(STEP, 10, 4);
+    world.step(this.dt, 10, 4);
     for (const job of this.later.splice(0)) job();
     this.settle(time);
     return this.events;
@@ -613,8 +616,8 @@ export class Sim {
     // 바닥을 따라 정해진 빠르기로 걷는다. 발의 힘은 정해져 있어 가파르면 못 오른다.
     const along = { x: ny, y: -nx };
     const now = (v.x - under.x) * along.x + (v.y - under.y) * along.y;
-    const most = 0.6 * 8.5 * STEP;
-    const push = Math.max(-most, Math.min(most, 0.6 * (o.walk * WALK - now) + 0.6 * 10 * (this.level.gravity ?? 1) * STEP * along.y));
+    const most = 0.6 * 8.5 * this.dt;
+    const push = Math.max(-most, Math.min(most, 0.6 * (o.walk * WALK - now) + 0.6 * 10 * (this.level.gravity ?? 1) * this.dt * along.y));
     body.applyLinearImpulse({ x: along.x * push, y: along.y * push }, body.getPosition(), true);
     // 낮은 턱에 걸리면 폴짝 뛰어넘는다.
     o.stuck = now * o.walk < 0.25 ? o.stuck + 1 : 0;
@@ -630,9 +633,9 @@ export class Sim {
       const p = t.body.getPosition();
       const v = t.body.getLinearVelocity();
       if (!Number.isFinite(p.x + p.y + v.x + v.y) || Math.hypot(v.x, v.y) > BROKEN) return this.lose("broken", 5, 5);
-      if (t.kind === "gate" && t.open >= 0 && this.tick - t.open > (t.h / 2.4) * 60) t.body.setLinearVelocity({ x: 0, y: 0 });
+      if (t.kind === "gate" && t.open >= 0 && (this.tick - t.open) * this.dt > t.h / 2.4) t.body.setLinearVelocity({ x: 0, y: 0 });
       if (t.kind === "plank" && t.tag === "pin" && Math.abs(t.body.getAngle() - t.pa) > 0.004) this.stats.lever ||= this.things.some((i) => i.kind === "ink" && Math.abs(i.body.getPosition().x - p.x) < t.w && i.body.getPosition().y > p.y && i.body.getPosition().y < p.y + 2);
-      if (t.kind === "hail" && this.tick - t.born > 240) this.remove(t);
+      if (t.kind === "hail" && (this.tick - t.born) * this.dt > 4 + 1e-9) this.remove(t);
       else if (t.kind !== "octo" && t.body.isDynamic()) {
         if (p.y < this.sea - 0.2 && t.open < 0) {
           t.open = this.tick;
@@ -717,7 +720,7 @@ export class Sim {
       case "gem": return this.pickups.every((p) => p.t !== "gem" || p.taken);
       case "clash": return stats.clash;
       case "aloft": return this.strokes.length > 0 && !stats.touched;
-      case "time": return (this.end || this.tick) * STEP <= s.n;
+      case "time": return (this.end || this.tick) * this.dt <= s.n;
       case "bounce": return stats.bounces >= s.n;
       case "ink": return this.cost <= s.n + 1e-6;
     }

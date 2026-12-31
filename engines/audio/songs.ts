@@ -221,9 +221,9 @@ export function doodle(random: Random): Song {
   const KEY = 60;
   const MAJOR = [0, 2, 4, 5, 7, 9, 11];
   const at = (key: number, degree: number) => key + MAJOR[((degree % 7) + 7) % 7] + 12 * Math.floor(degree / 7);
-  const CHORDS: Rows = [[0, 5, 3, 4], [0, 3, 0, 4], [0, 4, 5, 3], [0, 2, 3, 4], [3, 4, 0, 5]];
+  const CHORDS: Rows = [[0, 5, 3, 4], [0, 3, 0, 4], [0, 4, 5, 3], [0, 2, 3, 4], [3, 4, 0, 5], [5, 3, 0, 4], [0, 1, 3, 4], [3, 0, 1, 4]];
   const BASS: Rows = [[0, 6, 8, 14], [0, 4, 8, 12], [0, 3, 8, 11], [0, 6, 10, 12]];
-  const BELLS: Rows = [[7, 9, 11, 9, 7, 9], [11, 9, 7, 9, 11, 14], [7, 11, 9, 11, 14, 11], [9, 7, 4, 7, 9, 11]];
+  const BELLS: Rows = [[7, 9, 11, 9, 7, 9], [11, 9, 7, 9, 11, 14], [7, 11, 9, 11, 14, 11], [9, 7, 4, 7, 9, 11], [7, 4, 7, 11, 9, 7], [14, 11, 9, 11, 7, 9], [4, 7, 9, 11, 9, 14]];
   const RHYTHM: Rows = [[0, 4, 6, 8, 16, 20, 22, 24], [0, 3, 6, 8, 12, 16, 19, 22], [2, 4, 6, 12, 18, 20, 22, 28], [0, 6, 8, 14, 16, 22, 24]];
   interface Part { chords: readonly number[]; bass: readonly number[]; bells: readonly number[]; tune: Motif }
   const next = phrases<Part>((b) => ({

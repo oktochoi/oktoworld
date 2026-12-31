@@ -94,3 +94,11 @@ export const ConeProbe = dynamic(() => import("./time-thief/sight-probe").then((
 export const SolverProbe = dynamic(() => import("./time-thief/solver-probe").then((mod) => mod.SolverProbe));
 export const IsoProbe = dynamic(() => import("./time-thief/iso-probe").then((mod) => mod.IsoProbe));
 export const StickProbe = dynamic(() => import("./time-thief/iso-probe").then((mod) => mod.StickProbe));
+export const BodyProbe = dynamic(() => import("./ink-hero/body-probe").then((mod) => mod.BodyProbe));
+export const SimplifyProbe = dynamic(() => import("./ink-hero/simplify-probe").then((mod) => mod.SimplifyProbe));
+export const SplitProbe = dynamic(() => import("./ink-hero/simplify-probe").then((mod) => mod.SplitProbe));
+export const BalanceProbe = dynamic(() => import("./ink-hero/balance-probe").then((mod) => mod.BalanceProbe));
+export const DropProbe = dynamic(() => import("./ink-hero/drop-probe").then((mod) => mod.DropProbe));
+export const SlideProbe = dynamic(() => import("./ink-hero/drop-probe").then((mod) => mod.SlideProbe));
+export const ShakeProbe = dynamic(() => import("./ink-hero/test-probe").then((mod) => mod.ShakeProbe));
+export const PaceProbe = dynamic(() => import("./ink-hero/test-probe").then((mod) => mod.PaceProbe));

@@ -46,11 +46,9 @@ for (const level of [...LEVELS, ...DREAMS]) {
   });
   list.sort((a, b) => count(b.sim.stars) - count(a.sim.stars) || b.rate - a.rate);
   solutions[level.id] = list.map((t) => encode(t.strokes));
-  const best = list[0];
   const reach = list.reduce((s, t) => s | t.sim.stars, 0);
   report[level.id] = { without: `${none.cause} ${(none.tick / 60).toFixed(1)}`, solutions: list.map((t) => ({ name: t.name, stars: t.sim.stars, ink: +t.sim.cost.toFixed(2), seconds: +(t.sim.tick / 60).toFixed(1), shaken: `${Math.round(t.rate * 100)}% (${t.all})` })) };
   console.log(level.id, level.name, "| 안 그리면", none.cause, (none.tick / 60).toFixed(1), "|", list.map((t) => `${t.name} 별${t.sim.stars.toString(2)} ${t.sim.cost.toFixed(1)}/${level.par} ${Math.round(t.rate * 100)}%`).join(", "), reach === 7 ? "" : `<<< 별 ${reach.toString(2)}`, solutions[level.id][0].length + "자");
-  void best;
 }
 writeFileSync(new URL("../../engines/ink/solutions.json", import.meta.url), JSON.stringify(solutions, null, 1) + "\n");
 writeFileSync(new URL("./results/levels.json", import.meta.url), JSON.stringify(report, null, 1) + "\n");
