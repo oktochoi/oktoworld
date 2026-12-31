@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize, Minimize, Pause, ScanEye } from "lucide-react";
+import { Pause, ScanEye } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -18,6 +18,7 @@ import {
 } from "@/engines/vision/motion-profile";
 import { isPresent, raisedHands } from "@/engines/vision/pose";
 import { cn } from "@/lib/utils";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import {
   createStealthGame,
   initialState,
@@ -114,7 +115,6 @@ export function DontMove() {
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0.8);
   const [showSensor, setShowSensor] = useState(true);
-  const [fullscreen, setFullscreen] = useState<boolean | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -193,17 +193,12 @@ export function DontMove() {
       game.pause("away");
       setView(game.state);
     };
-    const onFullscreen = () =>
-      setFullscreen(document.fullscreenElement === stageRef.current);
-    if (document.fullscreenEnabled) onFullscreen();
     document.addEventListener("visibilitychange", onVisibilityChange);
-    document.addEventListener("fullscreenchange", onFullscreen);
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
     window.addEventListener("blur", release);
     return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      document.removeEventListener("fullscreenchange", onFullscreen);
       window.removeEventListener("pointerup", release);
       window.removeEventListener("pointercancel", release);
       window.removeEventListener("blur", release);
@@ -446,7 +441,6 @@ export function DontMove() {
     if (!withKeys) gameRef.current?.go("CAMERA_PERMISSION");
     publish();
     stageRef.current?.focus({ preventScroll: true });
-    stageRef.current?.scrollIntoView({ block: "nearest" });
 
     let camera: MotionCamera | null = null;
     try {
@@ -539,12 +533,11 @@ export function DontMove() {
     stageRef.current?.focus({ preventScroll: true });
   };
 
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void stageRef.current?.requestFullscreen().catch(() => {});
-  };
+  const frame = useStage(stageRef);
 
   const idle = phase === "IDLE" || !!error;
+  // 카메라를 켠 채 페이지로 돌아가지 않는다.
+  useImmersion(!idle, exit);
   const showScene = !idle && !loading;
   const volumeSlider = (className: string) => (
     <label className={cn("flex min-h-11 items-center gap-2 text-sm", className)}>
@@ -573,6 +566,7 @@ export function DontMove() {
   return (
     <div
       ref={stageRef}
+      data-stage=""
       tabIndex={-1}
       role="group"
       aria-label="절대 움직이지 마 게임 화면"
@@ -585,7 +579,7 @@ export function DontMove() {
         if (keyControl) event.preventDefault();
       }}
       className={cn(
-        "on-dark relative h-[620px] max-h-[calc(100svh-88px)] min-h-[480px] overflow-hidden rounded-panel bg-[#090D14] text-white outline-none [&:fullscreen]:h-full [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none",
+        "on-dark relative overflow-hidden rounded-panel bg-[#090D14] text-white outline-none",
         keyControl && "touch-none select-none",
       )}
     >
@@ -643,6 +637,7 @@ export function DontMove() {
         </div>
       )}
 
+      <LeaveButton className="absolute left-1.5 top-1.5 z-30" />
       <div className="absolute right-1.5 top-1.5 z-30 flex items-center">
         {volumeSlider("mr-1 max-md:hidden")}
         <SoundToggle
@@ -680,21 +675,7 @@ export function DontMove() {
             <Pause className="size-5" aria-hidden="true" />
           </button>
         )}
-        {fullscreen !== null && (
-          <button
-            type="button"
-            aria-label="전체 화면"
-            aria-pressed={fullscreen}
-            onClick={toggleFullscreen}
-            className="flex size-11 items-center justify-center rounded-control hover:bg-white/10"
-          >
-            {fullscreen ? (
-              <Minimize className="size-5" aria-hidden="true" />
-            ) : (
-              <Maximize className="size-5" aria-hidden="true" />
-            )}
-          </button>
-        )}
+        <FullButton stage={frame} />
       </div>
 
       {(idle || loading || phase === "CALIBRATION" || phase === "TUTORIAL") && (

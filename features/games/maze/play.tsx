@@ -7,6 +7,7 @@ import type { Maze } from "@/engines/maze/maze";
 import type { GearKind } from "@/engines/maze/world";
 import { shareFile } from "@/features/lab/gravity/share";
 import { cn } from "@/lib/utils";
+import { useImmersion } from "../shell";
 import { Pad, Portrait, Segments, TextButton } from "./controls";
 import { dailyRecipe, dateKey } from "./daily";
 import { KEYS, watchTouch } from "./input";
@@ -146,6 +147,7 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
   const { phase } = view ?? {};
   const playing = started && (phase === "count" || phase === "run");
   const ended = started && phase === "over";
+  useImmersion(playing, useCallback(() => sessionRef.current?.pause(true), []));
 
   // 설정이나 다른 판이 화면을 덮으면 멈춘다.
   useEffect(() => {

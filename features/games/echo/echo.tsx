@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Home, Link2, Maximize, Minimize, Pause, Play, RotateCcw, Settings2, Share2, Smartphone, Square, Zap } from "lucide-react";
+import { Eye, Home, Link2, Pause, Play, RotateCcw, Settings2, Share2, Smartphone, Square, Zap } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -8,6 +8,7 @@ import { COMBO, DASH, LAST, RATE, multiplier, type ItemKind, type Mode } from "@
 import type { World } from "@/engines/echo/world";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, Range, Segments, TextButton } from "../controls";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { ITEM } from "./draw/things";
 import type { Stick } from "./input";
 import { DEFAULT, daySeed, read, saveSettings, today, type Best, type Settings } from "./records";
@@ -55,7 +56,6 @@ export function EchoGame() {
   const [result, setResult] = useState<Result | null>(null);
   const [options, setOptions] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [full, setFull] = useState(false);
   const [touch, setTouch] = useState(false);
   const [hint, setHint] = useState("");
   const [left, setLeft] = useState(0);
@@ -195,18 +195,8 @@ export function EchoGame() {
     };
   }, [begin, mode, options, sharing]);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === root.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.current?.requestFullscreen().catch(() => setFull(true));
-  };
+  const stage = useStage(root);
+  useImmersion(phase === "playing" || phase === "countdown", useCallback(() => session.current?.pause(), []));
 
   const running = phase === "playing" || phase === "countdown" || phase === "paused";
   const mine = best[mode];
@@ -231,15 +221,16 @@ export function EchoGame() {
   return (
     <div
       ref={root}
+      data-stage=""
       tabIndex={-1}
       role="application"
       aria-label="ECHO 경기장"
       className={cn(
-        "on-dark relative flex h-[min(780px,calc(100svh-88px))] min-h-[540px] select-none flex-col overflow-hidden rounded-panel bg-[#101326] text-white outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none",
-        full && "fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        "on-dark relative flex select-none flex-col overflow-hidden rounded-panel bg-[#101326] text-white outline-none",
       )}
     >
       <header className="relative z-10 flex items-center border-b border-white/10 pl-4 pr-1.5">
+        <LeaveButton className="-ml-2.5 mr-0.5" />
         <p className="text-[15px] font-extrabold tracking-[0.12em]">ECHO</p>
         {phase !== "menu" && <p className="ml-3 text-[13px] font-semibold text-[#B7C0E2]">{MODE[mode].label}</p>}
         <div className="ml-auto flex items-center">
@@ -252,9 +243,7 @@ export function EchoGame() {
           <IconButton label="설정" aria-expanded={options} onClick={() => setOptions(!options)}>
             <Settings2 aria-hidden="true" />
           </IconButton>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull}>
-            {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-          </IconButton>
+          <FullButton stage={stage} />
         </div>
       </header>
 

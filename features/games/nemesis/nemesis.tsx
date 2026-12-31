@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, BrainCircuit, Crosshair, Home, Maximize, Minimize, Pause, Play, RotateCcw, Settings2 } from "lucide-react";
+import { BookOpen, BrainCircuit, Crosshair, Home, Pause, Play, RotateCcw, Settings2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -9,6 +9,7 @@ import { level, type EvolutionId, type Offer, type UpgradeId } from "@/engines/n
 import type { World } from "@/engines/nemesis/world";
 import { cn } from "@/lib/utils";
 import { IconButton, TextButton } from "../controls";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { ChoicePanel, Owned } from "./choice";
 import { Icon, type IconId } from "./icons";
 import { DEFAULT, favorite, parse, read, write, type Saved, type Settings } from "./records";
@@ -54,7 +55,6 @@ export function NemesisGame() {
   const [owned, setOwned] = useState<{ build: Partial<Record<UpgradeId, number>>; evolved: EvolutionId[] }>({ build: {}, evolved: [] });
   const [sheet, setSheet] = useState<SheetId | "">("");
   const [banner, setBanner] = useState<{ title: string; note: string; at: number } | null>(null);
-  const [full, setFull] = useState(false);
   const [touch, setTouch] = useState(false);
   const last = useRef<{ practice: boolean; stage?: number }>({ practice: false });
   const bind = (name: string) => (node: HTMLElement | null) => {
@@ -213,18 +213,8 @@ export function NemesisGame() {
     };
   }, [phase, sheet, begin, resume, again]);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === root.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.current?.requestFullscreen().catch(() => setFull(true));
-  };
+  const frame = useStage(root);
+  useImmersion(phase === "fight", useCallback(() => session.current?.pause(true), []));
 
   const running = phase === "fight" || phase === "pause";
   const form = FORMS[formOf(saved.best?.stage ?? 1)];
@@ -234,15 +224,16 @@ export function NemesisGame() {
   return (
     <div
       ref={root}
+      data-stage=""
       tabIndex={-1}
       role="application"
       aria-label="NEMESIS 경기장"
       className={cn(
-        "on-dark relative flex h-[min(780px,calc(100svh-88px))] min-h-[540px] select-none flex-col overflow-hidden rounded-panel bg-[#080B16] text-white outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none",
-        full && "fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        "on-dark relative flex select-none flex-col overflow-hidden rounded-panel bg-[#080B16] text-white outline-none",
       )}
     >
       <header className="relative z-10 flex items-center border-b border-white/10 bg-[#0C1020] pl-4 pr-1.5">
+        <LeaveButton className="-ml-2.5 mr-0.5" />
         <p className="text-[15px] font-black italic tracking-[0.06em]">NEMESIS</p>
         <div className="ml-auto flex items-center">
           {phase === "fight" && (
@@ -254,9 +245,7 @@ export function NemesisGame() {
           <IconButton label="설정" aria-expanded={sheet === "settings"} onClick={() => open("settings")}>
             <Settings2 aria-hidden="true" />
           </IconButton>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull}>
-            {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-          </IconButton>
+          <FullButton stage={frame} />
         </div>
       </header>
 

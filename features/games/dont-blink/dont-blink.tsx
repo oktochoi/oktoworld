@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize, Minimize } from "lucide-react";
+import { Pause } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -11,6 +11,9 @@ import {
 } from "@/engines/vision/blink";
 import type { FaceTracker } from "@/engines/vision/face-tracker";
 import { cn } from "@/lib/utils";
+import { IconButton } from "../controls";
+import { keep, readKept } from "../keep";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import {
   MAX_DISTANCE,
   createBlinkGame,
@@ -79,7 +82,6 @@ export function DontBlink() {
   const [faceVisible, setFaceVisible] = useState(true);
   const [best, setBest] = useState(0);
   const [muted, setMuted] = useState(false);
-  const [fullscreen, setFullscreen] = useState<boolean | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -109,6 +111,9 @@ export function DontBlink() {
   }, []);
 
   useEffect(() => {
+    const kept = readKept("dont-blink", { best: 0, muted: false });
+    setBest(kept.best);
+    setMuted(kept.muted);
     const synth = createSynth();
     const sound = createHorrorSound(synth);
     const controller = createBlinkGame({
@@ -138,17 +143,12 @@ export function DontBlink() {
     const release = () => {
       heldRef.current = false;
     };
-    const onFullscreen = () =>
-      setFullscreen(document.fullscreenElement === stageRef.current);
-    if (document.fullscreenEnabled) onFullscreen();
     document.addEventListener("visibilitychange", onVisibilityChange);
-    document.addEventListener("fullscreenchange", onFullscreen);
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
     window.addEventListener("blur", release);
     return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      document.removeEventListener("fullscreenchange", onFullscreen);
       window.removeEventListener("pointerup", release);
       window.removeEventListener("pointercancel", release);
       window.removeEventListener("blur", release);
@@ -161,7 +161,8 @@ export function DontBlink() {
 
   useEffect(() => {
     synthRef.current?.setMuted(muted);
-  }, [muted]);
+    if (best > 0 || muted) keep("dont-blink", { best, muted });
+  }, [muted, best]);
 
   // 스페이스바는 페이지를 내리는 대신 눈을 감는 데 쓴다.
   const playingWithKeys = stage === "playing" && keys;
@@ -289,7 +290,6 @@ export function DontBlink() {
     setFaceVisible(true);
     setStage("loading");
     stageRef.current?.focus({ preventScroll: true });
-    stageRef.current?.scrollIntoView({ block: "nearest" });
 
     let tracker: FaceTracker | null = null;
     try {
@@ -357,10 +357,8 @@ export function DontBlink() {
     stageRef.current?.focus({ preventScroll: true });
   };
 
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void stageRef.current?.requestFullscreen().catch(() => {});
-  };
+  const frame = useStage(stageRef);
+  useImmersion(stage !== "intro" && stage !== "error", exit);
 
   const { phase, distance } = game;
   const playing = stage === "playing";
@@ -369,6 +367,7 @@ export function DontBlink() {
   return (
     <div
       ref={stageRef}
+      data-stage=""
       tabIndex={-1}
       role="group"
       aria-label="깜빡이면 온다 게임 화면"
@@ -383,7 +382,7 @@ export function DontBlink() {
         if (playingWithKeys) event.preventDefault();
       }}
       className={cn(
-        "on-dark relative h-[560px] max-h-[calc(100svh-88px)] min-h-[460px] overflow-hidden rounded-panel bg-ink text-paper outline-none [&:fullscreen]:h-full [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none",
+        "on-dark relative overflow-hidden rounded-panel bg-ink text-paper outline-none",
         playingWithKeys && "touch-none select-none",
       )}
     >
@@ -411,7 +410,8 @@ export function DontBlink() {
         </>
       )}
 
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between py-2 pl-5 pr-2">
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-1 py-2 pl-3 pr-2">
+        <LeaveButton />
         {playing ? (
           <div
             role="img"
@@ -435,7 +435,7 @@ export function DontBlink() {
         ) : (
           <span />
         )}
-        <div className="flex items-center gap-1 tabular-nums">
+        <div className="ml-auto flex items-center gap-1 tabular-nums">
           {best > 0 && (
             <span className="mr-2 text-sm text-paper/85">넘긴 밤 최고 {best}</span>
           )}
@@ -449,21 +449,12 @@ export function DontBlink() {
               if (playing) soundRef.current?.start();
             }}
           />
-          {fullscreen !== null && (
-            <button
-              type="button"
-              aria-label="전체 화면"
-              aria-pressed={fullscreen}
-              onClick={toggleFullscreen}
-              className="flex size-11 items-center justify-center rounded-control hover:bg-white/10"
-            >
-              {fullscreen ? (
-                <Minimize className="size-5" aria-hidden="true" />
-              ) : (
-                <Maximize className="size-5" aria-hidden="true" />
-              )}
-            </button>
+          {live && (
+            <IconButton label="잠시 멈추기" onClick={() => gameRef.current?.interrupt()}>
+              <Pause aria-hidden="true" />
+            </IconButton>
           )}
+          <FullButton stage={frame} />
         </div>
       </div>
 

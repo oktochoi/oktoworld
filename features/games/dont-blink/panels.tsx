@@ -231,7 +231,7 @@ export function Paused({
     <div className="absolute inset-0 z-10 bg-ink/80">
       <Panel>
         <p role="status" className="text-xl font-extrabold">
-          {byFace ? "얼굴이 보이지 않아서 멈췄어요" : "화면을 벗어나서 멈췄어요"}
+          {byFace ? "얼굴이 보이지 않아서 멈췄어요" : "잠시 멈췄어요"}
         </p>
         <p>
           {byFace
@@ -287,6 +287,11 @@ export function Result({
             </div>
           ))}
         </dl>
+        <p className="max-w-[34em] text-center text-paper/90">
+          {safeBlinks >= hits
+            ? "귀신이 눈을 감는 순간을 잘 맞췄어요. 밤이 깊을수록 그 순간이 짧아져요."
+            : "귀신이 눈을 뜨고 있을 때 깜빡이면 한 걸음 다가와요. 귀신이 눈을 감는 순간에 함께 깜빡여 보세요."}
+        </p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button variant="signal" onClick={onRestart}>
             다시 하기

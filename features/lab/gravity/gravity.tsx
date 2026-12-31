@@ -4,8 +4,6 @@ import {
   FolderOpen,
   Globe2,
   Grid3x3,
-  Maximize,
-  Minimize,
   Minus,
   Pause,
   Play,
@@ -22,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import type { BodyKind } from "@/engines/gravity/world";
+import { FullButton, LeaveButton, useStage } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
 import { KIND_INFO, kindInfo } from "./bodies";
 import { findChallenge } from "./challenges";
@@ -69,9 +68,9 @@ export function Gravity() {
   const [quality, setQuality] = useState<"auto" | "0" | "1" | "2">("auto");
   const [numbers, setNumbers] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [full, setFull] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const frame = useStage(stageRef);
   const hostRef = useRef<HTMLDivElement>(null);
   const reticleRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
@@ -272,7 +271,7 @@ export function Gravity() {
     const host = hostRef.current;
     if (!host || !session) return;
     const onWheel = (event: WheelEvent) => {
-      if (!active.current && !event.ctrlKey && !full) return;
+      if (!active.current && !event.ctrlKey && !frame.immersed) return;
       event.preventDefault();
       session.wheel(event);
     };
@@ -285,21 +284,8 @@ export function Gravity() {
       host.removeEventListener("wheel", onWheel);
       document.removeEventListener("pointerdown", onOutside);
     };
-  }, [session, full]);
+  }, [session, frame.immersed]);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === stageRef.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    // iPhone의 Safari는 전체 화면 API가 없어 화면을 덮는 방식으로 대신한다.
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void stageRef.current?.requestFullscreen().catch(() => setFull(true));
-  };
 
   const setSpeed = (step: number) => {
     if (!session || !view) return;
@@ -313,7 +299,6 @@ export function Gravity() {
     const typing = target.closest("input, select, textarea") !== null;
     if (event.key === "Escape") {
       if (open) setOpen(null);
-      else if (full && !document.fullscreenElement) setFull(false);
       else session.cancel();
       return;
     }
@@ -383,6 +368,7 @@ export function Gravity() {
   return (
     <div
       ref={stageRef}
+      data-stage=""
       role="application"
       aria-label="나만의 우주 만들기. 스페이스로 멈추고, 숫자로 천체를 고르고, 방향키로 화면을 옮겨요."
       tabIndex={0}
@@ -391,8 +377,7 @@ export function Gravity() {
         if (!muted) synthRef.current?.unlock();
       }}
       className={cn(
-        "on-dark relative h-[min(720px,calc(100svh-88px))] min-h-[520px] overflow-hidden rounded-panel bg-[#03050B] text-[#F2F5FF] [&:fullscreen]:h-full [&:fullscreen]:rounded-none max-md:h-[min(680px,calc(100svh-120px))]",
-        full && "fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        "on-dark relative overflow-hidden rounded-panel bg-[#03050B] text-[#F2F5FF]",
       )}
     >
       <div ref={hostRef} className="absolute inset-0" />
@@ -425,7 +410,8 @@ export function Gravity() {
       {ready && (
         <>
           <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 bg-gradient-to-b from-[#03050B]/70 to-transparent p-1.5 pl-4">
-            <div className="pt-1.5 leading-tight">
+            <LeaveButton className="pointer-events-auto -ml-2.5" />
+            <div className="mr-auto pt-1.5 leading-tight">
               <p className="text-[15px] font-extrabold tracking-[0.12em]">GRAVITY</p>
               <p className="mt-1 text-[13px] text-[#C3CDEB]">
                 <span className="font-semibold text-[#F2F5FF] max-sm:block">{view.title}</span>
@@ -456,9 +442,7 @@ export function Gravity() {
               <span className="max-sm:hidden">
                 <SoundToggle muted={muted} onChange={setMuted} />
               </span>
-              <IconButton label="전체 화면" active={full} onClick={toggleFull}>
-                {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-              </IconButton>
+              <FullButton stage={frame} />
             </div>
           </header>
 

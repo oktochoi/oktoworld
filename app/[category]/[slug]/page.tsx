@@ -9,6 +9,7 @@ import { ReadingGuide } from "@/components/content/reading-guide";
 import { SectionHeader } from "@/components/content/section-header";
 import { Container } from "@/components/layout/container";
 import { bodies } from "@/content/bodies";
+import { GameShell } from "@/features/games/shell";
 import { Runtime } from "@/features/runtimes";
 import { contentKey, contentPath } from "@/lib/catalog/categories";
 import {
@@ -70,11 +71,11 @@ export default async function ContentPage({ params }: Props) {
   const isArticle = entry.category === "articles";
 
   return (
-    <Container className="pt-2 md:pt-4">
+    <Container className={isArticle ? "pt-2 md:pt-4" : "pt-0 md:pt-1"}>
       <article>
         <header className={isArticle ? "mx-auto max-w-prose" : undefined}>
           <Breadcrumb category={entry.category} />
-          <h1 className="text-[28px] font-extrabold leading-tight md:text-[34px]">
+          <h1 className={isArticle ? "text-[28px] font-extrabold leading-tight md:text-[34px]" : "text-[23px] font-extrabold leading-tight md:text-[28px]"}>
             {entry.title}
           </h1>
           {entry.howTo ? (
@@ -90,8 +91,10 @@ export default async function ContentPage({ params }: Props) {
             <Artwork id={entry.artwork} className="size-full" />
           </div>
         ) : (
-          <div className="mt-4">
-            <Runtime contentKey={contentKey(entry)} />
+          <div className="mt-3">
+            <GameShell>
+              <Runtime contentKey={contentKey(entry)} />
+            </GameShell>
             <Connections from={entry} to={pairs} className="mt-4" />
           </div>
         )}
@@ -139,16 +142,16 @@ export default async function ContentPage({ params }: Props) {
 /** 게임을 시작하기 전에 규칙부터 읽을 수 있게 실행 화면 위에 둔다. */
 function HowTo({ steps }: { steps: string[] }) {
   return (
-    <section aria-labelledby="how-to" className="mt-3">
+    <section aria-labelledby="how-to" className="mt-1.5 md:mt-2">
       <h2 id="how-to" className="sr-only">
         하는 방법
       </h2>
-      <ol className="grid gap-x-8 gap-y-2 md:grid-cols-3">
+      <ol className="grid gap-x-8 gap-y-1 text-[14px] leading-[1.4] md:grid-cols-3 md:text-[15px]">
         {steps.map((step, index) => (
-          <li key={step} className="flex gap-3 leading-normal">
+          <li key={step} className="flex gap-2">
             <span
               aria-hidden="true"
-              className="w-4 shrink-0 text-[22px] font-extrabold leading-tight text-blue"
+              className="w-3.5 shrink-0 text-lg font-extrabold leading-[1.1] text-blue"
             >
               {index + 1}
             </span>

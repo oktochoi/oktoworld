@@ -1,11 +1,12 @@
 "use client";
 
-import { ChartSpline, Dna, FastForward, Flag, FolderOpen, LocateFixed, Maximize, Minimize, Pause, Play, RotateCcw, Trophy } from "lucide-react";
+import { ChartSpline, Dna, FastForward, Flag, FolderOpen, LocateFixed, Pause, Play, RotateCcw, Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import type { Creature } from "@/engines/evolution/creature";
 import { PRESETS } from "@/engines/evolution/presets";
+import { FullButton, LeaveButton, useStage } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
 import { obeys, type ChallengeId } from "./challenges";
 import { IconButton, PanelHead, TextButton } from "./controls";
@@ -37,10 +38,10 @@ export function Evolution() {
   const [creaturesKey, setCreaturesKey] = useState(0);
   const [message, setMessage] = useState("");
   const [muted, setMuted] = useState(false);
-  const [full, setFull] = useState(false);
   const [recording, setRecording] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const frame = useStage(stageRef);
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -168,7 +169,7 @@ export function Evolution() {
       session.pick(event.clientX - box.left, event.clientY - box.top);
     };
     const wheel = (event: WheelEvent) => {
-      if (!touched.current && !event.ctrlKey && !full) return;
+      if (!touched.current && !event.ctrlKey && !frame.immersed) return;
       event.preventDefault();
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) session.pan(-event.deltaX);
       else session.zoom(Math.exp(-event.deltaY * 0.0016));
@@ -190,20 +191,8 @@ export function Evolution() {
       host.removeEventListener("wheel", wheel);
       document.removeEventListener("pointerdown", outside);
     };
-  }, [session, full]);
+  }, [session, frame.immersed]);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === stageRef.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void stageRef.current?.requestFullscreen().catch(() => setFull(true));
-  };
 
   const ready = session !== null && view !== null && view.ready;
   const { race = null, training = null } = view ?? {};
@@ -215,7 +204,6 @@ export function Evolution() {
     if (event.key === "Escape") {
       if (open) setOpen(null);
       else if (side) setSide(null);
-      else if (full && !document.fullscreenElement) setFull(false);
       else session.select(-1);
       return;
     }
@@ -315,6 +303,7 @@ export function Evolution() {
   return (
     <div
       ref={stageRef}
+      data-stage=""
       role="application"
       aria-label="진화 실험실. 스페이스로 멈추고, 숫자 1부터 4로 배속을 바꾸고, N으로 다음 세대로 가요."
       tabIndex={0}
@@ -323,11 +312,11 @@ export function Evolution() {
         if (!muted) synthRef.current?.unlock();
       }}
       className={cn(
-        "relative flex h-[min(740px,calc(100svh-88px))] min-h-[540px] flex-col overflow-hidden rounded-panel border border-line bg-white text-ink [&:fullscreen]:h-full [&:fullscreen]:rounded-none max-md:h-[min(700px,calc(100svh-110px))]",
-        full && "fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        "relative flex flex-col overflow-hidden rounded-panel border border-line bg-white text-ink",
       )}
     >
       <header className="flex items-center gap-2 border-b border-line py-1 pl-3.5 pr-1.5">
+        <LeaveButton className="-ml-2" />
         <p className="text-[15px] font-extrabold tracking-[0.08em] max-sm:hidden">EVOLUTION</p>
         <p className="min-w-0 flex-1 truncate text-sm leading-tight sm:ml-3">
           {view && (
@@ -362,9 +351,7 @@ export function Evolution() {
           <span className="max-sm:hidden [&>button:hover]:bg-[#171923]/[0.07]">
             <SoundToggle muted={muted} onChange={setMuted} />
           </span>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull}>
-            {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-          </IconButton>
+          <FullButton stage={frame} />
         </div>
       </header>
 

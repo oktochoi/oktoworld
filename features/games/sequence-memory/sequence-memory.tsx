@@ -2,13 +2,15 @@
 
 import { ArrowRight, Download } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ShareButton } from "@/components/content/share-button";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { Button } from "@/components/ui/button";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import { recordScore } from "@/lib/record-score";
 import { cn } from "@/lib/utils";
+import { keep, readKept } from "../keep";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { drawConstellation } from "./constellation-image";
 import {
   MAX_CHANCES,
@@ -82,7 +84,9 @@ export function SequenceMemory() {
   const [stars, setStars] = useState<readonly Star[]>(FIRST_SKY);
   const [best, setBest] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [before, setBefore] = useState(0);
   const boardRef = useRef<HTMLDivElement>(null);
+  const frame = useStage(boardRef);
   const synthRef = useRef<Synth | null>(null);
   const controllerRef = useRef<ReturnType<
     typeof createSequenceController
@@ -90,6 +94,10 @@ export function SequenceMemory() {
 
   useEffect(() => {
     setState(initialState);
+    const kept = readKept("sequence-memory", { best: 0, muted: false });
+    setBest(kept.best);
+    setBefore(kept.best);
+    setMuted(kept.muted);
     const synth = createSynth();
     const controller = createSequenceController({
       random: Math.random,
@@ -123,10 +131,14 @@ export function SequenceMemory() {
   useEffect(() => {
     synthRef.current?.setMuted(muted);
   }, [muted]);
+  useEffect(() => {
+    if (best > 0 || muted) keep("sequence-memory", { best, muted });
+  }, [best, muted]);
 
   const { phase, level, sequence, progress, lit, missed, chances, score } =
     state;
   const over = phase === "over";
+  useImmersion(phase !== "idle" && phase !== "paused" && !over, useCallback(() => controllerRef.current?.interrupt(), []));
   const text = message(state);
 
   /** 지금 화면에 그릴 선이 지나는 별. */
@@ -143,20 +155,19 @@ export function SequenceMemory() {
 
   const start = () => {
     synthRef.current?.unlock();
+    setBefore(best);
     // 시작 버튼이 사라져도 키보드 위치를 판 안에 남긴다.
     boardRef.current?.focus({ preventScroll: true });
-    boardRef.current?.scrollIntoView({ block: "nearest" });
     controllerRef.current?.start();
   };
 
   return (
-    <div>
       <div
         ref={boardRef}
         tabIndex={-1}
         role="group"
         aria-label="별자리 판"
-        className="on-dark relative overflow-hidden rounded-panel bg-ink text-paper outline-none"
+        className="on-dark relative flex flex-col overflow-y-auto overflow-x-hidden rounded-panel bg-ink text-paper outline-none"
         onKeyDown={(event) => {
           if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) {
             return;
@@ -185,11 +196,15 @@ export function SequenceMemory() {
           ))}
         </svg>
 
-        <div className="relative flex items-center justify-between py-2 pl-5 pr-2">
+        <div aria-hidden="true" className={cn("sky-veil pointer-events-none absolute inset-0 transition-opacity duration-500", phase === "correct" || over ? "opacity-100" : "opacity-60")} />
+        {phase === "correct" && <span key={level} aria-hidden="true" className="sky-shoot pointer-events-none absolute left-[12%] top-[14%]" />}
+
+        <div className="relative flex shrink-0 items-center justify-between py-2 pl-3 pr-2">
+          <LeaveButton />
           <div
             role="img"
             aria-label={`남은 기회 ${chances}번`}
-            className="flex gap-1.5"
+            className="mr-auto flex gap-1.5 pl-2"
           >
             {Array.from({ length: MAX_CHANCES }, (_, index) => (
               <svg key={index} viewBox="0 0 24 24" className="size-[18px]">
@@ -200,12 +215,13 @@ export function SequenceMemory() {
               </svg>
             ))}
           </div>
-          <div className="flex items-center gap-3 tabular-nums">
+          <div className="flex items-center gap-2 tabular-nums">
             {best > 0 && (
               <span className="text-sm text-paper/80">최고 레벨 {best}</span>
             )}
             {level > 0 && <span className="font-bold">레벨 {level}</span>}
             <SoundToggle muted={muted} onChange={setMuted} />
+            <FullButton stage={frame} />
           </div>
         </div>
 
@@ -222,7 +238,7 @@ export function SequenceMemory() {
           {phase === "showing" && lit !== null && `${lit + 1}번`}
         </p>
 
-        <div className="relative mx-auto aspect-square w-full max-w-[400px]">
+        <div className={cn("relative mx-auto aspect-square w-full shrink-0", frame.immersed ? "my-auto max-w-[min(620px,calc(100dvh-170px))]" : "max-w-[min(400px,calc(100svh-420px))] min-w-[250px]")}>
           <svg
             viewBox={`0 0 ${SKY_SIZE} ${SKY_SIZE}`}
             aria-hidden="true"
@@ -351,6 +367,8 @@ export function SequenceMemory() {
               stars={stars}
               sequence={sequence}
               score={score}
+              before={before}
+              wrongAt={progress}
               onRestart={start}
             />
           ) : (
@@ -360,7 +378,6 @@ export function SequenceMemory() {
           )}
         </div>
       </div>
-    </div>
   );
 }
 
@@ -368,11 +385,17 @@ function Result({
   stars,
   sequence,
   score,
+  before,
+  wrongAt,
   onRestart,
 }: {
   stars: readonly Star[];
   sequence: readonly number[];
   score: number;
+  /** 이 판을 시작하기 전의 최고 레벨. */
+  before: number;
+  /** 몇 번째 별에서 틀렸는가. 0부터 센다. */
+  wrongAt: number;
   onRestart: () => void;
 }) {
   const [failed, setFailed] = useState(false);
@@ -405,7 +428,10 @@ function Result({
   return (
     <>
       <p className="text-center">
-        {summary}. 마지막 순서가 만든 나만의 별자리예요.
+        {summary}. {sequence.length}개 가운데 {wrongAt + 1}번째 별에서 길이 갈렸어요.
+      </p>
+      <p className="-mt-2 text-center text-sm font-semibold text-lime">
+        {score > before && before > 0 ? `지난 최고 레벨 ${before}을 넘었어요!` : score > before ? "첫 기록이에요" : score === before ? "최고 레벨과 같아요. 하나만 더!" : `최고 레벨 ${before}까지 ${before - score}레벨 남았어요`}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="signal" onClick={onRestart}>

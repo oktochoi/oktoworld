@@ -1,10 +1,11 @@
 "use client";
 
-import { Maximize, Minimize, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import { cn } from "@/lib/utils";
+import { FullButton, LeaveButton, useStage } from "../shell";
 import { IconButton, PanelHead, Range, Segments } from "./controls";
 import type { Level } from "./levels";
 import { Play } from "./play";
@@ -27,7 +28,6 @@ export function MazeGame() {
   const [settings, setSettings] = useState<Settings>(DEFAULT);
   const [synth, setSynth] = useState<Synth | null>(null);
   const [options, setOptions] = useState(false);
-  const [full, setFull] = useState(false);
   const [message, setMessage] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   /** 만든 미로를 풀거나 경주시키는 중. */
@@ -64,35 +64,26 @@ export function MazeGame() {
     timer.current = window.setTimeout(() => setMessage(""), 4000);
   }, []);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === rootRef.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void rootRef.current?.requestFullscreen().catch(() => setFull(true));
-  };
+  const stage = useStage(rootRef);
 
   return (
     <div
       ref={rootRef}
+      data-stage=""
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
         setOptions(!options);
       }}
       className={cn(
-        "on-dark relative flex h-[min(760px,calc(100svh-88px))] min-h-[560px] flex-col overflow-hidden rounded-panel bg-[#080B14] text-[#F2F5FF] [&:fullscreen]:h-full [&:fullscreen]:rounded-none max-md:h-[min(720px,calc(100svh-96px))]",
+        "on-dark relative flex flex-col overflow-hidden rounded-panel bg-[#080B14] text-[#F2F5FF]",
         // 좁은 화면의 경주는 판을 크게 두고 길이를 내용에 맞춘다.
-        tab === "race" && !full && "max-md:h-auto",
-        full && "overflow-y-auto fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        tab === "race" && !stage.immersed && "max-md:h-auto",
+        stage.immersed && "overflow-y-auto",
       )}
     >
       <header className="flex flex-wrap items-center border-b border-white/10 pl-3.5 pr-1.5">
+        <LeaveButton className="-ml-2 mr-0.5" />
         <p className="mr-4 text-[15px] font-extrabold tracking-[0.12em]">MAZE</p>
         <nav aria-label="놀이 방식" className="flex max-md:order-last max-md:-mx-1.5 max-md:w-[calc(100%+12px)] max-md:border-t max-md:border-white/10">
           {TABS.map(({ id, label }) => (
@@ -106,9 +97,7 @@ export function MazeGame() {
           <IconButton label="설정" aria-expanded={options} onClick={() => setOptions(!options)}>
             <Settings2 aria-hidden="true" />
           </IconButton>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull}>
-            {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-          </IconButton>
+          <FullButton stage={stage} />
         </div>
       </header>
       {tab === "race" ? (

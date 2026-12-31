@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Download, DoorOpen, Heart, Home, Maximize, Minimize, Pause, Play, Plane, RotateCcw, Settings2, ShieldCheck, Upload, Wallet, Zap } from "lucide-react";
+import { BookOpen, Download, DoorOpen, Heart, Home, Pause, Play, Plane, RotateCcw, Settings2, ShieldCheck, Upload, Wallet, Zap } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { newCareer, type Career, type Settled } from "@/engines/airport/career";
@@ -10,6 +10,7 @@ import { shiftLength, type Shift } from "@/engines/airport/shift";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import { cn } from "@/lib/utils";
 import { IconButton } from "../controls";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { Dex, Office, Slip } from "./office";
 import { Button, RuleRow, Rules, Sheet, focusHere, type Thumb } from "./pieces";
 import { DEFAULT, fromFile, read, toFile, write, type Settings } from "./records";
@@ -59,7 +60,6 @@ export function AirportSecurity() {
   const [named, setNamed] = useState<{ key: number; name: string } | null>(null);
   const [note, setNote] = useState<{ text: string; at: number } | null>(null);
   const [notice, setNotice] = useState("");
-  const [full, setFull] = useState(false);
   const [, redraw] = useState(0);
   const bind = useCallback((name: string) => (node: HTMLElement | null) => void (hud.current[name] = node), []);
   const spot = useCallback((name: "hall" | "close" | "scan") => (node: HTMLElement | null) => void (spots.current[name] = node), []);
@@ -173,8 +173,6 @@ export function AirportSecurity() {
   };
   const start = (next: Career) => {
     session.current?.unlock();
-    // 낮은 화면에서도 계기판과 판정 단추가 함께 보이게 맞춘다
-    root.current?.scrollIntoView({ block: "start" });
     setCareer(next);
     write({ career: next });
     setSheet("");
@@ -252,16 +250,10 @@ export function AirportSecurity() {
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
   }, [screen, sheet, paused, stop]);
-  useEffect(() => {
-    const onChange = () => document.fullscreenEnabled && setFull(document.fullscreenElement === root.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.current?.requestFullscreen().catch(() => setFull(true));
-  };
+  const stage = useStage(root);
+  useImmersion(screen !== "title", useCallback(() => {
+    if (session.current?.mode === "work") stop(true);
+  }, [stop]));
   const load = async (file: File | undefined) => {
     if (!file) return;
     const next = file.size < 200_000 ? fromFile(await file.text()) : null;
@@ -282,12 +274,14 @@ export function AirportSecurity() {
   return (
     <div
       ref={root}
+      data-stage=""
       tabIndex={-1}
       role="application"
       aria-label="공항 보안검색대"
-      className={cn("relative flex scroll-mt-3 h-[min(800px,calc(100svh-88px))] min-h-[600px] select-none flex-col overflow-hidden rounded-panel bg-[#EAF0F5] text-[#182D4A] outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none", full && "fixed inset-0 z-50 !h-[100dvh] rounded-none")}
+      className={cn("relative flex select-none flex-col overflow-hidden rounded-panel bg-[#EAF0F5] text-[#182D4A] outline-none")}
     >
       <header className="on-dark relative z-20 flex shrink-0 items-center gap-3 bg-[#182D4A] pl-3 pr-1 text-white">
+        <LeaveButton className="-ml-2.5 mr-0.5" />
         <p className="flex items-center gap-1.5 text-[14px] font-black tracking-tight">
           <span className="flex size-7 items-center justify-center rounded-full bg-[#326BEE]"><Plane className="size-4 -rotate-45 fill-white" aria-hidden="true" /></span>
           <span className="hidden lg:inline">OKTO INTERNATIONAL</span>
@@ -309,7 +303,7 @@ export function AirportSecurity() {
           {shift && !paused && <IconButton label="잠시 멈추기" onClick={() => stop(true)}><Pause aria-hidden="true" /></IconButton>}
           <SoundToggle muted={settings.muted} onChange={(muted) => change({ muted })} />
           <IconButton label="설정" aria-expanded={sheet === "settings"} onClick={() => open("settings")} className="max-[380px]:hidden"><Settings2 aria-hidden="true" /></IconButton>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull} className="max-sm:hidden">{full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}</IconButton>
+          <FullButton stage={stage} className="max-sm:hidden" />
         </div>
       </header>
       {shift && (

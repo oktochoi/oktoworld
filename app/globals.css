@@ -24,6 +24,7 @@
   }
 
   body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     @apply bg-background font-sans text-foreground antialiased;
     font-size: 16px;
     line-height: 1.65;
@@ -80,6 +81,56 @@
   }
 }
 
+/* 체험을 감싸는 틀. 놀기 전에는 시작 단추까지 첫 화면에 들어오고, 놀이를 시작하면 화면을 꽉 채운다. */
+.game-shell > [data-stage] {
+  height: clamp(440px, calc(100svh - 268px), 760px);
+}
+@media (min-width: 768px) {
+  .game-shell > [data-stage] {
+    height: clamp(440px, calc(100svh - 212px), 760px);
+  }
+}
+@media (max-height: 480px) {
+  .game-shell > [data-stage] {
+    height: calc(100svh - 12px);
+    min-height: 300px;
+  }
+}
+.game-shell[data-immersed] {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #0b0d14;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.game-shell[data-immersed] > * {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.game-shell > :fullscreen {
+  height: 100%;
+  border-radius: 0;
+}
+html[data-immersed] {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game-shell[data-immersed] {
+    animation: shell-in 200ms ease-out;
+  }
+}
+@keyframes shell-in {
+  from {
+    opacity: 0.4;
+  }
+}
+
 /* 긴 수식은 화면을 넘기지 않고 수식만 옆으로 민다. 클래스가 빌드 때 생겨서 레이어 밖에 둔다. */
 /* 브라우저의 MathML은 columnalign과 mathvariant="bold"를 모른다. 줄 맞춘 식과 벡터 글자를 여기서 그린다. */
 .katex mtable[columnalign^="right left"] > mtr > mtd {
@@ -108,6 +159,38 @@
 }
 
 /* 별자리 기억 */
+.sky-veil {
+  background:
+    radial-gradient(60% 45% at 22% 24%, rgb(94 74 190 / 0.5), transparent 70%),
+    radial-gradient(55% 50% at 82% 72%, rgb(38 98 170 / 0.45), transparent 70%),
+    linear-gradient(115deg, transparent 34%, rgb(150 140 220 / 0.14) 48%, transparent 64%);
+}
+.sky-shoot {
+  width: 150px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95));
+  opacity: 0;
+  animation: sky-shoot 720ms ease-out;
+}
+@keyframes sky-shoot {
+  0% {
+    opacity: 0;
+    transform: rotate(18deg) translateX(-60px);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(18deg) translateX(620px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-shoot {
+    animation: none;
+  }
+}
 .star-line {
   stroke-dasharray: 1;
   animation: star-draw 240ms ease-out both;

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, DoorClosed, Maximize, Minimize, Pause, Play, Settings2, TriangleAlert, Unplug, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, DoorClosed, Pause, Play, Settings2, TriangleAlert, Unplug, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -9,6 +9,7 @@ import { LEVELS, LEVEL_IDS, type Level } from "@/engines/night/levels";
 import { label, type Event, type Shift } from "@/engines/night/shift";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, Range, Segments } from "../controls";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { Button, Codex, Manual, ReportSheet } from "./panels";
 import { DEFAULT, challengeUrl, daySeed, read, readChallenge, saveSettings, today, type Challenge, type Saved, type Settings } from "./records";
 import { createSession, type Phase, type Result, type Session } from "./session";
@@ -49,7 +50,6 @@ export function NightShift() {
   const [lines, setLines] = useState<Line[]>([]);
   const [notice, setNotice] = useState<{ text: string; tone: Line["tone"] } | null>(null);
   const [trouble, setTrouble] = useState(false);
-  const [full, setFull] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [message, setMessage] = useState("");
   const counter = useRef(0);
@@ -217,18 +217,8 @@ export function NightShift() {
     return () => window.removeEventListener("keydown", down);
   }, [sheet, openKinds]);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === root.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.current?.requestFullscreen().catch(() => setFull(true));
-  };
+  const stage = useStage(root);
+  useImmersion(phase === "loading" || phase === "playing", useCallback(() => session.current?.pause(), []));
   const share = async () => {
     if (!result) return;
     try {
@@ -251,16 +241,16 @@ export function NightShift() {
   return (
     <div
       ref={root}
+      data-stage=""
       tabIndex={-1}
       role="application"
       aria-label="NIGHT SHIFT 관제실"
       className={cn(
-        "on-dark relative flex select-none flex-col overflow-hidden rounded-panel bg-[#0A0E11] text-[#B8C7BE] outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none",
-        "h-[min(760px,calc(100svh-88px))] min-h-[560px] landscape:max-lg:min-h-[320px] lg:h-[min(640px,calc(100svh-88px))]",
-        full && "fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        "on-dark relative flex select-none flex-col overflow-hidden rounded-panel bg-[#0A0E11] text-[#B8C7BE] outline-none",
       )}
     >
       <header className="relative z-10 flex items-center border-b border-white/10 pl-4 pr-1.5">
+        <LeaveButton className="-ml-2.5 mr-0.5" />
         <p className={cn("whitespace-nowrap text-[15px] font-black tracking-[0.04em] text-[#F0F6F2]", on && "mr-3 max-sm:hidden")}>NIGHT SHIFT</p>
         {on && shift && (
           <p className="whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#F0F6F2]">
@@ -279,9 +269,7 @@ export function NightShift() {
           <IconButton label="설정" aria-expanded={sheet === "settings"} onClick={() => setSheet(sheet === "settings" ? "none" : "settings")}>
             <Settings2 aria-hidden="true" />
           </IconButton>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull}>
-            {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-          </IconButton>
+          <FullButton stage={stage} />
         </div>
       </header>
 

@@ -2,13 +2,15 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ShareButton } from "@/components/content/share-button";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { Button } from "@/components/ui/button";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import { recordScore } from "@/lib/record-score";
+import { keep, readKept } from "@/features/games/keep";
+import { LeaveButton, useImmersion } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
 import { createReactionController, type ReactionState } from "./controller";
 import { summarize } from "./report";
@@ -75,8 +77,15 @@ export function ReactionTime() {
   > | null>(null);
   /** 이미 처리한 누르기에서 뒤따라오는 click을 무시한다. */
   const pressHandled = useRef(false);
+  /** 이 브라우저에서 가장 빨랐던 평균. 0이면 아직 없다. */
+  const [best, setBest] = useState(0);
+  const loaded = useRef(false);
+  useImmersion(state.phase === "waiting", useCallback(() => controllerRef.current?.interrupt(), []));
 
   useEffect(() => {
+    const kept = readKept("reaction-time", { best: 0, muted: false });
+    setBest(kept.best);
+    setMuted(kept.muted);
     const synth = createSynth();
     const controller = createReactionController({
       now: () => performance.now(),
@@ -119,12 +128,17 @@ export function ReactionTime() {
 
   useEffect(() => {
     synthRef.current?.setMuted(muted);
+    if (loaded.current) keep("reaction-time", { ...readKept("reaction-time", { best: 0, muted: false }), muted });
+    loaded.current = true;
   }, [muted]);
 
   const complete = records.length >= ROUNDS;
   useEffect(() => {
     if (!complete) return;
-    recordScore("reaction-time", summarize(records).average);
+    const { average } = summarize(records);
+    recordScore("reaction-time", average);
+    const kept = readKept("reaction-time", { best: 0, muted: false });
+    if (!kept.best || average < kept.best) keep("reaction-time", { ...kept, best: average });
     const timer = setTimeout(() => setShowReport(true), REPORT_DELAY_MS);
     return () => clearTimeout(timer);
   }, [complete, records]);
@@ -138,6 +152,7 @@ export function ReactionTime() {
   const restart = () => {
     flushSync(() => {
       setRecords([]);
+      setBest(readKept("reaction-time", { best: 0 }).best);
       setShowReport(false);
     });
     stageRef.current?.focus({ preventScroll: true });
@@ -145,7 +160,7 @@ export function ReactionTime() {
     controllerRef.current?.press();
   };
 
-  if (showReport) return <Report records={records} onRestart={restart} />;
+  if (showReport) return <Report records={records} before={best} onRestart={restart} />;
 
   const { phase } = state;
   const measuring = phase === "waiting" || phase === "signal";
@@ -155,7 +170,7 @@ export function ReactionTime() {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-panel",
+        "relative overflow-hidden rounded-panel [[data-immersed]>&>button]:h-full",
         STAGE[phase],
         phase !== "signal" && phase !== "early" && "on-dark",
       )}
@@ -163,7 +178,7 @@ export function ReactionTime() {
       <button
         ref={stageRef}
         type="button"
-        className="flex h-[440px] w-full touch-manipulation select-none flex-col items-center rounded-panel px-5 pt-16 text-center focus-visible:outline-offset-[-6px]"
+        className="flex h-[min(440px,calc(100svh-268px))] min-h-[340px] w-full touch-manipulation select-none flex-col items-center rounded-panel px-5 pt-16 text-center focus-visible:outline-offset-[-6px]"
         onPointerDown={(event) => {
           pressHandled.current = false;
           // 시작은 click으로 받아 스크롤하려던 터치를 누르기로 세지 않는다.
@@ -253,7 +268,7 @@ export function ReactionTime() {
 
       <ol
         aria-label="측정 기록"
-        className="pointer-events-none absolute left-5 top-4 flex gap-1.5"
+        className="pointer-events-none absolute left-3 top-2 flex items-center gap-1.5"
       >
         {Array.from({ length: ROUNDS }, (_, index) => (
           <li
@@ -272,7 +287,8 @@ export function ReactionTime() {
           </li>
         ))}
       </ol>
-      <div className="absolute right-2 top-2">
+      <div className="absolute right-2 top-2 flex">
+        <LeaveButton />
         <SoundToggle muted={muted} onChange={setMuted} />
       </div>
       <p role="status" className="sr-only">
@@ -284,9 +300,12 @@ export function ReactionTime() {
 
 function Report({
   records,
+  before,
   onRestart,
 }: {
   records: number[];
+  /** 지금까지 가장 빨랐던 평균. */
+  before: number;
   onRestart: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -303,7 +322,7 @@ function Report({
   for (let tick = min; tick <= max; tick += step) ticks.push(tick);
 
   return (
-    <div className="on-dark rounded-panel bg-blue px-5 py-7 text-white md:px-10 md:py-9">
+    <div className="on-dark flex flex-col justify-center overflow-y-auto rounded-panel bg-blue px-5 py-7 text-white md:px-10 md:py-9 [[data-immersed]>&]:md:px-[max(40px,calc(50vw-420px))]">
       <h2 ref={headingRef} tabIndex={-1} className="outline-none">
         <span className="block font-semibold">다섯 번 평균</span>
         <span className="block text-[64px] font-extrabold leading-none md:text-[80px]">
@@ -312,7 +331,10 @@ function Report({
       </h2>
       <p className="mt-3 max-w-[36em] md:text-lg">
         시속 100km로 달리는 차가 {report.carMeters.toFixed(1)}m를 가는
-        시간입니다.
+        시간이에요.
+      </p>
+      <p className="mt-1 font-semibold text-lime">
+        {!before ? "첫 기록이에요. 이제 이 숫자를 줄여 볼까요?" : average < Math.round(before) ? `지난 최고 ${Math.round(before)}ms보다 ${Math.round(before) - average}ms 빨라졌어요` : `내 최고 기록 ${Math.round(before)}ms까지 ${average - Math.round(before)}ms 남았어요`}
       </p>
 
       <div className="relative mx-3 mb-12 mt-14 h-10 border-b-2 border-white/60">
@@ -374,6 +396,7 @@ function Report({
           variant="onDark"
           text={`반응속도 테스트 다섯 번 평균 ${average}ms, 가장 빠를 때 ${Math.round(report.fastest)}ms.`}
         />
+        <LeaveButton />
         <Link
           href="/articles/browser-timing"
           className="group flex min-h-11 items-center gap-2 font-semibold md:ml-auto"

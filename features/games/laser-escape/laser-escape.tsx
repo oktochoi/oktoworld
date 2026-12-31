@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, Hand, Home, Maximize, Minimize, Pause, PersonStanding, Play, RotateCcw, Settings2, SkipForward } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Hand, Home, Pause, PersonStanding, Play, RotateCcw, Settings2, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -9,6 +9,7 @@ import { LIVES, type Game } from "@/engines/laser/game";
 import { ITEMS, ITEM_IDS } from "@/engines/laser/items";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, TextButton } from "../controls";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { GLYPH } from "./draw/orbs";
 import type { Pad } from "./input";
 import { ErrorPanel, Loading, Menu, Options, RankingPanel, ResultPanel, SetupPanel, TurnPanel, levelName } from "./panels";
@@ -46,7 +47,6 @@ export function LaserEscape() {
   const [banner, setBanner] = useState<{ title: string; note: string; at: number } | null>(null);
   const [keys, setKeys] = useState(false);
   const [options, setOptions] = useState(false);
-  const [full, setFull] = useState(false);
   const [touch, setTouch] = useState(false);
   const bind = (name: string) => (node: HTMLElement | null) => {
     hud.current[name] = node;
@@ -186,34 +186,25 @@ export function LaserEscape() {
     };
   }, [phase, options, error, keys, resume, again]);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === root.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.current?.requestFullscreen().catch(() => setFull(true));
-  };
+  const frame = useStage(root);
+  useImmersion(["loading", "setup", "count", "play"].includes(phase), useCallback(() => session.current?.pause(), []));
 
   const running = !error && (phase === "play" || phase === "pause" || phase === "count");
   const name = party.players[party.turn]?.name;
   return (
     <div
       ref={root}
+      data-stage=""
       tabIndex={-1}
       role="application"
       aria-label="LASER ESCAPE 보안 구역"
       data-phase={error ? "error" : phase}
       className={cn(
-        "on-dark relative flex h-[min(800px,calc(100svh-88px))] min-h-[560px] select-none flex-col overflow-hidden rounded-panel bg-[#070B14] text-white outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none",
-        full && "fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        "on-dark relative flex select-none flex-col overflow-hidden rounded-panel bg-[#070B14] text-white outline-none",
       )}
     >
       <header className="relative z-20 flex items-center border-b border-white/10 bg-[#0B1120] pl-4 pr-1.5">
+        <LeaveButton className="-ml-2.5 mr-0.5" />
         <p className="text-[15px] font-black tracking-[0.02em]">
           LASER <span className="text-[#D9FF72]">ESCAPE</span>
         </p>
@@ -234,9 +225,7 @@ export function LaserEscape() {
           >
             <Settings2 aria-hidden="true" />
           </IconButton>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull}>
-            {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-          </IconButton>
+          <FullButton stage={frame} />
         </div>
       </header>
 

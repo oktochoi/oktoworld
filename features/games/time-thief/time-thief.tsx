@@ -1,6 +1,6 @@
 "use client";
 
-import { Hand, Home, Maximize, Minimize, Pause, Play, RotateCcw, Settings2, Sparkles, Undo2, Wind, X } from "lucide-react";
+import { Hand, Home, Pause, Play, RotateCcw, Settings2, Sparkles, Undo2, Wind, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
@@ -9,6 +9,7 @@ import { E, SLOTS } from "@/engines/heist/state";
 import { ABILITIES, type Ability } from "@/engines/heist/tuning";
 import { cn } from "@/lib/utils";
 import { IconButton, TextButton } from "../controls";
+import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { Menu, OptionsPanel, PerkPanel, PLATE, ResultPanel, TroublePanel, type Page } from "./panels";
 import { DEFAULT, dareLink, empty, read, readDare, write, type Dare, type Saved, type Settings } from "./records";
 import { LINES } from "./scene/thief";
@@ -46,7 +47,6 @@ export function TimeThief() {
   const [recording, setRecording] = useState(false);
   const [options, setOptions] = useState(false);
   const [holding, setHolding] = useState(false);
-  const [full, setFull] = useState(false);
   const [touch, setTouch] = useState(false);
   const [note, setNote] = useState("");
   const [intro, setIntro] = useState(0);
@@ -136,11 +136,7 @@ export function TimeThief() {
     synth.current?.setMuted(after.muted);
     session.current?.apply(after, calmNow());
   };
-  // 시간줄이 판의 맨 아래에 있다. 놀기 시작할 때 판 전체가 화면에 들어오게 맞춘다.
-  const focus = () => {
-    root.current?.focus({ preventScroll: true });
-    root.current?.scrollIntoView({ block: "nearest" });
-  };
+  const focus = () => root.current?.focus({ preventScroll: true });
   const start = useCallback((id: string) => {
     setOptions(false);
     focus();
@@ -218,18 +214,8 @@ export function TimeThief() {
     };
   }, [phase, options, page, saved.last, result, resume, start]);
 
-  useEffect(() => {
-    const onChange = () => {
-      if (document.fullscreenEnabled) setFull(document.fullscreenElement === root.current);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFull = () => {
-    if (!document.fullscreenEnabled) setFull(!full);
-    else if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.current?.requestFullscreen().catch(() => setFull(true));
-  };
+  const frame = useStage(root);
+  useImmersion(phase === "loading" || phase === "play", useCallback(() => session.current?.pause(), []));
   const share = async () => {
     const r = result;
     const run = session.current?.run;
@@ -264,16 +250,17 @@ export function TimeThief() {
   return (
     <div
       ref={root}
+      data-stage=""
       tabIndex={-1}
       role="application"
       aria-label="TIME THIEF 자정의 미술관"
       data-phase={failed ? "error" : phase}
       className={cn(
-        "on-dark relative flex scroll-mb-3 scroll-mt-[68px] h-[min(820px,calc(100svh-88px))] min-h-[560px] select-none flex-col overflow-hidden rounded-panel bg-[#10182B] text-white outline-none [&:fullscreen]:h-full [&:fullscreen]:rounded-none",
-        full && "fixed inset-0 z-50 !h-[100dvh] rounded-none",
+        "on-dark relative flex select-none flex-col overflow-hidden rounded-panel bg-[#10182B] text-white outline-none",
       )}
     >
       <header className="relative z-20 flex items-center border-b border-[#F3C66A]/20 bg-[#10182B] pl-4 pr-1.5">
+        <LeaveButton className="-ml-2.5 mr-0.5" />
         <p className={cn("shrink-0 whitespace-nowrap text-[15px] font-black tracking-[0.02em]", info && live && "max-sm:hidden")}>TIME <span className="text-[#F3C66A]">THIEF</span></p>
         {info && live && <p className="min-w-0 truncate text-sm text-[#CADCFF] sm:ml-3 sm:border-l sm:border-white/20 sm:pl-3">{info.run ? `${info.name} · 태엽 ${info.run.springs}` : `${info.id} ${info.name}`}</p>}
         <div className="ml-auto flex items-center">
@@ -285,7 +272,7 @@ export function TimeThief() {
           )}
           <SoundToggle muted={settings.muted} onChange={(muted) => change({ muted })} />
           <IconButton label="설정" aria-expanded={options} onClick={() => { session.current?.pause(); setOptions(!options); }}><Settings2 aria-hidden="true" /></IconButton>
-          <IconButton label="전체 화면" active={full} onClick={toggleFull}>{full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}</IconButton>
+          <FullButton stage={frame} />
         </div>
       </header>
 
