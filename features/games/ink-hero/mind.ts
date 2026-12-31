@@ -6,7 +6,7 @@ export interface Glance {
   x: number;
   y: number;
 }
-/** 옥토 한 마리의 마음. 물리에 손대지 않고 표정과 눈길, 말랑한 움직임만 정한다. */
+/** 문덕의 마음. 물리에 손대지 않고 표정과 눈길, 말랑한 움직임만 정한다. */
 export class Mind {
   face: Face = { ...FACES.calm };
   mood: Mood = "calm";
@@ -122,7 +122,7 @@ export class Mind {
     this.squash += (stretch - this.squash) * Math.min(1, dt * 3) * (stretch ? 1 : 0);
     this.squash = Math.max(-0.4, Math.min(0.5, this.squash));
     if (scene === "won") {
-      this.hop = Math.abs(Math.sin(this.clock * 6.2)) * 0.42;
+      this.hop = Math.abs(Math.sin(this.clock * 6.2)) * 0.26;
       if (this.hop < 0.05) this.spring += 1.4;
     } else this.hop *= Math.exp(-dt * 12);
     const lean = octo.ground ? -octo.slope * 0.85 : Math.max(-0.5, Math.min(0.5, vx * 0.05));

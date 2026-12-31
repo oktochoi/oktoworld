@@ -93,7 +93,7 @@ export interface Mark {
   note: string;
 }
 export const MARKS: readonly Mark[] = [
-  { id: "first", name: "첫 구조", note: "옥토를 처음으로 구해요" },
+  { id: "first", name: "첫 구조", note: "문덕을 처음으로 구해요" },
   { id: "one", name: "일필휘지", note: "한 획으로 해결해요" },
   { id: "drop", name: "한 방울이면 충분", note: "주어진 잉크의 20% 이하로 해결해요" },
   { id: "aloft", name: "공중 부양", note: "그림이 땅에 한 번도 닿지 않고 이겨요" },
@@ -101,7 +101,7 @@ export const MARKS: readonly Mark[] = [
   { id: "lever", name: "아르키메데스", note: "널에 무게를 얹어 이겨요" },
   { id: "streak", name: "다섯 번 연속", note: "지지 않고 다섯 판을 이겨요" },
   { id: "bounce", name: "통통통", note: "한 판에 고무로 세 번 넘게 튕기고 이겨요" },
-  { id: "still", name: "꼼짝 마", note: "옥토를 제자리에 둔 채 지켜요" },
+  { id: "still", name: "꼼짝 마", note: "문덕을 제자리에 둔 채 지켜요" },
   { id: "odd", name: "이게 되네", note: "열 번 넘게 꺾인 그림으로 이겨요" },
   { id: "circle", name: "컴퍼스 손", note: "원에 아주 가까운 그림을 그려요" },
   { id: "heart", name: "마음을 전해요", note: "하트를 그려요" },

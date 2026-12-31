@@ -321,7 +321,7 @@ export function thorn(c: Ctx, w: number, flip: boolean, time: number) {
   put(c, down(c, 0, 0.2, "#9A5BA8", "#5C3170"), "#3F1F4E", 0.04, () => c.roundRect(-w / 2 - 0.04, 0, w + 0.08, 0.18, 0.09));
   c.restore();
 }
-/** 둥지와 깃발. 옥토가 갈 곳이다. */
+/** 둥지와 깃발. 문덕이 갈 곳이다. */
 export function nest(c: Ctx, time: number, done: boolean) {
   c.strokeStyle = "#6E4826";
   c.lineWidth = 0.055;

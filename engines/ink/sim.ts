@@ -7,7 +7,7 @@ import { INKS, THICK, type InkId } from "./materials.ts";
 import { costOf, massOfStroke, type Stroke } from "./stroke.ts";
 
 export const STEP = 1 / 60;
-/** 옥토의 부딪히는 크기(m). 그림보다 조금 작다. */
+/** 문덕의 부딪히는 크기(m). 그림보다 조금 작다. */
 export const OCTO = 0.42;
 const GRAVITY = 10;
 const WALK = 1.35;
@@ -85,7 +85,7 @@ export interface Stats {
   clash: boolean;
   touched: boolean;
   lever: boolean;
-  /** 옥토가 처음 자리에서 가장 멀어진 거리. */
+  /** 문덕이 처음 자리에서 가장 멀어진 거리. */
   moved: number;
   caught: number;
 }
@@ -681,7 +681,7 @@ export class Sim {
   get cost() {
     return this.strokes.reduce((s, k) => s + costOf(k), 0);
   }
-  /** a에서 b까지 막힘 없이 그을 수 있는가. 벽, 옥토, 물체, 구름, 종이 밖은 막힌 곳이다. */
+  /** a에서 b까지 막힘 없이 그을 수 있는가. 벽, 문덕, 물체, 구름, 종이 밖은 막힌 곳이다. */
   free = (a: P, b: P) => {
     const n = Math.max(1, Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) / 0.08));
     const m = THICK / 2 + 0.01;

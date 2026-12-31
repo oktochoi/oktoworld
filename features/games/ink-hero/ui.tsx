@@ -83,7 +83,7 @@ export function Logo({ className }: { className?: string }) {
     </svg>
   );
 }
-/** 옥토의 초상. 꾸미기 화면과 결과에서 쓴다. */
+/** 문덕의 초상. 꾸미기 화면과 결과에서 쓴다. */
 export function Portrait({ skin, wear, mood = "smile", live, className }: { skin: string; wear: readonly string[]; mood?: keyof typeof FACES; live?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const key = wear.join();

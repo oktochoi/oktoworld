@@ -266,7 +266,7 @@ export function WinPanel({ result: r, note, onNext, onAgain, onReplay, onMap, on
     const timers = Array.from({ length: lit }, (_, i) => setTimeout(() => ding.current(i), 260 + i * 320));
     return () => timers.forEach(clearTimeout);
   }, [lit, r]);
-  const goals = [["옥토를 구했어요", 1], [`잉크 ${task.level.par} 이하`, 2], [specialText(task.level.special), 4]] as const;
+  const goals = [["문덕을 구했어요", 1], [`잉크 ${task.level.par} 이하`, 2], [specialText(task.level.special), 4]] as const;
   const next = following(task);
   return (
     <section aria-label="결과" className={cn(PAPER, "w-full max-w-[420px] p-3 text-center motion-safe:animate-[ink-rise_.3s_ease-out]")}>

@@ -63,7 +63,7 @@ export async function card(view: View, r: Result, link: string, kind: "square" |
   c.fillText(`${r.strokes}획`, w - 62, y + 46);
   c.textAlign = "left";
   c.font = `700 34px ${FONT}`;
-  c.fillText("당신은 선 하나로 옥토를 구할 수 있나요?", 62, h - 82);
+  c.fillText("당신은 선 하나로 문덕을 구할 수 있나요?", 62, h - 82);
   c.font = `600 28px ${FONT}`;
   c.fillText(link.replace(/^https?:\/\//, "").split("?")[0], 62, h - 40);
   return new Promise((done) => canvas.toBlob(done, "image/png"));

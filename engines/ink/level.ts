@@ -65,7 +65,7 @@ export interface Level {
 export const box = (x: number, y: number, w: number, h: number, look: Look = "earth"): Item => ({ t: "land", look, p: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]] });
 export const specialText = (s: Special) =>
   s.k === "strokes" ? (s.n === 1 ? "한 획으로 해결" : `${s.n}획 안에 해결`)
-  : s.k === "still" ? "옥토를 제자리에 지키기"
+  : s.k === "still" ? "문덕을 제자리에 지키기"
   : s.k === "gem" ? "조개 진주 얻기"
   : s.k === "clash" ? "위험한 것끼리 부딪치게 하기"
   : s.k === "aloft" ? "그림이 땅에 닿지 않기"
@@ -74,8 +74,8 @@ export const specialText = (s: Special) =>
   : `잉크 ${s.n} 이하`;
 /** 첫 번째 힌트. 무엇을 보아야 하는지만 말한다. */
 export const STAR_HINT: Record<Level["aim"], string> = {
-  survive: "옥토가 보는 쪽에서 위험이 와요. 무엇이 어디로 움직일지 먼저 지켜보세요",
-  reach: "옥토는 앞으로만 걸어요. 길이 끊기거나 막힌 곳을 찾아보세요",
-  collect: "별이 있는 높이까지 옥토를 보낼 방법을 생각해 보세요",
-  free: "옥토가 보는 것이 새장을 여는 열쇠예요. 무엇을 움직여야 닿을까요",
+  survive: "문덕이 보는 쪽에서 위험이 와요. 무엇이 어디로 움직일지 먼저 지켜보세요",
+  reach: "문덕은 앞으로만 걸어요. 길이 끊기거나 막힌 곳을 찾아보세요",
+  collect: "별이 있는 높이까지 문덕을 보낼 방법을 생각해 보세요",
+  free: "문덕이 보는 것이 새장을 여는 열쇠예요. 무엇을 움직여야 닿을까요",
 };

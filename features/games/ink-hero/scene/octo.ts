@@ -23,21 +23,22 @@ export interface Face {
   shrink: number;
 }
 export type Mood = "calm" | "sleepy" | "spot" | "uneasy" | "panic" | "relief" | "smile" | "cry" | "joy" | "deadpan" | "brace" | "love" | "wow";
-const base: Face = { open: 1, joy: 0, pupil: 1, brow: 0, tilt: 0, mouth: 0.16, curve: 0.5, gape: 0, wave: 0, blush: 0.55, tear: 0, sweat: 0, arms: 0, shrink: 0 };
+/** 평소에는 눈을 반쯤 뜨고 시큰둥하다. 기쁠 때도 크게 웃지 않는다. */
+const base: Face = { open: 0.6, joy: 0, pupil: 1, brow: -0.03, tilt: -0.25, mouth: 0.15, curve: -0.12, gape: 0, wave: 0, blush: 0, tear: 0, sweat: 0, arms: 0, shrink: 0 };
 export const FACES: Record<Mood, Face> = {
   calm: base,
-  sleepy: { ...base, open: 0.38, brow: -0.02, mouth: 0.09, curve: 0.1, blush: 0.7 },
-  spot: { ...base, open: 1.12, pupil: 0.86, brow: 0.12, mouth: 0.08, curve: 0, gape: 0.35 },
-  uneasy: { ...base, open: 0.95, pupil: 0.9, brow: 0.08, tilt: 0.45, mouth: 0.17, curve: -0.25, wave: 0.6, sweat: 0.7 },
-  panic: { ...base, open: 1.25, pupil: 0.62, brow: 0.2, tilt: 0.7, mouth: 0.2, curve: -0.3, gape: 0.9, wave: 0.5, sweat: 1, arms: 0.55 },
-  relief: { ...base, open: 0.5, joy: 0.4, brow: 0.05, tilt: 0.25, mouth: 0.15, curve: 0.6, gape: 0.2, blush: 0.8 },
-  smile: { ...base, joy: 0.45, mouth: 0.2, curve: 0.95, gape: 0.25, blush: 0.9 },
-  cry: { ...base, open: 0.85, pupil: 1.1, brow: 0.06, tilt: 0.8, mouth: 0.19, curve: -0.85, wave: 0.3, tear: 1, blush: 0.9 },
-  joy: { ...base, joy: 1, brow: 0.14, mouth: 0.25, curve: 1, gape: 0.8, blush: 1, arms: 1 },
-  deadpan: { ...base, open: 0.55, pupil: 0.8, brow: -0.05, mouth: 0.17, curve: 0, blush: 0.3 },
-  brace: { ...base, open: 0, brow: -0.02, tilt: 0.35, mouth: 0.16, curve: -0.35, wave: 0.7, sweat: 0.6, shrink: 1 },
-  love: { ...base, open: 1.1, joy: 0.2, pupil: 1.25, brow: 0.12, mouth: 0.22, curve: 1, gape: 0.5, blush: 1.2, arms: 0.6 },
-  wow: { ...base, open: 1.22, pupil: 1.15, brow: 0.18, mouth: 0.13, curve: 0.2, gape: 0.7 },
+  sleepy: { ...base, open: 0.3, brow: -0.05, tilt: 0, mouth: 0.1, curve: 0 },
+  spot: { ...base, open: 0.9, brow: 0.05, tilt: -0.1, mouth: 0.1, curve: 0 },
+  uneasy: { ...base, open: 0.85, pupil: 0.9, brow: 0.04, tilt: 0.3, curve: -0.35, wave: 0.6, sweat: 0.6 },
+  panic: { ...base, open: 1.3, pupil: 0.6, brow: 0.14, tilt: 0.5, mouth: 0.17, curve: -0.4, gape: 0.7, wave: 0.5, sweat: 1, arms: 0.55 },
+  relief: { ...base, open: 0.42, brow: 0, tilt: 0.15, curve: 0.15 },
+  smile: { ...base, open: 0.62, brow: 0.02, tilt: -0.1, mouth: 0.17, curve: 0.5 },
+  cry: { ...base, open: 0.55, brow: 0, tilt: 0.45, mouth: 0.17, curve: -0.8, tear: 0.55 },
+  joy: { ...base, open: 0.7, joy: 0.35, brow: 0.08, tilt: -0.05, mouth: 0.2, curve: 0.8, gape: 0.3, arms: 1 },
+  deadpan: { ...base, open: 0.42, brow: -0.06, tilt: 0, curve: 0 },
+  brace: { ...base, open: 0, brow: -0.06, tilt: -0.5, curve: -0.35, wave: 0.7, sweat: 0.6, shrink: 1 },
+  love: { ...base, open: 0.8, brow: 0.08, tilt: 0, mouth: 0.17, curve: 0.6, blush: 0.5, arms: 0.3 },
+  wow: { ...base, open: 1.2, brow: 0.12, tilt: 0, mouth: 0.1, curve: 0, gape: 0.5 },
 };
 export const mix = (a: Face, b: Face, t: number) => {
   const out = { ...a };
@@ -54,11 +55,11 @@ export interface Skin {
   blush: string;
 }
 export const SKINS: Record<string, Skin> = {
-  coral: { name: "산호", light: "#FFC3C0", body: "#FF8C92", deep: "#E4687A", line: "#9C3D56", blush: "#F2536F" },
-  mint: { name: "박하", light: "#C9F5E4", body: "#7FDCC2", deep: "#4DB59F", line: "#1F6B63", blush: "#F48AA0" },
-  plum: { name: "자두", light: "#DCC6FF", body: "#AE8BF0", deep: "#7F5BC9", line: "#4A2F87", blush: "#F27BB5" },
-  honey: { name: "꿀", light: "#FFE9AE", body: "#FFC24F", deep: "#E8942F", line: "#8F4F16", blush: "#F47A5A" },
-  sea: { name: "바다", light: "#BFE6FF", body: "#69B8F2", deep: "#3B86CC", line: "#1F4C86", blush: "#F58CA8" },
+  coral: { name: "산호", light: "#E89B7B", body: "#C4583F", deep: "#8B3329", line: "#46191B", blush: "#8F2A2A" },
+  mint: { name: "박하", light: "#A6D9C5", body: "#4FA58C", deep: "#2C7364", line: "#113C38", blush: "#C96A6A" },
+  plum: { name: "자두", light: "#B8A0DA", body: "#7C5CAF", deep: "#513A80", line: "#29194B", blush: "#C0568F" },
+  honey: { name: "꿀", light: "#F2CE84", body: "#D8973A", deep: "#A1621E", line: "#522E0D", blush: "#C4532F" },
+  sea: { name: "바다", light: "#9AC4E5", body: "#4683B6", deep: "#2A5888", line: "#132E4C", blush: "#C26A88" },
   /** 그림으로만 찾는 숨은 색. */
   paper: { name: "도화지", light: "#FFFFFF", body: "#F6F1E4", deep: "#D8CDB8", line: "#263553", blush: "#FF9EA3" },
 };
@@ -90,12 +91,13 @@ export interface Pose {
 type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 
-/** 다리 하나. 뿌리에서 통통하게 나와 끝이 말린다. */
+/** 다리 하나. 뿌리에서 가늘게 나와 끝이 말리고, 앞다리에는 빨판이 보인다. */
 function leg(c: Ctx, x: number, y: number, bend: number, long: number, wide: number, skin: Skin, back: boolean, curl: number) {
   const [ex, ey] = [x + bend * long, y + long * (0.55 + Math.abs(bend) * 0.05)];
   const path = new Path2D();
   path.moveTo(x, y - wide * 0.4);
-  path.bezierCurveTo(x + bend * long * 0.15, y + long * 0.45, ex - curl * wide * 0.5, ey + wide * 0.15, ex + curl * wide * 0.55, ey - wide * 0.12);
+  const [ax, ay, bx, by, tx, ty] = [x + bend * long * 0.15, y + long * 0.45, ex - curl * wide * 0.5, ey + wide * 0.15, ex + curl * wide * 0.8, ey - wide * 0.2];
+  path.bezierCurveTo(ax, ay, bx, by, tx, ty);
   c.lineCap = "round";
   c.strokeStyle = skin.line;
   c.lineWidth = wide + 0.09;
@@ -104,19 +106,19 @@ function leg(c: Ctx, x: number, y: number, bend: number, long: number, wide: num
   c.lineWidth = wide;
   c.stroke(path);
   if (!back) {
-    c.save();
-    c.globalAlpha = 0.45;
-    c.translate(-wide * 0.12, -wide * 0.16);
-    c.strokeStyle = skin.light;
-    c.lineWidth = wide * 0.3;
-    c.stroke(path);
-    c.restore();
+    c.fillStyle = skin.light;
+    for (const t of [0.5, 0.7, 0.88]) {
+      const u = 1 - t;
+      c.beginPath();
+      c.arc(u * u * u * x + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * tx + curl * wide * 0.18, u * u * u * (y - wide * 0.4) + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * ty + wide * 0.12, wide * (0.2 - t * 0.06), 0, TAU);
+      c.fill();
+    }
   }
 }
 /** 흔드는 팔. 안쪽에 빨판이 보인다. */
 function arm(c: Ctx, side: number, up: number, time: number, skin: Skin, float: number) {
   const wave = Math.sin(time * 9 + side) * 0.14 * up;
-  const [x, y] = [side * 0.68, 0.36];
+  const [x, y] = [side * 0.5, 0.3];
   const lift = Math.max(up, float * 0.8);
   const [mx, my] = [side * (1.0 + 0.12 * lift), 0.42 - lift * 0.42 + wave];
   const [ex, ey] = [side * (1.02 + 0.22 * lift + wave), 0.62 - lift * 1.3 + wave * 0.5];
@@ -125,10 +127,10 @@ function arm(c: Ctx, side: number, up: number, time: number, skin: Skin, float: 
   path.quadraticCurveTo(mx, my, ex, ey);
   c.lineCap = "round";
   c.strokeStyle = skin.line;
-  c.lineWidth = 0.35;
+  c.lineWidth = 0.27;
   c.stroke(path);
   c.strokeStyle = skin.body;
-  c.lineWidth = 0.26;
+  c.lineWidth = 0.19;
   c.stroke(path);
   if (lift > 0.3) {
     c.fillStyle = skin.light;
@@ -142,10 +144,12 @@ function arm(c: Ctx, side: number, up: number, time: number, skin: Skin, float: 
 }
 function headPath(c: Ctx) {
   c.beginPath();
-  c.moveTo(-0.78, 0.3);
-  c.bezierCurveTo(-1.02, -0.02, -1.0, -1.04, 0, -1.06);
-  c.bezierCurveTo(1.0, -1.04, 1.02, -0.02, 0.78, 0.3);
-  c.bezierCurveTo(0.6, 0.56, -0.6, 0.56, -0.78, 0.3);
+  c.moveTo(-0.56, 0.3);
+  c.bezierCurveTo(-0.66, 0.06, -0.98, -0.18, -0.94, -0.6);
+  c.bezierCurveTo(-0.9, -1.0, -0.46, -1.2, 0.02, -1.19);
+  c.bezierCurveTo(0.54, -1.18, 0.94, -0.94, 0.93, -0.54);
+  c.bezierCurveTo(0.92, -0.18, 0.66, 0.06, 0.56, 0.3);
+  c.bezierCurveTo(0.44, 0.52, -0.44, 0.52, -0.56, 0.3);
   c.closePath();
 }
 export function star(c: Ctx, x: number, y: number, r: number, turn = 0, points = 5, inner = 0.5) {
@@ -156,6 +160,17 @@ export function star(c: Ctx, x: number, y: number, r: number, turn = 0, points =
     c.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
   }
   c.closePath();
+}
+
+/** 머리가 넓고 몸이 잘록해서 모자는 크게 올려 쓰고, 앞에 걸치는 옷은 좁혀 입는다. */
+function dress(c: Ctx, w: Wear, p: Pose, layer: "back" | "front") {
+  c.save();
+  if (w.hat) {
+    c.translate(0, -0.08);
+    c.scale(1.2, 1.12);
+  } else if (w.kind === "body" && layer === "front") c.scale(0.76, 1);
+  wear(c, w.id, p, layer);
+  c.restore();
 }
 
 export function drawOcto(c: Ctx, p: Pose) {
@@ -171,17 +186,17 @@ export function drawOcto(c: Ctx, p: Pose) {
   c.translate(0, 0.8);
   c.scale(1 + squash * 0.55, 1 - squash * 0.75);
   c.translate(0, -0.8);
-  for (const w of p.wear) if (w.back) wear(c, w.id, p, "back");
+  for (const w of p.wear) if (w.back) dress(c, w, p, "back");
 
   const step = (i: number) => Math.sin(p.phase + i * 2.1) * p.gait;
   const idle = (i: number) => Math.sin(time * 1.7 + i * 1.3) * 0.05;
   const down = 0.32 - p.float * 0.1;
   // 뒤쪽 다리 셋
-  [-0.42, 0, 0.42].forEach((x, i) => leg(c, x, 0.3, x * 0.7 + idle(i + 5) + p.float * x, 0.58 - Math.max(0, step(i + 5)) * 0.16, 0.25, skin, true, x < 0 ? -1 : 1));
+  [-0.34, 0, 0.34].forEach((x, i) => leg(c, x, 0.3, x * 1.9 + idle(i + 5) + p.float * x, 0.64 - Math.max(0, step(i + 5)) * 0.16, 0.19, skin, true, x < 0 ? -1 : 1));
   arm(c, -1, f.arms, time, skin, p.float);
   arm(c, 1, f.arms, time + 0.4, skin, p.float);
   // 앞쪽 다리 다섯 가운데 바깥 둘은 팔이 대신한다.
-  [-0.56, 0.56, 0].forEach((x, i) => leg(c, x, down, x * 1.05 + idle(i) + step(i) * 0.3 + p.float * x * 0.8, 0.62 - Math.max(0, step(i)) * 0.2, 0.29, skin, false, x < -0.1 ? -1 : x > 0.1 ? 1 : Math.sin(time) > 0 ? 0.5 : 0.4));
+  [-0.42, 0.42, 0.02].forEach((x, i) => leg(c, x, down, x * 1.5 + idle(i) + step(i) * 0.3 + p.float * x * 0.8, 0.69 - Math.max(0, step(i)) * 0.2, 0.21, skin, false, x < -0.1 ? -1 : x > 0.1 ? 1 : Math.sin(time) > 0 ? 0.5 : 0.4));
 
   // 머리
   headPath(c);
@@ -193,17 +208,18 @@ export function drawOcto(c: Ctx, p: Pose) {
   c.fill();
   c.save();
   c.clip();
-  // 아래에서 되비친 빛과 정수리의 반점
-  c.fillStyle = skin.light;
-  c.globalAlpha = 0.28;
-  c.beginPath();
-  c.ellipse(0.12, 0.62, 0.7, 0.22, 0, 0, TAU);
-  c.fill();
-  c.globalAlpha = 0.3;
+  // 살갗의 얼룩과 눈 밑의 그늘
   c.fillStyle = skin.deep;
-  for (const [x, y, r] of [[0.45, -0.72, 0.1], [0.62, -0.52, 0.065], [0.26, -0.84, 0.06]] as const) {
+  c.globalAlpha = 0.42;
+  for (const [x, y, r] of [[0.5, -0.8, 0.13], [0.7, -0.56, 0.08], [0.24, -0.98, 0.08], [-0.72, -0.42, 0.09], [-0.12, -0.84, 0.05], [0.72, -0.3, 0.05]] as const) {
     c.beginPath();
-    c.ellipse(x, y, r, r * 0.8, 0.6, 0, TAU);
+    c.ellipse(x, y, r, r * 0.72, 0.5, 0, TAU);
+    c.fill();
+  }
+  c.globalAlpha = 0.3;
+  for (const s of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(s * 0.34, 0.03, 0.25, 0.13, 0, 0, TAU);
     c.fill();
   }
   c.globalAlpha = 1;
@@ -212,15 +228,13 @@ export function drawOcto(c: Ctx, p: Pose) {
   c.strokeStyle = skin.line;
   c.lineWidth = 0.055;
   c.stroke();
-  c.fillStyle = "#fff";
-  c.globalAlpha = 0.75;
+  c.strokeStyle = skin.light;
+  c.lineWidth = 0.06;
+  c.lineCap = "round";
   c.beginPath();
-  c.ellipse(-0.44, -0.72, 0.17, 0.085, -0.62, 0, TAU);
-  c.fill();
-  c.beginPath();
-  c.arc(-0.66, -0.5, 0.045, 0, TAU);
-  c.fill();
-  c.globalAlpha = 1;
+  c.moveTo(-0.76, -0.66);
+  c.quadraticCurveTo(-0.68, -0.94, -0.42, -1.03);
+  c.stroke();
 
   // 얼굴은 보는 쪽으로 조금 따라 움직인다.
   c.save();
@@ -236,12 +250,12 @@ export function drawOcto(c: Ctx, p: Pose) {
     eye(c, s * 0.34, eyeY, s, p);
     // 눈썹
     c.strokeStyle = skin.line;
-    c.lineWidth = 0.06;
+    c.lineWidth = 0.1;
     c.lineCap = "round";
-    const by = eyeY - 0.38 - f.brow;
+    const by = eyeY - 0.27 - f.brow;
     c.beginPath();
     c.moveTo(s * 0.2, by - f.tilt * 0.12 + 0.02);
-    c.quadraticCurveTo(s * 0.33, by - 0.05, s * 0.46, by + f.tilt * 0.12);
+    c.quadraticCurveTo(s * 0.33, by - 0.03, s * 0.5, by + f.tilt * 0.12);
     c.stroke();
   }
   mouth(c, f, skin, time);
@@ -274,34 +288,16 @@ export function drawOcto(c: Ctx, p: Pose) {
     c.stroke();
     c.globalAlpha = 1;
   }
-  // 머리의 별은 몸보다 조금 늦게 따라온다.
-  const hat = p.wear.some((w) => w.hat);
-  if (!hat) {
-    c.save();
-    c.translate(0.5, -0.86);
-    c.rotate(0.35 + p.sway);
-    star(c, 0, 0, 0.23, 0, 5, 0.56);
-    c.fillStyle = "#FFCA45";
-    c.strokeStyle = "#A8651B";
-    c.lineWidth = 0.05;
-    c.stroke();
-    c.fill();
-    c.fillStyle = "#FFF0B8";
-    c.beginPath();
-    c.ellipse(-0.05, -0.05, 0.06, 0.04, -0.6, 0, TAU);
-    c.fill();
-    c.restore();
-  }
-  for (const w of p.wear) wear(c, w.id, p, "front");
+  for (const w of p.wear) dress(c, w, p, "front");
   c.restore();
 }
 function eye(c: Ctx, x: number, y: number, side: number, p: Pose) {
   const { face: f, skin } = p;
   const open = Math.max(0, f.open * (1 - p.blink));
-  const [rx, ry] = [0.205, 0.255];
+  const [rx, ry] = [0.2, 0.185];
   c.strokeStyle = skin.line;
   c.lineCap = "round";
-  if (open < 0.12 || f.joy > 0.8) {
+  if (open < 0.12 || f.joy > 0.9) {
     // 웃는 눈은 위로, 감은 눈은 아래로 휜다.
     const up = f.joy > 0.5 ? -1 : 1;
     c.lineWidth = 0.075;
@@ -322,28 +318,21 @@ function eye(c: Ctx, x: number, y: number, side: number, p: Pose) {
   c.save();
   c.beginPath();
   c.ellipse(x, y, rx * grow, ry * grow, 0, 0, TAU);
-  c.fillStyle = "#fff";
+  c.fillStyle = "#F7EBC4";
   c.fill();
   c.save();
   c.clip();
-  const [px, py] = [x + p.lookX * 0.075, y - p.lookY * 0.095 + 0.015];
-  const r = 0.155 * f.pupil;
-  const g = c.createLinearGradient(0, py - r, 0, py + r);
-  g.addColorStop(0, "#1C2340");
-  g.addColorStop(1, "#4B4FA8");
-  c.fillStyle = g;
+  const [px, py] = [x + p.lookX * 0.075, y - p.lookY * 0.06 + 0.03];
+  // 문어의 눈동자는 가로로 길다.
+  const [w, h] = [0.125 * f.pupil, 0.058 * f.pupil];
+  c.fillStyle = "#1B1522";
   c.beginPath();
-  c.ellipse(px, py, r, r * 1.14, 0, 0, TAU);
+  c.roundRect(px - w, py - h, w * 2, h * 2, h * 0.8);
   c.fill();
   c.fillStyle = "#fff";
   c.beginPath();
-  c.arc(px - r * 0.34, py - r * 0.46, r * 0.36, 0, TAU);
+  c.arc(px - w * 0.5, py - h * 0.45, 0.02, 0, TAU);
   c.fill();
-  c.globalAlpha = 0.75;
-  c.beginPath();
-  c.arc(px + r * 0.4, py + r * 0.45, r * 0.17, 0, TAU);
-  c.fill();
-  c.globalAlpha = 1;
   // 눈꺼풀
   c.fillStyle = skin.body;
   if (open < 1) {
@@ -392,11 +381,11 @@ function mouth(c: Ctx, f: Face, skin: Skin, time: number) {
   if (f.gape > 0.12) {
     lip.bezierCurveTo(w * 0.95, y + dip + f.gape * 0.3, -w * 0.95, y + dip + f.gape * 0.3, -w, y - dip * 0.55);
     lip.closePath();
-    c.fillStyle = "#7C2340";
+    c.fillStyle = "#3A0F18";
     c.fill(lip);
     c.save();
     c.clip(lip);
-    c.fillStyle = "#FF7F8E";
+    c.fillStyle = "#A8453F";
     c.beginPath();
     c.ellipse(0, y + dip + f.gape * 0.25, w * 0.62, f.gape * 0.13, 0, 0, TAU);
     c.fill();

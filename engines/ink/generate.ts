@@ -27,7 +27,7 @@ function shelter(r: Random, d: number): Draft {
   for (const x of spots) items.push({ t: "cloud", x, y: 9.6, w: between(r, 0.6, 1.8), fall, from: between(r, 0.4, 1), to: 5.6, every: fall === "drop" ? 0.2 : fall === "hail" ? between(r, 1, 0.7) : between(r, 2.4, 1.6), ...(fall === "rock" ? { r: 0.32 } : {}) });
   return {
     name: twins ? "두 섬의 하늘" : "머리 위의 구름", theme: fall === "drop" ? "meadow" : "sky", aim: "survive", time: 7, inks: ["normal", "rubber"], items,
-    goal: twins ? "두 옥토를 함께 지켜요" : "떨어지는 것에서 옥토를 지켜요", idea: "두 발이 땅에 닿는 둥근 지붕은 위에서 온 힘을 양쪽으로 나눠요.",
+    goal: twins ? "두 문어를 함께 지켜요" : "떨어지는 것에서 문덕을 지켜요", idea: "두 발이 땅에 닿는 둥근 지붕은 위에서 온 힘을 양쪽으로 나눠요.",
     octos: spots.map((x) => ({ x, y: y + 0.42 })),
     tries: [[1, 1.35], [1.15, 1.5], [0.9, 1.2]].map(([rx, ry]) => spots.map((x) => draw("normal", dome(x, y + 0.12, rx, ry)))),
   };
@@ -44,7 +44,7 @@ function roll(r: Random, d: number): Draft {
   const mid = (foot + x) / 2;
   return {
     name: n > 1 ? "연달아 굴러와요" : "비탈의 바위", theme: "dusk", aim: "survive", time: 8, inks: ["normal", "steel"], items,
-    goal: "굴러오는 바위에서 옥토를 지켜요", idea: "아래가 넓은 모양은 옆에서 밀어도 잘 넘어가지 않아요.",
+    goal: "굴러오는 바위에서 문덕을 지켜요", idea: "아래가 넓은 모양은 옆에서 밀어도 잘 넘어가지 않아요.",
     octos: [{ x, y: 2.42 }],
     tries: [[draw("normal", [[mid - 0.7, 2.12], [mid, 3.3], [mid + 0.7, 2.12]])], wedge(mid, 1.1, 0.8), wedge(mid - 0.3, 1.5, 0.9), [draw("normal", dome(x, 2.12, 1.05, 1.4))], [draw("steel", [[mid - 0.6, 2.12], [mid, 3.2], [mid + 0.6, 2.12]])]],
   };
@@ -61,7 +61,7 @@ function gap(r: Random, d: number): Draft {
   const board = (over: number, lift: number) => [draw("normal", [[a - over, y1 + 0.13], [a + 0.15, y1 + 0.15 + lift], [b - 0.15, y2 + 0.15 + lift], [b + over, y2 + 0.13]])];
   return {
     name: "끊어진 길", theme: "meadow", aim: "reach", time: 14, inks: ["normal", "steel"], items,
-    goal: "길을 이어 옥토를 둥지로 보내요", idea: "양쪽 땅에 넉넉히 걸친 선은 무게를 둘로 나눠 받아요.",
+    goal: "길을 이어 문덕을 둥지로 보내요", idea: "양쪽 땅에 넉넉히 걸친 선은 무게를 둘로 나눠 받아요.",
     octos: [{ x: 1, y: y1 + 0.42, walk: 1 }],
     tries: [board(0.7, 0), board(0.5, 0), board(1, 0.05), board(0.8, 0.12)],
   };
@@ -123,7 +123,7 @@ function lever(r: Random): Draft {
   const items: Item[] = [box(-7, -3, 24, 4.4), { t: "plank", x, y: 2.4, w: 5, a, pin: true, stiff: 0.05, limit: -a }, { t: "land", look: "stone", p: [[wall, 1.4], [17, 1.4], [17, y], [wall, y]] }, { t: "nest", x: 9, y }];
   return {
     name: "번쩍 드는 널", theme: "dusk", aim: "reach", time: 12, inks: ["normal", "steel"], items,
-    goal: "널을 기울여 옥토를 위로 올려요", idea: "한쪽이 무거워지면 반대쪽이 올라가요. 받침에서 멀수록 힘이 세요.",
+    goal: "널을 기울여 문덕을 위로 올려요", idea: "한쪽이 무거워지면 반대쪽이 올라가요. 받침에서 멀수록 힘이 세요.",
     octos: [{ x: x + 1.4, y: 2.7, walk: 1 }],
     tries: [[0.8, 5], [1.1, 5.4], [1.5, 5]].map(([w, h]) => [draw("steel", [[x - 2.2, h], [x - 2.2 + w, h]])]),
   };

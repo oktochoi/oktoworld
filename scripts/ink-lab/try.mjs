@@ -18,6 +18,6 @@ if (process.argv[1].endsWith("try.mjs"))
     for (const [name, strokes] of [["(아무것도)", []], ...(TRIES[level.id] ?? [])]) {
       const s = run(level, strokes);
       const o = s.octos[0].thing.body.getPosition();
-      console.log(level.id, name.padEnd(12), s.status, s.cause ?? "", `${(s.tick / 60).toFixed(1)}초`, `잉크 ${s.cost.toFixed(2)}/${level.par}/${level.ink}`, `별 ${s.stars.toString(2)}`, `옥토 ${o.x.toFixed(2)},${o.y.toFixed(2)} 움직임 ${s.stats.moved.toFixed(2)}`, JSON.stringify(s.stats).slice(0, 120));
+      console.log(level.id, name.padEnd(12), s.status, s.cause ?? "", `${(s.tick / 60).toFixed(1)}초`, `잉크 ${s.cost.toFixed(2)}/${level.par}/${level.ink}`, `별 ${s.stars.toString(2)}`, `문덕 ${o.x.toFixed(2)},${o.y.toFixed(2)} 움직임 ${s.stats.moved.toFixed(2)}`, JSON.stringify(s.stats).slice(0, 120));
     }
   }

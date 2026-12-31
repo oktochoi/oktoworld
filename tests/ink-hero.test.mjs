@@ -85,7 +85,7 @@ test("닿은 획은 하나로 붙고 떨어진 획은 따로다", () => {
   assert.equal(count([line(5, 2), line(5.1, 3)]), 1);
   assert.equal(count([line(5, 2), line(7, 2)]), 2);
 });
-test("옥토와 땅, 종이 밖에서는 그을 수 없다", () => {
+test("문덕과 땅, 종이 밖에서는 그을 수 없다", () => {
   const sim = new Sim(LEVELS[0]);
   assert.ok(!sim.free([5, 2.42], [5, 2.42]));
   assert.ok(!sim.free([2, 1], [2, 1]));
@@ -144,7 +144,7 @@ test("만들어 낸 퍼즐은 그리지 않으면 지고 준비한 풀이로 풀
 test("끝없는 소동은 같은 씨앗에서 같고 물체가 끝없이 쌓이지 않는다", async () => {
   const { CHAOS } = await import("../engines/ink/chaos.ts");
   const run = () => {
-    // 옥토가 다쳐도 이어지게 두껍게 덮고 센다.
+    // 문덕이 다쳐도 이어지게 두껍게 덮고 센다.
     const sim = new Sim(CHAOS, [{ ink: "steel", tick: 0, points: [[3.6, 2.2], [3.6, 4], [6.4, 4], [6.4, 2.2]] }]);
     sim.director = director(11).act;
     let most = 0;

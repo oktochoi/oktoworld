@@ -49,14 +49,14 @@ export function ShakeProbe() {
       <Slider label={`손의 오차 ±${(error * 100).toFixed(0)}cm`} value={error} min={0} max={0.5} step={0.01} onChange={setError} />
       <div className="flex flex-wrap items-center gap-3">
         <Action onClick={() => setSeed(seed + 1)}>다시 뽑기</Action>
-        <p role="status" className="text-[15px] tabular-nums">그을 수 있는 {legal.length}개 가운데 <b>{won}개</b>가 옥토를 구했어요.</p>
+        <p role="status" className="text-[15px] tabular-nums">그을 수 있는 {legal.length}개 가운데 <b>{won}개</b>가 문덕을 구했어요.</p>
       </div>
     </Lab>
   );
 }
 const COLORS = ["#2946E8", "#D9622B", "#2E7D4F", "#9A4FC4"];
 const HIGH = 9.5;
-/** 화면이 갱신되는 빠르기를 걸음의 길이로 쓰면 같은 옥토가 다른 길로 간다. */
+/** 화면이 갱신되는 빠르기를 걸음의 길이로 쓰면 같은 문덕이 다른 길로 간다. */
 export function PaceProbe() {
   const [fixed, setFixed] = useState("loose");
   const paths = useMemo(() => {
@@ -86,9 +86,9 @@ export function PaceProbe() {
     });
   }, [fixed]);
   return (
-    <Lab title="화면의 빠르기를 걸음으로 쓴다면" note="07층의 같은 고무 트램펄린에 같은 옥토를 떨어뜨렸어요.">
+    <Lab title="화면의 빠르기를 걸음으로 쓴다면" note="07층의 같은 고무 트램펄린에 같은 문덕을 떨어뜨렸어요.">
       <Choice label="걸음의 길이" value={fixed} onChange={setFixed} options={[["loose", "화면을 따라가는 걸음"], ["fixed", "언제나 1/60초"]]} />
-      <svg viewBox={`0 0 ${10 * U} ${HIGH * U}`} role="img" aria-label="화면 빠르기마다 옥토가 지난 길" className="mt-3 block w-full rounded-control">
+      <svg viewBox={`0 0 ${10 * U} ${HIGH * U}`} role="img" aria-label="화면 빠르기마다 문덕이 지난 길" className="mt-3 block w-full rounded-control">
         <Bones level={levelOf("07")!} h={HIGH} />
         {levelOf("07")!.items.map((i, k) => i.t === "star" && <circle key={k} cx={px(i.x)} cy={py(i.y, HIGH)} r="12" fill="#FFCA45" stroke={INK} strokeWidth="2" />)}
         {best("07").map((s, i) => <Line key={i} points={s.points} h={HIGH} color={INK} />)}

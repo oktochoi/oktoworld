@@ -38,7 +38,7 @@ export interface Result {
   better: boolean;
   code: string;
   score: ReturnType<typeof creative>;
-  /** 옥토가 화면의 오른쪽에 있는가. 낮은 화면에서 결과가 옥토를 가리지 않게 한다. */
+  /** 문덕이 화면의 오른쪽에 있는가. 낮은 화면에서 결과가 문덕을 가리지 않게 한다. */
   right: boolean;
 }
 export interface HintNote {
@@ -84,7 +84,7 @@ export const lookOf = (s: Pick<Saved, "skin" | "wear" | "tint" | "pencil" | "tra
 const HAND = 6.5;
 /** 그리는 동안 세상이 흐르는 빠르기. */
 const SLOW = 0.28;
-/** 가장 먼저 다가올 위험이 있는 곳. 첫 번째 힌트에서 옥토가 바라본다. */
+/** 가장 먼저 다가올 위험이 있는 곳. 첫 번째 힌트에서 문덕이 바라본다. */
 function danger(level: Level): Glance {
   const o = level.octos[0];
   const order = ["rock", "cannon", "cloud", "bell", "button", "thorn", "ball", "wind", "nest", "star"];
@@ -628,7 +628,7 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, synth: Sy
       if (sim.status !== "run") ended += dt;
       const drawing = pen && live() && phase === "run";
       const pace = drawing ? SLOW : sim.status === "lost" && ended < 0.6 && !calm ? 0.25 : 1;
-      // 이긴 뒤 풍선이 옥토를 화면 밖으로 데려가지 않게, 멀어지면 그 자리에서 기뻐한다.
+      // 이긴 뒤 풍선이 문덕을 화면 밖으로 데려가지 않게, 멀어지면 그 자리에서 기뻐한다.
       const stay = sim.status === "won" && sim.octos.some((o) => o.thing.body.getPosition().y > 8.6 && Math.abs(o.thing.body.getLinearVelocity().y) > 0.3);
       acc = stay ? 0 : Math.min(acc + dt * pace, 0.1);
       while (acc >= STEP) {

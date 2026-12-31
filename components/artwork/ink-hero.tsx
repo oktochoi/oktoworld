@@ -1,7 +1,7 @@
 /** INK HERO와 글 다섯 편의 표지. 공유 이미지에도 쓰므로 색은 값으로 적는다. */
 const INK = "#263553";
 
-/** 우산 같은 획 아래의 옥토. */
+/** 우산 같은 획 아래의 문덕. */
 function inkhero() {
   const roof = "M92 176C96 84 168 52 214 60C278 70 312 116 318 180";
   return (
@@ -16,20 +16,22 @@ function inkhero() {
       <path d={roof} fill="none" stroke={INK} strokeWidth="30" strokeLinecap="round" />
       <path d={roof} fill="none" stroke="#2946E8" strokeWidth="19" strokeLinecap="round" />
       <path d="M104 150C114 98 168 66 212 72" fill="none" stroke="#9DAEFF" strokeWidth="4" strokeLinecap="round" />
-      <g stroke="#9C3D56" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M168 222C158 246 142 236 140 248M190 230C188 252 176 250 176 256M216 230C218 252 230 250 230 256M238 222C248 246 264 236 266 248" stroke="#9C3D56" strokeWidth="26" fill="none" />
-        <path d="M168 222C158 246 142 236 140 248M190 230C188 252 176 250 176 256M216 230C218 252 230 250 230 256M238 222C248 246 264 236 266 248" stroke="#FF8C92" strokeWidth="16" fill="none" />
-        <path d="M152 206C138 166 152 116 203 114C254 116 268 166 254 206C244 236 162 236 152 206z" fill="#FF8C92" />
-      </g>
-      <ellipse cx="182" cy="136" rx="18" ry="9" fill="#FFC3C0" transform="rotate(-24 182 136)" />
-      {[182, 226].map((x) => (
+      <path d="M178 214C168 244 150 246 134 246M192 220C188 246 178 254 168 256M214 220C218 246 228 254 238 256M228 214C238 244 256 246 272 246" fill="none" stroke="#46191B" strokeWidth="25" strokeLinecap="round" />
+      <path d="M178 214C168 244 150 246 134 246M192 220C188 246 178 254 168 256M214 220C218 246 228 254 238 256M228 214C238 244 256 246 272 246" fill="none" stroke="#C4583F" strokeWidth="15" strokeLinecap="round" />
+      {[[142, 248], [156, 246], [168, 239], [238, 239], [250, 246], [264, 248]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.6" fill="#E89B7B" />)}
+      <path d="M168 212C160 192 140 178 142 148C144 116 176 102 204 102C236 103 262 120 262 152C262 178 246 192 238 212C230 228 176 228 168 212z" fill="#C4583F" stroke="#46191B" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M153 146C156 128 166 118 180 114" fill="none" stroke="#E89B7B" strokeWidth="6" strokeLinecap="round" />
+      {[[234, 126, 9], [248, 144, 6], [216, 114, 5]].map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry={r * 0.7} fill="#8B3329" fillOpacity="0.6" />)}
+      {[181, 225].map((x) => (
         <g key={x}>
-          <ellipse cx={x} cy="176" rx="16" ry="19" fill="#fff" stroke="#9C3D56" strokeWidth="4" />
-          <circle cx={x + 5} cy="170" r="10" fill={INK} />
-          <circle cx={x + 8} cy="166" r="3.6" fill="#fff" />
+          <circle cx={x} cy="176" r="15" fill="#F7EBC4" />
+          <rect x={x - 7} y="175" width="17" height="8" rx="3" fill="#1B1522" />
+          <path d={`M${x - 15} 172A15 15 0 0 1 ${x + 15} 172z`} fill="#C4583F" stroke="#46191B" strokeWidth="4" strokeLinejoin="round" />
+          <circle cx={x} cy="176" r="15" fill="none" stroke="#46191B" strokeWidth="4" />
         </g>
       ))}
-      <path d="M192 204Q204 218 216 204" fill="none" stroke="#9C3D56" strokeWidth="6" strokeLinecap="round" />
+      <path d="M166 150L194 156M240 150L212 156" stroke="#46191B" strokeWidth="8" strokeLinecap="round" />
+      <path d="M192 206Q203 203 214 206" fill="none" stroke="#46191B" strokeWidth="5" strokeLinecap="round" />
       <g transform="translate(318 180) rotate(38)" stroke={INK} strokeWidth="5" strokeLinejoin="round">
         <path d="M0 0L-13 -34H13z" fill="#F6DDB5" />
         <path d="M-13 -34H13V-112H-13z" fill="#FFCA45" />
@@ -121,7 +123,7 @@ function puzzlelab() {
           <g key={i}>
             <rect x={x} y={y} width="104" height="106" rx="14" fill={bad ? "#FFB9BF" : "#FFF8E9"} />
             <path d={`M${x + 10} ${y + 86}h84`} stroke="#A7DB6A" strokeWidth="9" strokeLinecap="round" />
-            <circle cx={x + 52} cy={y + 68} r="11" fill="#FF8C92" />
+            <circle cx={x + 52} cy={y + 68} r="11" fill="#C4583F" />
             <path d={d} fill="none" stroke="#2946E8" strokeWidth="8" strokeLinecap="round" />
             <circle cx={x + 90} cy={y + 14} r="15" fill={bad ? "#EF5366" : "#A7DB6A"} stroke={INK} strokeWidth="5" />
             <path d={bad ? `M${x + 85} ${y + 9}l10 10m0-10l-10 10` : `M${x + 84} ${y + 14}l4 5 8-9`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />

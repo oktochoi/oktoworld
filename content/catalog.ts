@@ -131,12 +131,12 @@ export const catalog: readonly ContentEntry[] = [
     slug: "ink-hero",
     title: "INK HERO 그려서 구해줘!",
     summary:
-      "화면에 그은 선이 그대로 무게를 가진 물체가 됩니다. 지붕도 다리도 지렛대도 직접 그려서 위험에 빠진 아기 문어 옥토를 구하는 물리 퍼즐입니다.",
+      "화면에 그은 선이 그대로 무게를 가진 물체가 됩니다. 지붕도 다리도 지렛대도 직접 그려서 위험에 빠진 시큰둥한 문어 문덕을 구하는 물리 퍼즐입니다.",
     tags: ["퍼즐", "물리", "드로잉"],
     technologies: ["Planck.js", "Canvas 2D", "Pointer Events", "Ramer-Douglas-Peucker"],
     howTo: [
       "화면에 선을 그어요. 길게 그을수록 잉크를 많이 쓰고, 별표까지 남기면 별을 하나 더 받아요.",
-      "시작을 누르면 그린 선이 떨어지고 부딪히는 물체가 돼요. 옥토가 다치지 않게 지켜요.",
+      "시작을 누르면 그린 선이 떨어지고 부딪히는 물체가 돼요. 문덕이 다치지 않게 지켜요.",
       "지면 그림이 그대로 남아요. 되돌리거나 덧그려서 바로 다시 해 보세요.",
     ],
     artwork: "inkhero",
@@ -164,7 +164,7 @@ export const catalog: readonly ContentEntry[] = [
     readingMinutes: 20,
     status: "published",
     publishedAt: "2026-12-31T14:05:00+09:00",
-    bridge: "글에서 만든 물체를 진짜로 써먹을 차례입니다. 선 하나를 그어 옥토를 구해 보세요.",
+    bridge: "글에서 만든 물체를 진짜로 써먹을 차례입니다. 선 하나를 그어 문덕을 구해 보세요.",
   },
   {
     category: "articles",

@@ -4,7 +4,7 @@ import type { Pose } from "./octo.ts";
 export interface Wear {
   id: string;
   name: string;
-  /** 머리의 별을 가린다. */
+  /** 머리에 쓰는 것. */
   hat?: boolean;
   back?: boolean;
   kind: "head" | "face" | "body";

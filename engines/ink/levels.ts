@@ -9,7 +9,7 @@ const stone = (...p: P[]) => ({ t: "land" as const, look: "stone" as const, p })
 export const LEVELS: readonly Level[] = [
   {
     id: "01", name: "첫 번째 우산", theme: "meadow", aim: "survive", time: 6, ink: 9, par: 4.6, strokes: 3, inks: ["normal"],
-    goal: "빗방울이 옥토에게 닿지 않게 해요",
+    goal: "빗방울이 문덕에게 닿지 않게 해요",
     idea: "선은 시작하면 땅으로 떨어져요. 두 발이 땅에 닿는 모양이면 그대로 서 있어요.",
     octos: [{ x: 5, y: 2.42 }],
     items: [ground(2), { t: "cloud", x: 5, y: 9.4, w: 2.2, fall: "drop", from: 0.3, to: 5.4, every: 0.16 }],
@@ -17,7 +17,7 @@ export const LEVELS: readonly Level[] = [
   },
   {
     id: "02", name: "굴러오는 바위", theme: "meadow", aim: "survive", time: 7, ink: 7, par: 3, strokes: 3, inks: ["normal"],
-    goal: "굴러오는 바위에서 옥토를 지켜요",
+    goal: "굴러오는 바위에서 문덕을 지켜요",
     idea: "곧게 세운 막대는 쉽게 넘어가요. 아래가 넓은 세모는 옆에서 밀어도 버텨요.",
     octos: [{ x: 7.4, y: 2.42 }],
     items: [
@@ -28,7 +28,7 @@ export const LEVELS: readonly Level[] = [
   },
   {
     id: "03", name: "흔들리는 다리", theme: "meadow", aim: "reach", time: 14, ink: 6, par: 3, strokes: 3, inks: ["normal"],
-    goal: "옥토가 다리를 건너 둥지에 가게 해요",
+    goal: "문덕이 다리를 건너 둥지에 가게 해요",
     idea: "널빤지 위에 걸친 선은 무게를 양쪽으로 나눠요. 양 끝이 넉넉히 걸치게 그려 보세요.",
     octos: [{ x: 1.3, y: 4.42, walk: 1 }],
     items: [
@@ -43,8 +43,8 @@ export const LEVELS: readonly Level[] = [
   },
   {
     id: "04", name: "위태로운 균형", theme: "meadow", aim: "survive", time: 6, ink: 8, par: 3.6, strokes: 4, inks: ["normal"],
-    goal: "널빤지가 기울어 옥토가 물에 빠지지 않게 해요",
-    idea: "받침에서 먼 무게일수록 세게 기울여요. 옥토 쪽을 받치거나 반대쪽에 무게를 얹어요.",
+    goal: "널빤지가 기울어 문덕이 물에 빠지지 않게 해요",
+    idea: "받침에서 먼 무게일수록 세게 기울여요. 문덕 쪽을 받치거나 반대쪽에 무게를 얹어요.",
     octos: [{ x: 6.9, y: 4.75 }],
     items: [
       stone([4.45, -3], [5.55, -3], [5.08, 3.8], [4.92, 3.8]),
@@ -83,7 +83,7 @@ export const LEVELS: readonly Level[] = [
   },
   {
     id: "07", name: "공중의 별", theme: "dusk", aim: "collect", time: 10, ink: 6, par: 3.4, strokes: 2, inks: ["normal", "rubber"],
-    goal: "옥토가 튀어 올라 별을 잡게 해요",
+    goal: "문덕이 튀어 올라 별을 잡게 해요",
     idea: "높은 데서 떨어질수록 빨라지고, 빠를수록 높이 튀어요. 고무의 기울기가 날아갈 쪽을 정해요.",
     octos: [{ x: 1, y: 7.42, walk: 1 }],
     items: [
@@ -96,7 +96,7 @@ export const LEVELS: readonly Level[] = [
   },
   {
     id: "08", name: "무거운 친구", theme: "dusk", aim: "reach", time: 10, ink: 7, par: 2.4, strokes: 3, inks: ["normal", "steel"],
-    goal: "지렛대로 옥토를 높은 둥지에 올려요",
+    goal: "지렛대로 문덕을 높은 둥지에 올려요",
     idea: "한쪽이 무거워지면 반대쪽이 올라가요. 강철은 같은 길이로 네 배 무거워요.",
     octos: [{ x: 6.4, y: 2.7, walk: 1 }],
     items: [
@@ -110,7 +110,7 @@ export const LEVELS: readonly Level[] = [
   },
   {
     id: "09", name: "시소 놀이터", theme: "dusk", aim: "reach", time: 12, ink: 7, par: 3.8, strokes: 3, inks: ["normal", "steel"],
-    goal: "시소를 기울여 옥토가 둥지에 가게 해요",
+    goal: "시소를 기울여 문덕이 둥지에 가게 해요",
     idea: "상자의 무게와 거리를 곱한 값보다 크게 눌러야 시소가 넘어와요. 받침에서 멀리 놓을수록 적은 잉크로 돼요.",
     octos: [{ x: 5, y: 4 , walk: 1 }],
     items: [
@@ -167,8 +167,8 @@ export const LEVELS: readonly Level[] = [
     special: { k: "still" },
   },
   {
-    id: "13", name: "쌍둥이 옥토", theme: "sky", aim: "survive", time: 7, ink: 13, par: 9, strokes: 4, inks: ["normal", "rubber"],
-    goal: "떨어진 두 섬의 옥토를 함께 지켜요",
+    id: "13", name: "쌍둥이 문어", theme: "sky", aim: "survive", time: 7, ink: 13, par: 9, strokes: 4, inks: ["normal", "rubber"],
+    goal: "떨어진 두 섬의 문어를 함께 지켜요",
     idea: "잉크는 하나뿐이에요. 작은 지붕 둘과 긴 지붕 하나 가운데 어느 쪽이 짧을까요?",
     octos: [{ x: 2.6, y: 3.42 }, { x: 7.4, y: 3.42 }],
     items: [

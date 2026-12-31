@@ -2,7 +2,7 @@ import { box, H, W, type Item, type Level } from "./level.ts";
 
 /** 만들기에서 놓을 수 있는 것. 순서가 주소의 글자가 되므로 뒤에만 더한다. */
 export const PARTS = [
-  { id: "octo", name: "옥토", most: 1 },
+  { id: "octo", name: "문덕", most: 1 },
   { id: "nest", name: "둥지", most: 1 },
   { id: "star", name: "별", most: 3 },
   { id: "rock", name: "바위", most: 4 },
@@ -57,7 +57,7 @@ export function build(m: Made): Level {
   const aim = has("nest") ? "reach" : has("star") ? "collect" : "survive";
   return {
     id: "made", name: "내가 만든 퍼즐", theme: "meadow", aim, time: aim === "survive" ? 8 : 16, ink: 12, par: m.solved ? Math.round(m.solved * 100 + 1) / 100 : 6, strokes: 6, inks: ["normal", "rubber", "steel", "balloon", "ice", "glass"],
-    goal: aim === "reach" ? "옥토가 둥지에 닿게 해요" : aim === "collect" ? "옥토가 별을 모두 얻게 해요" : "끝까지 옥토를 지켜요", idea: "",
+    goal: aim === "reach" ? "문덕이 둥지에 닿게 해요" : aim === "collect" ? "문덕이 별을 모두 얻게 해요" : "끝까지 문덕을 지켜요", idea: "",
     octos: [{ x: octo.x, y: octo.y, ...(goal ? { walk: goal.x < octo.x ? -1 : 1 } : {}) }], items, special: { k: "strokes", n: 1 },
   };
 }
