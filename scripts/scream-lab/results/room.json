@@ -1,0 +1,10 @@
+{
+ "samples": 110399,
+ "seconds": 2.3,
+ "rt60": 1.84,
+ "earlyMs": 161,
+ "similar": -0.007,
+ "directPerSecond": 5299152000,
+ "simpleFftPerSecond": 2165557,
+ "blockMs": 2.67
+}

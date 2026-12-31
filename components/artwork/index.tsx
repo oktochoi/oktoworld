@@ -1,4 +1,5 @@
 import type { ArtworkId } from "@/lib/catalog/types";
+import { screamArtworks, screamGrounds } from "./dont-scream";
 
 /**
  * 콘텐츠 표지. 이미지 요청 없이 그리는 SVG이고 공유 이미지에도 같은 도형을 쓴다.
@@ -1487,6 +1488,7 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   waiting,
   coins,
   ruleboard,
+  ...screamArtworks,
   laserescape,
   nemesis,
   transition,
@@ -1556,6 +1558,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   waiting: "on-dark bg-blue text-paper",
   coins: "bg-lime text-ink",
   ruleboard: onInk,
+  ...screamGrounds,
   laserescape: "on-dark bg-[#0A1020] text-paper",
   nemesis: "on-dark bg-[#0B0F1E] text-paper",
   transition: onLilac,

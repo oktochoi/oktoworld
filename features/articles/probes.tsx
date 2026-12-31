@@ -76,3 +76,14 @@ export const EconomyProbe = dynamic(() => import("./airport/economy-probe").then
 export const PayProbe = dynamic(() => import("./airport/economy-probe").then((mod) => mod.PayProbe));
 export const JudgeProbe = dynamic(() => import("./airport/rule-probe").then((mod) => mod.JudgeProbe));
 export const BandProbe = dynamic(() => import("./airport/rule-probe").then((mod) => mod.BandProbe));
+export const LevelProbe = dynamic(() => import("./dont-scream/level-probe").then((mod) => mod.LevelProbe));
+export const QuantProbe = dynamic(() => import("./dont-scream/level-probe").then((mod) => mod.QuantProbe));
+export const SumProbe = dynamic(() => import("./dont-scream/fourier-probe").then((mod) => mod.SumProbe));
+export const WindProbe = dynamic(() => import("./dont-scream/fourier-probe").then((mod) => mod.WindProbe));
+export const LeakProbe = dynamic(() => import("./dont-scream/fourier-probe").then((mod) => mod.LeakProbe));
+export const GateProbe = dynamic(() => import("./dont-scream/noise-probe").then((mod) => mod.GateProbe));
+export const SpillProbe = dynamic(() => import("./dont-scream/noise-probe").then((mod) => mod.SpillProbe));
+export const EarProbe = dynamic(() => import("./dont-scream/hearing-probe").then((mod) => mod.EarProbe));
+export const HuntProbe = dynamic(() => import("./dont-scream/hearing-probe").then((mod) => mod.HuntProbe));
+export const SpaceProbe = dynamic(() => import("./dont-scream/space-probe").then((mod) => mod.SpaceProbe));
+export const RoomProbe = dynamic(() => import("./dont-scream/space-probe").then((mod) => mod.RoomProbe));

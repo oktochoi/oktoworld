@@ -1,0 +1,78 @@
+[
+ {
+  "name": "웅크리고 조용히",
+  "won": 60,
+  "of": 60,
+  "medianSeconds": 161,
+  "chasesPerGame": 0.05,
+  "mood": {
+   "IDLE": 7,
+   "PATROL": 45.2,
+   "INVESTIGATE": 10.3,
+   "LOST_TARGET": 6.8,
+   "SEARCH": 7.1,
+   "LISTEN": 5.2,
+   "RETURN": 17.2,
+   "SUSPICIOUS": 1.1,
+   "CHASE": 0,
+   "ATTACK": 0
+  }
+ },
+ {
+  "name": "웅크리지만 60초쯤마다 말함",
+  "won": 57,
+  "of": 60,
+  "medianSeconds": 158,
+  "chasesPerGame": 0.18,
+  "mood": {
+   "IDLE": 5.6,
+   "PATROL": 31,
+   "INVESTIGATE": 13.6,
+   "LOST_TARGET": 7.2,
+   "SEARCH": 13.1,
+   "LISTEN": 6.7,
+   "RETURN": 20.7,
+   "SUSPICIOUS": 1.7,
+   "ATTACK": 0.3,
+   "CHASE": 0
+  }
+ },
+ {
+  "name": "웅크리지만 20초쯤마다 말함",
+  "won": 51,
+  "of": 60,
+  "medianSeconds": 166,
+  "chasesPerGame": 0.58,
+  "mood": {
+   "IDLE": 4.9,
+   "PATROL": 25.4,
+   "INVESTIGATE": 16.3,
+   "LISTEN": 7.3,
+   "RETURN": 22.7,
+   "CHASE": 0.2,
+   "ATTACK": 0.8,
+   "LOST_TARGET": 6.6,
+   "SEARCH": 14.4,
+   "SUSPICIOUS": 1.4
+  }
+ },
+ {
+  "name": "막 걷고 조용히",
+  "won": 34,
+  "of": 60,
+  "medianSeconds": 122,
+  "chasesPerGame": 1.32,
+  "mood": {
+   "IDLE": 9.2,
+   "PATROL": 54.5,
+   "LISTEN": 4,
+   "SUSPICIOUS": 1.4,
+   "CHASE": 0.3,
+   "LOST_TARGET": 6.2,
+   "INVESTIGATE": 9.5,
+   "ATTACK": 2.9,
+   "RETURN": 6.1,
+   "SEARCH": 6
+  }
+ }
+]
