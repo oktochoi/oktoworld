@@ -131,6 +131,8 @@ export function createSession(canvas: HTMLCanvasElement, line: HTMLCanvasElement
     hint = -1;
     input.clear();
     clock.reset();
+    // 층을 여는 동안의 끊김은 기기의 속도가 아니다.
+    measured = worst = 0;
     view.setLevel(sim, seed + l.id.charCodeAt(l.id.length - 1));
   };
   const menu = () => {

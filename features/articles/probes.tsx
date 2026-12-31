@@ -64,3 +64,10 @@ export const MatchProbe = dynamic(() => import("./laser-escape/match-probe").the
 export const TimeProbe = dynamic(() => import("./laser-escape/match-probe").then((mod) => mod.TimeProbe));
 export const ShowProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.ShowProbe));
 export const LateProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.LateProbe));
+export const TimelineProbe = dynamic(() => import("./time-thief/rewind-probe").then((mod) => mod.TimelineProbe));
+export const StoreProbe = dynamic(() => import("./time-thief/rewind-probe").then((mod) => mod.StoreProbe));
+export const ParadoxProbe = dynamic(() => import("./time-thief/echo-probe").then((mod) => mod.ParadoxProbe));
+export const ConeProbe = dynamic(() => import("./time-thief/sight-probe").then((mod) => mod.ConeProbe));
+export const SolverProbe = dynamic(() => import("./time-thief/solver-probe").then((mod) => mod.SolverProbe));
+export const IsoProbe = dynamic(() => import("./time-thief/iso-probe").then((mod) => mod.IsoProbe));
+export const StickProbe = dynamic(() => import("./time-thief/iso-probe").then((mod) => mod.StickProbe));

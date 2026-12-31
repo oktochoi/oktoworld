@@ -296,7 +296,7 @@ export class Sim {
     return true;
   }
   /** x와 y를 따로 움직여 벽을 만나면 미끄러진다. 나와 분신이 같은 함수를 쓴다. */
-  private slide(x: number, y: number, dx: number, dy: number, phased: boolean, push: boolean): [number, number, boolean] {
+  slide(x: number, y: number, dx: number, dy: number, phased: boolean, push: boolean): [number, number, boolean] {
     let pushed = false;
     const go = (mx: number, my: number) => {
       if (!mx && !my) return;

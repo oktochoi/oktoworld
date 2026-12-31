@@ -1,5 +1,3 @@
-import { ENERGY } from "../../../engines/heist/tuning.ts";
-
 export type Grade = "auto" | "low" | "medium" | "high";
 /** 방향키가 화면의 위아래를 따르는가, 비스듬한 통로를 따르는가. */
 export type Steer = "screen" | "aisle";
@@ -171,4 +169,3 @@ export function readDare(search: string): Dare | null {
   const seed = Number(q.get("seed"));
   return Number.isInteger(seed) && seed > 0 && seed < 1e9 ? { seed } : null;
 }
-export const FULL = ENERGY;

@@ -155,7 +155,7 @@ export const LEVELS: readonly Level[] = [
       H: { type: "laser", dir: 2, need: "!p" },
       p: plate, g: gem, r: relic("painting"),
     },
-    slots: 1, energy: 10, par: 22, rewinds: 1, theme: "vault",
+    slots: 1, energy: 10, par: 27, rewinds: 1, theme: "vault",
   },
   {
     id: "07",

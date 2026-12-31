@@ -1,0 +1,75 @@
+{
+  "replay": {
+    "steps": 11748,
+    "same": 11748
+  },
+  "nudge": [
+    {
+      "by": 9.094947017729282e-13,
+      "runs": 200,
+      "meanSeconds": 17.4,
+      "parted": 0,
+      "fates": 0
+    },
+    {
+      "by": 0.000001,
+      "runs": 200,
+      "meanSeconds": 17.4,
+      "parted": 1,
+      "fates": 0
+    },
+    {
+      "by": 0.001,
+      "runs": 200,
+      "meanSeconds": 17.3,
+      "parted": 50,
+      "fates": 12
+    },
+    {
+      "by": 0.01,
+      "runs": 200,
+      "meanSeconds": 17.3,
+      "parted": 81,
+      "fates": 15
+    }
+  ],
+  "held": [
+    {
+      "closed": 0,
+      "tape": 0,
+      "keys": 0,
+      "met": 0
+    },
+    {
+      "closed": 10,
+      "tape": 0,
+      "keys": 0,
+      "met": 0
+    },
+    {
+      "closed": 30,
+      "tape": 0,
+      "keys": 0.67,
+      "met": 6
+    },
+    {
+      "closed": 60,
+      "tape": 0,
+      "keys": 2.22,
+      "met": 20
+    },
+    {
+      "closed": 90,
+      "tape": 0.92,
+      "keys": 3.77,
+      "met": -1
+    }
+  ],
+  "wild": {
+    "runs": 300,
+    "echoSteps": 143031,
+    "lost": 0,
+    "share": 0,
+    "doubleGems": 0
+  }
+}

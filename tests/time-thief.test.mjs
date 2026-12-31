@@ -5,12 +5,13 @@ import { compose, prove, stage, build, offer, PERKS, ROOMS } from "../engines/he
 import { ACT_KEY, DASH_KEY, POWER_KEY, SNEAK_KEY, way } from "../engines/heist/input.ts";
 import { EXTRA, LEVELS } from "../engines/heist/levels.ts";
 import { Pilot } from "../engines/heist/pilot.ts";
-import { search } from "../engines/heist/search.ts";
-import { ray, sees } from "../engines/heist/sight.ts";
+import { field, ray, sees } from "../engines/heist/sight.ts";
 import { print, Sim } from "../engines/heist/sim.ts";
 import { A, D, E, G, WON } from "../engines/heist/state.ts";
 import { GUARDS, KIT } from "../engines/heist/tuning.ts";
 import { createRandom } from "../engines/random.ts";
+import { createInput, toFloor } from "../features/games/time-thief/input.ts";
+import { allStars, dareLink, empty, opened, parse, readDare, RELICS, settle, STAGES, verdict } from "../features/games/time-thief/records.ts";
 
 const solutions = JSON.parse(readFileSync(new URL("../engines/heist/solutions.json", import.meta.url), "utf8"));
 const ALL = [...LEVELS, EXTRA];
@@ -249,10 +250,19 @@ test("체크포인트로 돌아가면 힘과 결정이 함께 돌아가 두 번 
   assert.equal(sim.ledger.energy, 13);
 });
 
-test("두 발판의 층은 되감지 않고는 끝나지 않는다", () => {
+test("두 발판의 층은 혼자서 풀 수 없다: 닫힌 문을 두고는 보석에 닿지 못하고 두 발판은 한 몸으로 누르지 못한다", () => {
   const sim = new Sim(level("03"));
-  const found = search(sim, sim.plan.exit, { via: sim.plan.marks.get("g"), limit: 4000 });
-  assert.equal(found.codes, null);
+  const { plan } = sim;
+  const door = plan.devices.find((d) => d.key === "D").thing;
+  assert.deepEqual([door.need, door.latch], ["ab", undefined]);
+  assert.ok(!plan.devices.some((d) => d.thing.type === "crate"));
+  const [a, b] = ["a", "b"].map((k) => plan.marks.get(k));
+  assert.ok(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) > 1.04);
+  const far = field(sim.blocks, ...plan.start, false);
+  const cell = ([x, y]) => Math.floor(y) * plan.w + Math.floor(x);
+  assert.equal(far[cell(plan.marks.get("g"))], Infinity);
+  sim.blocks.shut[cell(plan.marks.get("D"))] = 0;
+  assert.ok(field(sim.blocks, ...plan.start, false)[cell(plan.marks.get("g"))] < Infinity);
 });
 
 test("무한 모드의 판은 같은 씨앗이면 같고, 고른 판은 모두 기본 힘만으로 풀린다", () => {
@@ -284,4 +294,54 @@ test("힘은 고른 순서만으로 다시 계산되고 한도를 넘겨 권하�
 test("장치 번호가 시간 결정의 비트 수를 넘지 않는다", () => {
   for (const l of ALL) assert.ok(new Sim(l).plan.devices.length < 31);
   for (let s = 1; s < 60; s++) assert.ok(new Sim(compose(s, 12, KIT, 10).level).plan.devices.length < 31);
+});
+
+const finish = (more) => ({ stage: "01", stars: 1, time: 9, rewinds: 0, spent: 0, most: 0, relic: null, guards: false, ...more });
+test("별은 따로 얻어도 모이고, 기록은 더 좋은 쪽만 남는다", () => {
+  let s = settle(empty(), finish({ stars: 3, time: 9 })).saved;
+  const next = settle(s, finish({ stars: 5, time: 6, rewinds: 1, spent: 2 }));
+  s = next.saved;
+  assert.deepEqual(s.best["01"], { stars: 7, time: 6, rewinds: 0, spent: 0 });
+  assert.deepEqual(next.fresh, ["undo"]);
+  assert.equal(allStars(s), 3);
+  assert.equal(s.last, "02");
+  assert.ok(opened(s, "02") && !opened(s, "03") && !opened(s, "13"));
+  for (const relic of Object.keys(RELICS)) s = settle(s, finish({ relic })).saved;
+  assert.ok(opened(s, "13") && s.marks.includes("museum"));
+  assert.match(verdict(2, 3, false), /세 사람/);
+});
+test("망가지거나 꾸며 낸 기록은 아는 것만 골라 읽는다", () => {
+  assert.deepEqual(parse("{"), empty());
+  assert.deepEqual(parse(JSON.stringify({ version: 9, far: 3 })), empty());
+  const p = parse(JSON.stringify({ version: 1, best: { "01": { stars: 99, time: 1, rewinds: 0, spent: 0 }, "02": { stars: 7, time: 5, rewinds: 1, spent: 1 }, zz: {} }, relics: ["watch", "nope"], far: -4, last: "77", settings: { volume: 4, music: 0.2, grade: "ultra" } }));
+  assert.deepEqual(Object.keys(p.best), ["02"]);
+  assert.deepEqual(p.relics, ["watch"]);
+  assert.equal(p.far, 0);
+  assert.equal(p.last, "01");
+  assert.deepEqual(p.settings, { music: 0.2 });
+});
+test("도전 주소는 되돌아 읽히고 다른 버전과 없는 층은 받지 않는다", () => {
+  for (const d of [{ stage: "03" }, { seed: 77 }]) assert.deepEqual(readDare(new URL(dareLink("https://x.test/games/time-thief", d)).search), d);
+  for (const q of ["?stage=03&v=2", "?stage=99&v=1", "?stage=13&v=1", "?seed=-1&v=1", "?seed=a&v=1", ""]) assert.equal(readDare(q), null);
+});
+test("막대가 가리킨 쪽은 등각 화면에서 같은 쪽으로 보인다", () => {
+  for (let a = 0; a < 6.28; a += 0.3) {
+    const [x, y] = toFloor(Math.cos(a), Math.sin(a));
+    // 등각 투영: 오른쪽은 (x - y)/√2, 아래는 (x + y)/√6.
+    const seen = Math.atan2((x + y) / Math.sqrt(6), (x - y) / Math.SQRT2);
+    assert.ok(Math.abs(Math.sin((seen - a) / 2)) < 1e-9);
+  }
+  const input = createInput();
+  input.key("KeyE", true);
+  assert.equal(input.take() & ACT_KEY, ACT_KEY);
+  assert.equal(input.take() & ACT_KEY, 0);
+});
+test("모든 층의 풀이는 별 세 개를 얻는다", () => {
+  for (const id of STAGES) {
+    const sim = new Sim(level(id), { slots: level(id).slots });
+    const { runs } = solutions[id];
+    for (let i = 0; i < runs.length; i += 2) for (let n = 0; n < runs[i + 1]; n++) sim.apply(runs[i]);
+    assert.equal(sim.status, WON, id);
+    assert.ok(sim.tick / 60 <= level(id).par && !sim.s[G.seen], `${id} ${sim.tick / 60} ${sim.s[G.seen]}`);
+  }
 });

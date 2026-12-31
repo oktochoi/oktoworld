@@ -1,0 +1,79 @@
+{
+  "filter": {
+    "all": 200000,
+    "range": 139073,
+    "angle": 49111,
+    "wall": 3378,
+    "seen": 8438
+  },
+  "draw": [
+    {
+      "rays": 8,
+      "drawnNotSeen": 0.09,
+      "seenNotDrawn": 2.46
+    },
+    {
+      "rays": 16,
+      "drawnNotSeen": 0.08,
+      "seenNotDrawn": 1.18
+    },
+    {
+      "rays": 32,
+      "drawnNotSeen": 0.09,
+      "seenNotDrawn": 0.53
+    },
+    {
+      "rays": 56,
+      "drawnNotSeen": 0.05,
+      "seenNotDrawn": 0.33
+    },
+    {
+      "rays": 96,
+      "drawnNotSeen": 0.03,
+      "seenNotDrawn": 0.15
+    },
+    {
+      "rays": 192,
+      "drawnNotSeen": 0.01,
+      "seenNotDrawn": 0.08
+    }
+  ],
+  "steps": [
+    {
+      "step": 0.5,
+      "through": 305,
+      "worst": 11.17,
+      "us": 0.059
+    },
+    {
+      "step": 0.2,
+      "through": 121,
+      "worst": 11.17,
+      "us": 0.067
+    },
+    {
+      "step": 0.1,
+      "through": 58,
+      "worst": 8.98,
+      "us": 0.089
+    },
+    {
+      "step": 0.02,
+      "through": 9,
+      "worst": 6.04,
+      "us": 0.328
+    }
+  ],
+  "cost": {
+    "ray": 0.067,
+    "sees": 0.034,
+    "rayFirst": 0.068,
+    "cone": 1.597
+  },
+  "mind": {
+    "cases": 400,
+    "moved": 132,
+    "caughtOnlyWhenForgotten": 25,
+    "median": 0
+  }
+}
