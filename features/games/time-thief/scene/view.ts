@@ -3,11 +3,11 @@ import type { Event, Sim } from "@/engines/heist/sim";
 import { A, CHASE, D, DETECTING, DID_DASH, E, G, SLOTS, STUNNED, TAPE } from "@/engines/heist/state";
 import { WARN } from "@/engines/heist/sim";
 import { bake } from "./bake";
-import { makeDevice, makeExit, type Now, type View } from "./devices";
+import { makeDevice, makeExit, relicModel, type Now, type View } from "./devices";
 import { makeBeams, makeCone, makeDust, makeSparks, makeTrail, makeWaves } from "./effects";
 import { makeGuard, type Guard } from "./guards";
 import { buildHall, type Hall } from "./hall";
-import { drop, dropShapes, glowSprite, haloMap, PAL, paints, shared, THEMES } from "./kit";
+import { drop, dropShapes, glowSprite, haloMap, PAL, paints, shared, THEMES, type Paints } from "./kit";
 import { makePost } from "./post";
 import { LINES, makeThief, type Act } from "./thief";
 
@@ -52,6 +52,9 @@ export function createView(canvas: HTMLCanvasElement) {
   const s = shared();
   s.eye.value.copy(EYE);
   const p = paints(s);
+  // 층의 빛을 받지 않는 재질. 유물을 따로 찍을 때 쓴다.
+  const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  const plain: Paints = { ...p, matte: std({ roughness: 0.7 }), gloss: std({ roughness: 0.22 }), gold: std({ roughness: 0.25, metalness: 0.9 }) };
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   const post = makePost(renderer);
@@ -305,7 +308,6 @@ export function createView(canvas: HTMLCanvasElement) {
         g.material!.uniforms.uFade.value = Math.min(1, Math.max(0.35, left / 40));
         if (f.act !== "rewind")
           for (let n = Math.max(0, sim.tick - tape.start) + 6; n < tape.length; n += 9) trail.dot(tape.data[n * TAPE], tape.data[n * TAPE + 1], 0.035, LINES[id % 3], 0.75);
-        aura.material.needsUpdate = false;
       }
       if (f.path) {
         const list = f.path;
@@ -348,7 +350,7 @@ export function createView(canvas: HTMLCanvasElement) {
         }
       });
       const heat = [0, 0, 0, 0, 0.55, 1, 0.2, 0, 0];
-      sim.plan.level.guards?.forEach((spec, i) => {
+      sim.plan.level.guards?.forEach((_, i) => {
         const o = sim.guard0 + i * A.size;
         const look = { x: at(o + A.x), y: at(o + A.y), dir: turnTo(prev[o + A.dir], st[o + A.dir], k), state: st[o + A.state], t: st[o + A.t], gauge: st[o + A.gauge], walk: at(o + A.walk), phase: st[G.phaseNo] };
         const g = guards[i];
@@ -366,7 +368,6 @@ export function createView(canvas: HTMLCanvasElement) {
             beams.line(sim.shot(i), "#FF3D7A", 0.42, 0.8, 0.9);
           }
         }
-        void spec;
       });
       beams.end();
       exit?.update(sim.ready, dt, t);
@@ -415,7 +416,10 @@ export function createView(canvas: HTMLCanvasElement) {
         const [sx, sy] = [Math.round(cam.x / step) * step, Math.round(cam.y / step) * step];
         moon.target.position.set(sx, 0, sy);
         moon.position.set(sx - 5, 13, sy + 6.5);
-      } else moon.position.set(cam.x - 5, 13, cam.y + 6.5), moon.target.position.set(cam.x, 0, cam.y);
+      } else {
+        moon.position.set(cam.x - 5, 13, cam.y + 6.5);
+        moon.target.position.set(cam.x, 0, cam.y);
+      }
       moon.color.set("#C9D6FF").lerp(new THREE.Color("#7FE8E6"), cam.back * 0.6);
       const px = (height * renderer.getPixelRatio()) / (high * 2);
       sparks.update(dt, px * 1);
@@ -436,6 +440,44 @@ export function createView(canvas: HTMLCanvasElement) {
         renderer.render(scene, camera);
       }
     },
+    /** 전시실에서 돌려 볼 유물. 한 바퀴를 열여섯 장으로 나눠 한 줄로 그린다. */
+    strip(id: string) {
+      const px = 132;
+      const small = new THREE.Scene();
+      small.environment = env.texture;
+      small.environmentIntensity = 1;
+      const key = new THREE.DirectionalLight("#FFF1D6", 2.4);
+      key.position.set(-2, 3, 3);
+      small.add(key, new THREE.HemisphereLight("#9FB4FF", "#553A50", 1.2));
+      const model = relicModel(id, plain);
+      small.add(model);
+      const eye = new THREE.OrthographicCamera(-0.33, 0.33, 0.33, -0.33, 0.1, 10);
+      eye.position.set(0, 0.9, 3);
+      eye.lookAt(0, 0, 0);
+      const target = new THREE.WebGLRenderTarget(px, px, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+      const out = document.createElement("canvas");
+      out.width = px * 16;
+      out.height = px;
+      const g = out.getContext("2d")!;
+      const pixels = new Uint8Array(px * px * 4);
+      const alpha = renderer.getClearAlpha();
+      renderer.setClearAlpha(0);
+      for (let i = 0; i < 16; i++) {
+        model.rotation.y = (i / 16) * Math.PI * 2;
+        renderer.setRenderTarget(target);
+        renderer.clear();
+        renderer.render(small, eye);
+        renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
+        const image = g.createImageData(px, px);
+        for (let y = 0; y < px; y++) image.data.set(pixels.subarray((px - 1 - y) * px * 4, (px - y) * px * 4), y * px * 4);
+        g.putImageData(image, i * px, 0);
+      }
+      renderer.setRenderTarget(null);
+      renderer.setClearAlpha(alpha);
+      target.dispose();
+      drop(model, new Set(Object.values(plain)));
+      return out.toDataURL("image/png");
+    },
     /** 세계의 한 점이 화면의 어디인가. */
     project(x: number, z: number, up = 0) {
       const v = new THREE.Vector3(x, up, z).project(camera);
@@ -451,6 +493,7 @@ export function createView(canvas: HTMLCanvasElement) {
       haloMap().dispose();
       moon.shadow.map?.dispose();
       post.dispose();
+      Object.values(plain).forEach((m) => m.dispose());
       dropShapes();
       renderer.dispose();
     },

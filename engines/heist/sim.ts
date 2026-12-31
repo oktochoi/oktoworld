@@ -21,6 +21,8 @@ const PHASED = 16;
 export const SHORT = 15;
 export const NOISE = 2.4;
 const BEAM_BODY = 0.2;
+/** 기록에 적는 체크포인트 명령. 되감기(-1~-360)와 겹치지 않는 수다. */
+export const RETRY = -100000;
 /** 보스가 겨누고, 알리고, 쏘는 걸음 수. */
 export const AIM = 110;
 export const WARN = 72;
@@ -196,7 +198,8 @@ export class Sim {
 
   /** 입력 하나로 한 걸음 나아간다. 음수면 되감는다. */
   apply(code: number) {
-    if (code < 0) this.rewind(-code);
+    if (code === RETRY) this.retry();
+    else if (code < 0) this.rewind(-code);
     else this.step(code);
   }
   step(code: number) {

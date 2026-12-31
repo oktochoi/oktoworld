@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRandom } from "../engines/random.ts";
-import { duel, stealth } from "../engines/audio/songs.ts";
+import { caper, duel, stealth } from "../engines/audio/songs.ts";
 
 const DRUMS = ["kick", "snare", "hat", "open"];
-for (const [name, make, key] of [["stealth", stealth, 57], ["duel", duel, 52]]) {
+for (const [name, make, key] of [["stealth", stealth, 57], ["duel", duel, 52], ["caper", caper, 50]]) {
   const bars = (heat, count, seed = 1) => {
     const song = make(createRandom(seed));
     return Array.from({ length: count }, () => song.bar(heat));
