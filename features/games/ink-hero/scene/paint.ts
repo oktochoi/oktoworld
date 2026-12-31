@@ -15,9 +15,9 @@ export interface Frame {
 }
 export const X = (f: Frame, x: number) => f.ox + x * f.s;
 export const Y = (f: Frame, y: number) => f.oy - y * f.s;
-export const frameFor = (w: number, h: number, top = 0, bottom = 0): Frame => {
-  const s = Math.min(w / W, (h - top - bottom) / H);
-  return { w, h, s, ox: (w - W * s) / 2, oy: top + (h - top - bottom + H * s) / 2 };
+export const frameFor = (w: number, h: number, top = 0, bottom = 0, left = 0, right = 0): Frame => {
+  const s = Math.max(4, Math.min((w - left - right) / W, (h - top - bottom) / H));
+  return { w, h, s, ox: left + (w - left - right - W * s) / 2, oy: top + (h - top - bottom + H * s) / 2 };
 };
 type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
@@ -237,11 +237,13 @@ export function paintLand(c: Ctx, f: Frame, item: Extract<Item, { t: "land" }>, 
   const pal = PALETTES[theme];
   const { s } = f;
   // 시계 반대 방향으로 통일해야 윗변을 고를 수 있다.
-  const p = area(item.p) > 0 ? item.p : [...item.p].reverse();
+  const turned = area(item.p) > 0 ? item.p : [...item.p].reverse();
+  // 옆으로 긴 화면에서 땅의 끝이 드러나지 않게, 밖으로 이어지는 땅은 더 길게 그린다.
+  const p = turned.map(([x, y]): P => [x <= -6.9 ? -20 : x >= 16.9 ? 30 : x, y]);
   const r = createRandom(seed * 77 + 5);
   const xs = p.map((q) => q[0]);
   const ys = p.map((q) => q[1]);
-  const [x0, x1, y0, y1] = [Math.max(-8, Math.min(...xs)), Math.min(18, Math.max(...xs)), Math.max(-1.5, Math.min(...ys)), Math.max(...ys)];
+  const [x0, x1, y0, y1] = [Math.max(-20, Math.min(...xs)), Math.min(30, Math.max(...xs)), Math.max(-1.5, Math.min(...ys)), Math.max(...ys)];
   const body = outline(f, p, item.look === "stone" ? 0.05 : 0.1);
   c.save();
   c.lineJoin = c.lineCap = "round";

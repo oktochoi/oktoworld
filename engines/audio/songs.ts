@@ -215,3 +215,41 @@ export function caper(random: Random): Song {
     },
   };
 }
+
+/** INK HERO. 장난감 실로폰과 통통 튀는 베이스. 유일하게 밝은 장조다. */
+export function doodle(random: Random): Song {
+  const KEY = 60;
+  const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  const at = (key: number, degree: number) => key + MAJOR[((degree % 7) + 7) % 7] + 12 * Math.floor(degree / 7);
+  const CHORDS: Rows = [[0, 5, 3, 4], [0, 3, 0, 4], [0, 4, 5, 3], [0, 2, 3, 4], [3, 4, 0, 5]];
+  const BASS: Rows = [[0, 6, 8, 14], [0, 4, 8, 12], [0, 3, 8, 11], [0, 6, 10, 12]];
+  const BELLS: Rows = [[7, 9, 11, 9, 7, 9], [11, 9, 7, 9, 11, 14], [7, 11, 9, 11, 14, 11], [9, 7, 4, 7, 9, 11]];
+  const RHYTHM: Rows = [[0, 4, 6, 8, 16, 20, 22, 24], [0, 3, 6, 8, 12, 16, 19, 22], [2, 4, 6, 12, 18, 20, 22, 28], [0, 6, 8, 14, 16, 22, 24]];
+  interface Part { chords: readonly number[]; bass: readonly number[]; bells: readonly number[]; tune: Motif }
+  const next = phrases<Part>((b) => ({
+    chords: other(random, CHORDS, b?.chords ?? null),
+    bass: other(random, BASS, b?.bass ?? null),
+    bells: other(random, BELLS, b?.bells ?? null),
+    tune: motif(random, pick(random, RHYTHM)),
+  }));
+  return {
+    bpm: (heat, pace) => (heat === 0 ? 92 : heat === 3 ? 126 + pace * 12 : 104 + pace * 12),
+    bar(heat) {
+      const { in8, phrase, part } = next();
+      const root = part.chords[in8 % 4];
+      const out: Note[] = [];
+      const add = (voice: Voice, step: number, length: number, note: number, power: number) => out.push({ voice, step, length, pitch: note, power });
+      for (const d of [0, 2, 4]) add("pad", 0, 16, at(KEY, root + d), heat === 0 ? 0.55 : 0.36);
+      part.bells.forEach((d, i) => add("pluck", [0, 3, 6, 8, 11, 14][i], 2, at(KEY, root + d), i % 3 ? 0.42 : 0.6));
+      for (const s of part.bass) add("bass", s, 2, at(KEY - 24, root + (s % 8 ? 4 : 0)), s ? 0.55 : 0.75);
+      if (heat === 0) return out;
+      for (const s of heat === 1 ? [0, 8] : [0, 8, 10]) add("kick", s, 1, 0, heat === 1 ? 0.45 : 0.8);
+      for (const s of [4, 12]) add("snare", s, 1, 0, heat === 1 ? 0.18 : 0.5);
+      for (let s = 2; s < 16; s += 4) add("hat", s, 1, 0, 0.3);
+      if (heat > 1) for (let s = 0; s < 16; s += 2) if (s % 4 !== 2) add("hat", s, 1, 0, 0.2);
+      if (heat === 3) for (const s of [0, 3, 6, 11]) add("riff", s, 2, at(KEY - 24, root), 0.4);
+      if (heat === 3 || phrase % 2 === 1) for (const n of part.tune) if (Math.floor(n.step / 16) === in8 % 2) add("lead", n.step % 16, n.length, at(KEY + 12, root + n.degree), heat === 1 ? 0.3 : 0.45);
+      return out;
+    },
+  };
+}

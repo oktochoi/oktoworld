@@ -9,6 +9,7 @@ export const bodies: Partial<
   "tests/reaction-time": () => import("@/content/tests/reaction-time.mdx"),
   "games/airport-security": () => import("@/content/games/airport-security.mdx"),
   "games/dont-scream": () => import("@/content/games/dont-scream.mdx"),
+  "games/ink-hero": () => import("@/content/games/ink-hero.mdx"),
   "games/time-thief": () => import("@/content/games/time-thief.mdx"),
   "games/laser-escape": () => import("@/content/games/laser-escape.mdx"),
   "games/nemesis": () => import("@/content/games/nemesis.mdx"),

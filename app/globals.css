@@ -301,3 +301,8 @@
   100% { transform: translateY(860px) rotate(760deg); opacity: 0.5; }
 }
 .airport-confetti { animation: airport-confetti 2.6s ease-in infinite; }
+/* INK HERO 글자 긋기, 별과 말풍선이 튀어나오는 움직임 */
+@keyframes ink-write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ink-pop { 0% { opacity: 0; transform: scale(0.2) rotate(-24deg); } 60% { opacity: 1; transform: scale(1.22) rotate(6deg); } 100% { opacity: 1; transform: none; } }
+@keyframes ink-rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes ink-intro { 0% { opacity: 0; transform: translateY(14px) rotate(-2deg); } 12%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }

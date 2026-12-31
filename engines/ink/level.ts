@@ -72,3 +72,10 @@ export const specialText = (s: Special) =>
   : s.k === "time" ? `${s.n}초 안에 도착`
   : s.k === "bounce" ? `고무로 ${s.n}번 튕기기`
   : `잉크 ${s.n} 이하`;
+/** 첫 번째 힌트. 무엇을 보아야 하는지만 말한다. */
+export const STAR_HINT: Record<Level["aim"], string> = {
+  survive: "옥토가 보는 쪽에서 위험이 와요. 무엇이 어디로 움직일지 먼저 지켜보세요",
+  reach: "옥토는 앞으로만 걸어요. 길이 끊기거나 막힌 곳을 찾아보세요",
+  collect: "별이 있는 높이까지 옥토를 보낼 방법을 생각해 보세요",
+  free: "옥토가 보는 것이 새장을 여는 열쇠예요. 무엇을 움직여야 닿을까요",
+};

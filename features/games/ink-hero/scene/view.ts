@@ -33,8 +33,8 @@ export interface Shot {
   still: boolean;
   hint: { area?: readonly [number, number, number, number]; path?: readonly P[]; ink?: InkId } | null;
   calm: boolean;
-  /** 좋아하는 획을 드러낸 정도(다시 보기). */
-  grid?: boolean;
+  /** 이어진 그림마다의 무게중심. 시작하기 전에만 보인다. */
+  cores?: readonly P[];
   select?: { x: number; y: number; r: number } | null;
 }
 const canvasOf = (w: number, h: number) => {
@@ -47,7 +47,7 @@ export function createView(canvas: HTMLCanvasElement) {
   const c = canvas.getContext("2d", { alpha: false })!;
   const fx = new Particles();
   let frame: Frame = frameFor(1, 1);
-  let [dpr, top, bottom] = [1, 0, 0];
+  let dpr = 1;
   let sky: HTMLCanvasElement | null = null;
   let scene: HTMLCanvasElement | null = null;
   let level: Level | null = null;
@@ -346,9 +346,28 @@ export function createView(canvas: HTMLCanvasElement) {
       at(0, 0, 0, () => {
         T.ink(c, d.ink, d.points, pathOf(d.points), 0, s.time, s.look.tint);
       });
+    for (const [x, y] of s.cores ?? []) {
+      const r = Math.max(4.5, f.s * 0.12);
+      const [px, py] = [X(f, x), Y(f, y)];
+      c.beginPath();
+      c.arc(px, py, r, 0, 7);
+      c.fillStyle = "#FFF8E9";
+      c.fill();
+      c.fillStyle = "#EF5366";
+      for (const q of [0, Math.PI]) {
+        c.beginPath();
+        c.moveTo(px, py);
+        c.arc(px, py, r, q, q + Math.PI / 2);
+        c.fill();
+      }
+      c.strokeStyle = "#263553";
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.arc(px, py, r, 0, 7);
+      c.stroke();
+    }
     if (s.pen) {
       const { points, ink } = s.pen;
-      // 처음과 끝이 가까우면 닫힌 그림이 된다는 표시
       if (points.length > 1)
         at(0, 0, 0, () => {
           const path = T.trace(points);
@@ -433,12 +452,13 @@ export function createView(canvas: HTMLCanvasElement) {
     get frame() {
       return frame;
     },
-    /** top과 bottom은 화면의 조작부가 가리는 높이다. */
-    resize(w: number, h: number, ratio: number, over = 0, under = 0) {
-      [dpr, top, bottom] = [ratio, over, under];
+    /** over부터 right까지는 화면의 조작부가 가리는 폭이다. */
+    resize(w: number, h: number, ratio: number, over = 0, under = 0, left = 0, right = 0) {
+      dpr = ratio;
       canvas.width = Math.round(w * ratio);
       canvas.height = Math.round(h * ratio);
-      frame = frameFor(w, h, top, bottom);
+      frame = frameFor(w, h, over, under, left, right);
+      canvas.dataset.frame = JSON.stringify({ s: frame.s, ox: frame.ox, oy: frame.oy });
       stale = true;
     },
     setLevel(next: Level) {
@@ -447,6 +467,10 @@ export function createView(canvas: HTMLCanvasElement) {
       bolt = warn = null;
       bulge.clear();
       fx.clear();
+    },
+    /** 땅은 그대로 두고 물체만 바꾼다. 만들기에서 끌어 옮길 때 쓴다. */
+    swap(next: Level) {
+      level = next;
     },
     toWorld: (px: number, py: number): P => [(px - frame.ox) / frame.s, (frame.oy - py) / frame.s],
     speech,
