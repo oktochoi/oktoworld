@@ -366,7 +366,7 @@ function line(c: Ctx, ax: number, ay: number, bx: number, by: number) {
   c.stroke();
 }
 /** 목표 자세의 빈 윤곽. 같은 몸의 도형을 굵게 겹쳐 그린다. */
-export function drawOutline(c: Ctx, v: View, b: Body, color: string, fill: string, legs: boolean) {
+export function drawOutline(c: Ctx, v: View, b: Body, color: string, fill: string | null, legs: boolean) {
   const path = (grow: number) => {
     c.lineCap = c.lineJoin = "round";
     for (const [from, to] of BONES) {
@@ -397,7 +397,9 @@ export function drawOutline(c: Ctx, v: View, b: Body, color: string, fill: strin
   c.save();
   c.strokeStyle = c.fillStyle = color;
   path(Math.max(5, v.k * 0.045));
-  c.strokeStyle = c.fillStyle = fill;
+  // 속을 비우면 뒤의 플레이어가 비쳐 보인다. 따로 둔 층에서만 쓴다.
+  if (fill === null) c.globalCompositeOperation = "destination-out";
+  else c.strokeStyle = c.fillStyle = fill;
   path(0);
   c.restore();
 }

@@ -14,6 +14,7 @@
 | 학습과 결정, 분석 글, 기억 | `mind.ts` |
 | 모의 플레이어 | `pilots.ts`. 실험과 자동 시험에 쓴다. 사람의 기록이 아니다 |
 | 화면, 입력, 소리, 기록, 다시 보기 | `features/games/nemesis/`. 그리기는 `draw/` |
+| 배경음악 | `engines/audio/music.ts`(악기와 박자), `songs.ts`(곡 짓기). 음원 파일 없이 여덟 마디마다 화음과 가락을 새로 고른다 |
 | 글의 체험과 그림 | `features/articles/nemesis/` |
 | 글의 표를 만드는 실험 | `scripts/nemesis-lab/experiments.mjs`, 균형은 `balance.mjs`. 원본은 `results/` |
 

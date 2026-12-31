@@ -298,7 +298,8 @@ export function Options({ settings, change }: { settings: Settings; change: (nex
   return (
     <>
       <Segments label="내 모습" value={settings.look} onChange={(look) => change({ look })} options={[{ id: "avatar", label: "요원" }, { id: "skeleton", label: "뼈대" }, { id: "camera", label: "카메라" }]} />
-      <Range label="소리 크기" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume, muted: volume === 0 })} />
+      <Range label="전체 소리" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume, muted: volume === 0 })} />
+      <Range label="배경음악" value={settings.music} min={0} max={1} step={0.05} text={`${Math.round(settings.music * 100)}%`} onChange={(music) => change({ music })} />
       <Check label="번쩍임과 흔들림 줄이기" value={settings.calm} onChange={(calm) => change({ calm })} />
       <Check label="인식 상태 보기" note="관절 좌표, 신뢰도, 추론 속도" value={settings.debug} onChange={(debug) => change({ debug })} />
     </>

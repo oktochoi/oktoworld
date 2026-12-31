@@ -8,6 +8,8 @@ export interface Best {
 }
 export interface Settings {
   volume: number;
+  /** 배경음악의 크기. 전체 소리에 곱한다. */
+  music: number;
   muted: boolean;
   shake: number;
   numbers: boolean;
@@ -15,7 +17,7 @@ export interface Settings {
   autoAim: boolean;
   hand: "left" | "right";
 }
-export const DEFAULT: Settings = { volume: 0.7, muted: false, shake: 1, numbers: true, autoFire: true, autoAim: false, hand: "right" };
+export const DEFAULT: Settings = { volume: 0.7, music: 0.6, muted: false, shake: 1, numbers: true, autoFire: true, autoAim: false, hand: "right" };
 export interface Saved {
   version: 1;
   fights: number;
@@ -45,7 +47,7 @@ export function parse(text: string | null): Saved {
     const s = raw.settings;
     if (s && typeof s === "object") {
       out.settings = {};
-      for (const key of ["volume", "shake"] as const) if (number(s[key], 0, 1)) out.settings[key] = s[key];
+      for (const key of ["volume", "music", "shake"] as const) if (number(s[key], 0, 1)) out.settings[key] = s[key];
       for (const key of ["muted", "numbers", "autoFire", "autoAim"] as const) if (typeof s[key] === "boolean") out.settings[key] = s[key];
       if (s.hand === "left" || s.hand === "right") out.settings.hand = s.hand;
     }

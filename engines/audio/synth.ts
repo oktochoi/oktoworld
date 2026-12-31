@@ -37,12 +37,26 @@ export function createSynth() {
   let output: GainNode | null = null;
   let noiseBuffer: AudioBuffer | null = null;
   let muted = false;
+  /** 소리를 끈 채로 시작했다. 다시 켜는 누르기에서 바로 장치를 연다. */
+  let wanted = false;
   let level = 1;
 
   const apply = () => {
     if (context && output) {
       output.gain.setTargetAtTime(muted ? 0 : level, context.currentTime, 0.02);
     }
+  };
+
+  const unlock = () => {
+    wanted = true;
+    if (muted || typeof AudioContext === "undefined") return;
+    if (!context) {
+      context = new AudioContext();
+      output = context.createGain();
+      output.gain.value = level;
+      output.connect(context.destination);
+    }
+    if (context.state === "suspended") void context.resume();
   };
 
   return {
@@ -54,17 +68,13 @@ export function createSynth() {
     setMuted(value: boolean) {
       muted = value;
       apply();
+      if (!muted && wanted) unlock();
     },
     /** 누르기 이벤트 안에서 불러 소리를 켠다. */
-    unlock() {
-      if (muted || typeof AudioContext === "undefined") return;
-      if (!context) {
-        context = new AudioContext();
-        output = context.createGain();
-        output.gain.value = level;
-        output.connect(context.destination);
-      }
-      if (context.state === "suspended") void context.resume();
+    unlock,
+    /** 배경음악처럼 따로 소리를 엮는 쪽에 장치를 빌려준다. 켜지기 전이나 꺼 둔 동안에는 없다. */
+    channel() {
+      return muted || !context || !output || context.state !== "running" ? null : { context, output };
     },
     tone(
       frequency: number,
@@ -175,6 +185,7 @@ export function createSynth() {
       context = null;
       output = null;
       noiseBuffer = null;
+      wanted = false;
     },
   };
 }

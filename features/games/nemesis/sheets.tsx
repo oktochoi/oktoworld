@@ -155,7 +155,8 @@ const SWITCH = [{ id: "on", label: "켜기" }, { id: "off", label: "끄기" }] a
 export function Options({ settings, touch, change }: { settings: Settings; touch: boolean; change: (next: Partial<Settings>) => void }) {
   return (
     <>
-      <Range label="소리 크기" value={settings.volume} min={0} max={1} step={0.05} text={pct(settings.volume)} onChange={(volume) => change({ volume })} />
+      <Range label="전체 소리" value={settings.volume} min={0} max={1} step={0.05} text={pct(settings.volume)} onChange={(volume) => change({ volume })} />
+      <Range label="배경음악" value={settings.music} min={0} max={1} step={0.05} text={pct(settings.music)} onChange={(music) => change({ music })} />
       <Range label="화면 진동" value={settings.shake} min={0} max={1} step={0.1} text={pct(settings.shake)} onChange={(shake) => change({ shake })} />
       <Segments label="자동 발사" value={settings.autoFire ? "on" : "off"} onChange={(v) => change({ autoFire: v === "on" })} options={SWITCH} />
       <Segments label="자동 조준" value={settings.autoAim ? "on" : "off"} onChange={(v) => change({ autoAim: v === "on" })} options={SWITCH} />

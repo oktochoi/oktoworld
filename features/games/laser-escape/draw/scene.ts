@@ -1,11 +1,12 @@
-import { SPAWN, beamsAt, fireAt, goneAt, type Attack } from "@/engines/laser/attacks";
+import { SPAWN, beamsAt, ceaseAt, fireAt, goneAt, type Attack } from "@/engines/laser/attacks";
 import { J, PART_NAME, headOf, makeBody, blendBody, type Beam, type Body, type Fit } from "@/engines/laser/body";
 import type { Game, Happening, Trace } from "@/engines/laser/game";
 import { ITEMS, REACH } from "@/engines/laser/items";
 import { KIND, isTask } from "@/engines/laser/attacks";
-import { drawBeams, drawWarning, colorOf } from "./beams";
+import { drawBeams, drawGoal, drawWarning, colorOf } from "./beams";
 import { BossArt, picture, ready } from "./boss";
 import { drawAvatar, drawSkeleton, type Look, type Paint } from "./figure";
+import { drawGuide } from "./guide";
 import { drawOrb, label } from "./orbs";
 import { C, fade, viewFor, type Ctx, type View } from "./palette";
 
@@ -62,6 +63,10 @@ export class Scene {
   private readonly c: Ctx;
   private readonly glow: Ctx;
   private readonly small: Ctx;
+  /** 플레이어를 통째로 비치게 하거나 윤곽만 남길 때 쓰는 층. */
+  private readonly over: Ctx;
+  /** 따라 할 자세가 떠 있는 정도 0~1. */
+  private follow = 0;
   private readonly room = picture("room");
   private back: HTMLCanvasElement | null = null;
   private dpr = 1;
@@ -81,6 +86,7 @@ export class Scene {
     this.c = canvas.getContext("2d", { alpha: false })!;
     this.glow = layer();
     this.small = layer();
+    this.over = layer();
     this.room.onload = () => this.paintBack();
   }
   resize(w: number, h: number, stand = this.stand) {
@@ -95,6 +101,8 @@ export class Scene {
     this.glow.canvas.height = Math.ceil(h / 4);
     this.small.canvas.width = Math.ceil(w / 16);
     this.small.canvas.height = Math.ceil(h / 16);
+    this.over.canvas.width = Math.ceil(w);
+    this.over.canvas.height = Math.ceil(h);
     this.paintBack();
   }
   /** 뒤의 방은 바뀌지 않으므로 한 번만 그려 둔다. */
@@ -124,7 +132,7 @@ export class Scene {
   }
   clear() {
     this.sparks.length = this.words.length = this.waves.length = this.echo.length = 0;
-    this.shake = this.hurt = 0;
+    this.shake = this.hurt = this.follow = 0;
   }
   private burst(x: number, y: number, color: string, count: number, power: number) {
     if (this.quality === 0) count *= 0.5;
@@ -223,9 +231,21 @@ export class Scene {
     c.lineWidth = 2;
     c.strokeRect(x, y, w, h);
   }
-  private figure(body: Body, look: Look, paint: Paint) {
-    if (look === "avatar") drawAvatar(this.c, this.view, body, paint);
-    else drawSkeleton(this.c, this.view, body, paint, look === "camera");
+  private figure(body: Body, look: Look, paint: Paint, alpha = 1) {
+    const c = alpha < 1 ? this.wipe() : this.c;
+    if (look === "avatar") drawAvatar(c, this.view, body, paint);
+    else drawSkeleton(c, this.view, body, paint, look === "camera");
+    if (alpha < 1) this.lay(alpha);
+  }
+  private wipe() {
+    const { over } = this;
+    over.clearRect(0, 0, over.canvas.width, over.canvas.height);
+    return over;
+  }
+  private lay(alpha: number) {
+    this.c.globalAlpha = alpha;
+    this.c.drawImage(this.over.canvas, 0, 0);
+    this.c.globalAlpha = 1;
   }
 
   draw({ game, body, look, fit, video, dt, raw, aside = 0 }: Frame) {
@@ -248,18 +268,32 @@ export class Scene {
       }
       const head = body ? headOf(body)[0] : 0;
       if (game.boss) this.bosses.draw(c, glow, v, game.boss, now, dt, Math.max(-1, Math.min(1, head)), Math.max(0, charge), calm);
-      for (const w of game.watches) drawWarning(c, v, w.attack, now, isTask(w.attack.kind) && w.settled && w.best >= 0 ? 1 : isTask(w.attack.kind) && w.best >= 0 ? 0 : -1);
+      for (const w of game.watches) {
+        const task = isTask(w.attack.kind);
+        // 손을 댈 판은 몸 위에 따로 그린다.
+        if (w.attack.kind === "hands" && now < ceaseAt(w.attack)) continue;
+        drawWarning(c, v, w.attack, now, task && w.best >= 0 ? 1 : -1);
+      }
     }
+    const tasks = game?.watches.filter((w) => isTask(w.attack.kind) && now < ceaseAt(w.attack)) ?? [];
+    const pose = tasks.find((w) => w.attack.kind === "pose");
+    this.follow = Math.max(0, Math.min(1, this.follow + (pose ? dt : -dt) * 6));
     if (body) {
       this.trail(body, look, dt);
       const immune = !!game && now < game.safeUntil;
-      this.figure(body, look, { aimed, heat, hurt: this.hurt, ghost: !!game?.effects.ghost || (immune && Math.sin(this.time * 14) > 0.2), shield: game?.effects.shield ? 1 : 0, time: this.time });
+      this.figure(body, look, { aimed, heat, hurt: this.hurt, ghost: !!game?.effects.ghost || (immune && Math.sin(this.time * 14) > 0.2), shield: game?.effects.shield ? 1 : 0, time: this.time }, look === "camera" ? 1 : 1 - 0.58 * this.follow);
+    }
+    if (tasks.length) {
+      this.wipe();
+      for (const w of tasks) drawGoal(this.over, v, w.attack, now, w.best >= 0 ? 1 : -1);
+      this.lay(1);
     }
     if (raw) this.dots(raw);
     if (game) {
       for (const w of game.watches) drawBeams(c, glow, v, w.attack, now, calm);
       for (const o of game.orbs) drawOrb(c, glow, v, o, this.time, REACH);
       this.count(game, now);
+      if (pose) drawGuide(c, v, pose.attack, body, now, pose.best >= 0);
     }
     this.finish(dt, game);
   }

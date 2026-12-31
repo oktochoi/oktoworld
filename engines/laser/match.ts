@@ -7,6 +7,26 @@ const ARROWS: readonly (readonly [Joint, Joint, number])[] = [
 ];
 const angleBetween = (ax: number, ay: number, bx: number, by: number) => Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
 
+/** 이만큼까지 벌어지면 그 팔은 맞은 것으로 보여 준다. */
+const RIGHT = Math.PI / 8;
+export type Limb = "neck" | "upperL" | "foreL" | "upperR" | "foreR";
+const LIMBS: readonly (readonly [Limb, Joint, Joint])[] = [["upperL", "shoulderL", "elbowL"], ["foreL", "elbowL", "wristL"], ["upperR", "shoulderR", "elbowR"], ["foreR", "elbowR", "wristR"]];
+const neckOf = (b: Body): [number, number] => {
+  const [l, r] = [J.shoulderL * 2, J.shoulderR * 2];
+  return [b.p[0] - (b.p[l] + b.p[r]) / 2, b.p[1] - (b.p[l + 1] + b.p[r + 1]) / 2];
+};
+/** 어느 팔이 맞고 어느 팔이 아직 다른지. 화면에서 고칠 곳을 짚어 준다. */
+export function matched(a: Body, goal: Body): Set<Limb> {
+  const out = new Set<Limb>();
+  if (a.c[J.nose] > SEEN && angleBetween(...neckOf(a), ...neckOf(goal)) < RIGHT) out.add("neck");
+  for (const [name, from, to] of LIMBS) {
+    const [i, j] = [J[from], J[to]];
+    if (Math.min(a.c[i], a.c[j]) <= SEEN) continue;
+    if (angleBetween(a.p[j * 2] - a.p[i * 2], a.p[j * 2 + 1] - a.p[i * 2 + 1], goal.p[j * 2] - goal.p[i * 2], goal.p[j * 2 + 1] - goal.p[i * 2 + 1]) < RIGHT) out.add(name);
+  }
+  return out;
+}
+
 export interface Match {
   /** 0~1. 1이면 모든 화살표의 방향이 같다. */
   score: number;
@@ -26,11 +46,7 @@ export function similarity(a: Body, goal: Body, legs = false): Match {
     weight += w;
     seen++;
   };
-  const neck = (b: Body): [number, number] => {
-    const [l, r] = [J.shoulderL * 2, J.shoulderR * 2];
-    return [b.p[0] - (b.p[l] + b.p[r]) / 2, b.p[1] - (b.p[l + 1] + b.p[r + 1]) / 2];
-  };
-  if (a.c[J.nose] > SEEN) add(...neck(a), ...neck(goal), 0.8);
+  if (a.c[J.nose] > SEEN) add(...neckOf(a), ...neckOf(goal), 0.8);
   for (const [from, to, w] of ARROWS) {
     if (!legs && w < 1) continue;
     const [i, j] = [J[from], J[to]];

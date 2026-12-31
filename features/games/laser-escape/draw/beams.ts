@@ -83,7 +83,7 @@ export function drawWarning(c: Ctx, v: View, a: Attack, now: number, score: numb
   // 번쩍이지 않고 색과 굵기로만 알린다. 넓은 빨강이 1초에 세 번 넘게 번쩍이면 위험하다.
   const blink = 1;
   if (a.kind === "hands") return pads(c, v, a, now, fill, rise, score);
-  if (a.kind === "pose") return gatePose(c, v, a, now, fill, rise, score);
+  if (a.kind === "pose") return gatePose(c, v, a, now, rise, score);
   if (a.kind === "zone") return haven(c, v, a, now, fill, rise);
   if (stage === "ACTIVE") return;
   c.save();
@@ -249,13 +249,29 @@ function pads(c: Ctx, v: View, a: Attack, now: number, fill: number, rise: numbe
   }
   c.restore();
 }
-function gatePose(c: Ctx, v: View, a: Attack, now: number, fill: number, rise: number, score: number) {
+/** 다가오는 벽의 크기와 자리. 닿는 순간 실제 크기가 된다. */
+function wallOf(v: View, a: Attack, now: number): { wall: View; alpha: number } | null {
+  const out = Math.max(0, (now - ceaseAt(a)) / (RECOVERY + VANISH));
+  if (out >= 1) return null;
+  const near = 0.42 + 0.58 * Math.min(1, (now - a.born) / (a.warn + a.lock)) ** 1.6;
+  return { wall: { ...v, k: v.k * near * (1 + out * 0.5), y: v.y + v.k * -0.55 * (1 - near) }, alpha: Math.min(1, (now - a.born) / SPAWN) * (1 - out) };
+}
+/** 플레이어 위에 겹치는 표시. 해내야 하는 것은 몸에 가리면 안 된다. layer는 비어 있는 층이다. */
+export function drawGoal(layer: Ctx, v: View, a: Attack, now: number, score: number) {
+  if (a.kind === "hands") return drawWarning(layer, v, a, now, score);
+  if (a.kind === "pose") {
+    const at = wallOf(v, a, now);
+    if (!at) return;
+    layer.globalAlpha = at.alpha;
+    drawOutline(layer, at.wall, a.goal!.body, score >= 0 ? C.safe : C.white, null, a.fit.stand);
+    layer.globalAlpha = 1;
+  }
+}
+function gatePose(c: Ctx, v: View, a: Attack, now: number, rise: number, score: number) {
   const out = Math.max(0, (now - ceaseAt(a)) / (RECOVERY + VANISH));
   if (out >= 1) return;
   const ok = score >= 0;
-  // 멀리서 다가오는 벽. 닿는 순간 실제 크기가 된다.
-  const near = 0.42 + 0.58 * fill ** 1.6;
-  const wall: View = { ...v, k: v.k * near * (1 + out * 0.5), y: v.y + v.k * -0.55 * (1 - near) };
+  const { wall } = wallOf(v, a, now)!;
   c.save();
   c.globalAlpha = rise * (1 - out) * 0.95;
   const [l, r, t, b] = [X(wall, -2.1), X(wall, 2.1), Y(wall, -2), Y(wall, a.fit.stand ? 3.9 : 1.6)];

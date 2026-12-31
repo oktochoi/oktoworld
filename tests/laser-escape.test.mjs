@@ -9,7 +9,7 @@ import { Ema, Kalman, MovingAverage, OneEuro } from "../engines/laser/filters.ts
 import { Game, LIVES, titleOf } from "../engines/laser/game.ts";
 import { closest, crosses, pointSegment, segmentPolygon, segmentSegment } from "../engines/laser/geometry.ts";
 import { HOLD, ITEMS } from "../engines/laser/items.ts";
-import { procrustes, similarity } from "../engines/laser/match.ts";
+import { matched, procrustes, similarity } from "../engines/laser/match.ts";
 import { fair } from "../engines/laser/solver.ts";
 import { createRandom } from "../engines/random.ts";
 import { TimeMap } from "../features/games/laser-escape/time-map.ts";
@@ -441,4 +441,13 @@ test("빛의 식은 같은 시각에 늘 같은 자리를 돌려준다", () => {
   beamsAt(a, 3, y);
   beamsAt(a, 1.9, y);
   assert.deepEqual(x, y);
+});
+
+test("맞은 팔만 골라 짚는다", () => {
+  const fit = defaultFit();
+  const goal = pose(fit, 0, 0, "up", makeBody());
+  assert.deepEqual([...matched(goal, goal)].sort(), ["foreL", "foreR", "neck", "upperL", "upperR"]);
+  const half = matched(pose(fit, 0, 0, "left", makeBody()), goal);
+  assert.ok(half.has("neck") && half.has("foreL") && !half.has("foreR"));
+  assert.equal(matched(makeBody(), goal).size, 0);
 });

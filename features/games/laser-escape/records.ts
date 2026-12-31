@@ -8,6 +8,8 @@ export interface Best {
 }
 export interface Settings {
   volume: number;
+  /** 배경음악의 크기. 전체 소리에 곱한다. */
+  music: number;
   muted: boolean;
   look: Look;
   /** 번쩍임과 흔들림을 줄인다. */
@@ -15,7 +17,7 @@ export interface Settings {
   stand: boolean;
   debug: boolean;
 }
-export const DEFAULT: Settings = { volume: 0.7, muted: false, look: "avatar", calm: false, stand: false, debug: false };
+export const DEFAULT: Settings = { volume: 0.7, music: 0.6, muted: false, look: "avatar", calm: false, stand: false, debug: false };
 export type Solo = Exclude<Mode, "party">;
 /** 이 기기에 남기는 것. 영상과 관절의 자리는 넣지 않는다. */
 export interface Saved {
@@ -44,7 +46,7 @@ export function parse(text: string | null): Saved {
     const s = raw.settings;
     if (s && typeof s === "object") {
       out.settings = {};
-      if (number(s.volume, 0, 1)) out.settings.volume = s.volume;
+      for (const key of ["volume", "music"] as const) if (number(s[key], 0, 1)) out.settings[key] = s[key];
       if (["avatar", "skeleton", "camera"].includes(s.look)) out.settings.look = s.look;
       for (const key of ["muted", "calm", "stand", "debug"] as const) if (typeof s[key] === "boolean") out.settings[key] = s[key];
     }

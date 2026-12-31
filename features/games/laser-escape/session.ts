@@ -1,3 +1,5 @@
+import { createMusic } from "@/engines/audio/music";
+import { stealth, type Heat } from "@/engines/audio/songs";
 import type { Synth } from "@/engines/audio/synth";
 import { Puppet } from "@/engines/laser/bots";
 import { Calibration, type Problem, type Step } from "@/engines/laser/calibrate";
@@ -62,6 +64,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
   const scene = new Scene(canvas);
   const input = createInput(canvas, () => scene.view);
   const sound = createSound(synth);
+  const music = createMusic(synth, stealth(Math.random));
   const map = new TimeMap();
   const meter = new Meter();
   const puppet = new Puppet();
@@ -107,6 +110,16 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     events.onPhase(next);
   };
   const resize = (w: number, h: number) => scene.resize(w, h, settings.stand);
+
+  /** 판이 깊어질수록 악기가 늘고 빨라진다. 멈추면 먹먹하게 깔린다. */
+  const play = () => {
+    const live = (phase === "play" || phase === "count" || phase === "pause") && game;
+    const level = live ? live.stats.level : 1;
+    const heat: Heat = !live ? 0 : live.boss || options.mode === "boss" ? 3 : training || (level < 2 && live.stats.time < 25) ? 1 : 2;
+    music.mood(heat, (level - 1) / 12);
+    music.muffle(phase === "pause" || phase === "replay");
+    music.tick();
+  };
 
   // ── 카메라
   const onSample = (sample: PoseSample) => {
@@ -352,6 +365,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     const real = Math.min(0.1, (now - last) / 1000 || 0);
     last = now;
     meter.frame(now);
+    play();
     if (phase === "menu") {
       // 차림표 뒤에서는 가상의 몸이 천천히 몸을 푼다.
       demo += real;
@@ -433,6 +447,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     },
     apply(next: Settings, calm: boolean) {
       settings = next;
+      music.setVolume(next.music);
       scene.calm = calm || next.calm;
       if (phase === "menu") fit = defaultFit(next.stand);
       if (scene.view.w && scene.canvas.width > 1) resize(scene.view.w, scene.view.h);
@@ -441,6 +456,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     /** 반드시 누르기 이벤트 안에서 부른다. 이때 처음으로 카메라를 묻는다. */
     start(next: Options) {
       synth.unlock();
+      music.play();
       if (next.keys !== options.keys || known?.stand !== settings.stand) known = null;
       options = next;
       seed = Math.floor(Math.random() * 2 ** 31);

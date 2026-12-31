@@ -1,3 +1,5 @@
+import { createMusic } from "@/engines/audio/music";
+import { duel, type Heat } from "@/engines/audio/songs";
 import type { Synth } from "@/engines/audio/synth";
 import type { Line } from "@/engines/nemesis/mind";
 import { autoAim } from "@/engines/nemesis/pilots";
@@ -39,6 +41,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
   const scene = new Scene(canvas);
   const input = createInput(canvas, events.onStick);
   const sound = createSound(synth, () => performance.now());
+  const music = createMusic(synth, duel(Math.random));
   const clock = new FixedClock();
   const recorder = new Recorder();
   const stick = { ...STILL };
@@ -56,6 +59,14 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
   let disposed = false;
   let hudWait = 0;
 
+  /** 스테이지가 오를수록 북이 촘촘해지고, 보스 앞에서 가장 거세진다. 싸움이 멎으면 먹먹해진다. */
+  const play = () => {
+    const calmly = phase === "menu" || phase === "result";
+    const heat: Heat = calmly ? 0 : isBoss(world.stage) ? 3 : world.stage > 2 ? 2 : 1;
+    music.mood(heat, world.stage / 30);
+    music.muffle(phase === "pause" || phase === "choose" || (phase === "fight" && world.status === "dead"));
+    music.tick();
+  };
   const go = (next: Phase) => {
     phase = next;
     events.onPhase(next);
@@ -130,6 +141,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     frame = requestAnimationFrame(loop);
     const real = Math.min(0.1, (now - last) / 1000 || 0);
     last = now;
+    play();
     if (phase === "pause" || phase === "choose") {
       // 멈춘 동안에도 흩날리던 불꽃은 가라앉는다.
       scene.draw(world, 0, phase === "choose" ? real : 0);
@@ -181,6 +193,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     scene,
     apply(next: Settings, still: boolean) {
       settings = next;
+      music.setVolume(next.music);
       calm = still;
       input.layout.flip = next.hand === "left";
       scene.feel = { shake: next.shake, numbers: next.numbers, calm: still };
@@ -199,7 +212,10 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
       scene.clear();
       go("menu");
     },
+    /** 반드시 누르기 이벤트 안에서 부른다. 이때 소리 장치가 열린다. */
     start(options: { practice: boolean; stage?: number }) {
+      synth.unlock();
+      music.play();
       practice = options.practice;
       const saved = read();
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
