@@ -87,3 +87,10 @@ export const EarProbe = dynamic(() => import("./dont-scream/hearing-probe").then
 export const HuntProbe = dynamic(() => import("./dont-scream/hearing-probe").then((mod) => mod.HuntProbe));
 export const SpaceProbe = dynamic(() => import("./dont-scream/space-probe").then((mod) => mod.SpaceProbe));
 export const RoomProbe = dynamic(() => import("./dont-scream/space-probe").then((mod) => mod.RoomProbe));
+export const TimelineProbe = dynamic(() => import("./time-thief/rewind-probe").then((mod) => mod.TimelineProbe));
+export const StoreProbe = dynamic(() => import("./time-thief/rewind-probe").then((mod) => mod.StoreProbe));
+export const ParadoxProbe = dynamic(() => import("./time-thief/echo-probe").then((mod) => mod.ParadoxProbe));
+export const ConeProbe = dynamic(() => import("./time-thief/sight-probe").then((mod) => mod.ConeProbe));
+export const SolverProbe = dynamic(() => import("./time-thief/solver-probe").then((mod) => mod.SolverProbe));
+export const IsoProbe = dynamic(() => import("./time-thief/iso-probe").then((mod) => mod.IsoProbe));
+export const StickProbe = dynamic(() => import("./time-thief/iso-probe").then((mod) => mod.StickProbe));

@@ -203,6 +203,18 @@
   100% { transform: translateX(46px); opacity: 0; }
 }
 
+@keyframes thief-back {
+  to { transform: rotate(-360deg); }
+}
+@keyframes thief-turn {
+  to { background-position-x: -1600px; }
+}
+@keyframes thief-intro {
+  0% { opacity: 0; }
+  10%, 72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @keyframes match-in {
   from {
     opacity: 0;
