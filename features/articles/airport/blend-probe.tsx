@@ -71,7 +71,7 @@ export function BlendProbe() {
           </figure>
         ))}
       </div>
-      <Slider label={`한 장의 불투명도 ${alpha}%`} value={alpha} min={5} max={100} step={5} onChange={setAlpha} />
+      <div className="mt-3"><Slider label={`한 장의 불투명도 ${alpha}%`} value={alpha} min={5} max={100} step={5} onChange={setAlpha} /></div>
       <p role="status" className="text-[15px] tabular-nums">
         {alpha === 100 ? "불투명도가 100%면 덮어 칠하기에서는 마지막 색만 남아요." : "왼쪽은 순서를 바꿀 때마다 가운데 색이 달라지고, 오른쪽은 그대로예요."}
       </p>

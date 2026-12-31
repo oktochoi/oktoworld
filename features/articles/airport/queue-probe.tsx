@@ -51,7 +51,7 @@ function run(w: World, until: number, rate: number, mean: number, split: boolean
     });
   }
 }
-const say = (s: number) => (!Number.isFinite(s) ? "끝없음" : s >= 90 ? `${(s / 60).toFixed(1)}분` : `${s.toFixed(1)}초`);
+const say = (s: number) => (!Number.isFinite(s) ? "끝없음" : s >= 5400 ? `${(s / 3600).toFixed(1)}시간` : s >= 90 ? `${(s / 60).toFixed(1)}분` : `${s.toFixed(1)}초`);
 
 /** 검색대의 수, 도착, 처리 시간을 바꾸며 줄을 지켜본다. */
 export function QueueProbe() {
@@ -84,7 +84,7 @@ export function QueueProbe() {
   const line = mode === "pool" ? want.line : want.line * lanes;
   const queues = view?.lines ?? Array<number>(lanes).fill(0);
   const dots = (n: number) => (
-    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+    <span className="flex min-w-0 flex-1 flex-wrap content-start items-center gap-1">
       {Array.from({ length: Math.min(n, 48) }, (_, i) => <span key={i} className="size-2.5 rounded-full bg-[#D9622B]" />)}
       {n > 48 && <span className="text-[13px] tabular-nums">+{n - 48}</span>}
     </span>
@@ -121,7 +121,7 @@ export function QueueProbe() {
         <thead><tr className="border-b border-ink"><th className="py-1 font-semibold">지난 시간 {view ? say(view.time) : "0초"}</th><th className="font-semibold">지금까지</th><th className="font-semibold">이론</th></tr></thead>
         <tbody>{rows.map(([name, now, th]) => <tr key={name} className="border-b border-ink/20"><td className="py-1">{name}</td><td className="font-bold">{now}</td><td>{th}</td></tr>)}</tbody>
       </table>
-      <p className="mt-2 text-[15px]">{want.busy >= 1 ? "오는 사람이 처리할 수 있는 만큼을 넘었어요. 줄은 오래 둘수록 계속 길어져요." : want.busy > 0.85 ? "처리할 수는 있지만 아슬아슬해요. 검색대를 하나 늘려 보세요." : "넉넉해요. 검색대를 하나 줄이면 얼마나 달라질까요?"}</p>
+      <p className="mt-2 text-[15px]">{want.busy >= 1 ? "오는 사람이 처리할 수 있는 만큼을 넘었어요. 줄은 오래 둘수록 계속 길어져요." : want.busy > 0.8 ? "처리할 수는 있지만 아슬아슬해요. 검색대를 하나 늘려 보세요." : "넉넉해요. 검색대를 하나 줄이면 얼마나 달라질까요?"}</p>
     </Lab>
   );
 }
@@ -162,7 +162,7 @@ export function PoissonProbe() {
       <Legend items={[{ color: BLUE, name: `센 비율 (${minutes.toLocaleString("ko-KR")}분)` }, { color: ORANGE, name: "푸아송 분포" }]} />
       <p className="mt-3 text-[14px]">처음 1분 동안 도착한 순간</p>
       <div aria-hidden="true" className="relative mt-1 h-7 rounded-lg bg-paper">{strip.map((s) => <span key={s} className="absolute top-1 h-5 w-1 rounded bg-[#D9622B]" style={{ left: `${s * 99}%` }} />)}</div>
-      <Slider label={`1분에 평균 ${rate}명`} value={rate} min={1} max={14} onChange={setRate} />
+      <div className="mt-3"><Slider label={`1분에 평균 ${rate}명`} value={rate} min={1} max={14} onChange={setRate} /></div>
       <Choice label="지켜본 시간" options={[{ id: "60", label: "1시간" }, { id: "600", label: "10시간" }, { id: "20000", label: "2만 분" }]} value={String(minutes) as "60" | "600" | "20000"} onChange={(v) => setMinutes(+v)} />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Action onClick={() => setSeed(seed + 1)}>다시 세기</Action>
@@ -183,7 +183,7 @@ export function BusyProbe() {
   const more = theory(((busy / 100) * lanes), 1, lanes + 1).time;
   return (
     <Lab title="바쁜 정도를 끝까지 올려 보세요" note="세로는 평균 기다림이에요. 한 사람을 검사하는 시간을 1로 놓았어요.">
-      <svg viewBox="0 0 360 190" role="img" aria-label={`이용률 ${busy}%일 때 기다림은 검사 시간의 ${now.toFixed(2)}배`} className="block w-full rounded-control bg-paper">
+      <svg viewBox="0 0 368 190" role="img" aria-label={`이용률 ${busy}%일 때 기다림은 검사 시간의 ${now.toFixed(2)}배`} className="block w-full rounded-control bg-paper">
         {[0, 5, 10, 15, 20].map((t) => <g key={t}><path d={`M34 ${y(t)}H350`} stroke={INK} strokeOpacity={t ? 0.12 : 1} /><text x="28" y={y(t) + 3.5} fontSize="10" textAnchor="end" fill={INK}>{t}</text></g>)}
         {[0, 25, 50, 75, 100].map((b) => <text key={b} x={x(b / 100)} y="182" fontSize="10" textAnchor="middle" fill={INK}>{b}%</text>)}
         <path d={`M${xs.filter((b) => wait(b) < 20.4).map((b) => `${x(b)} ${y(wait(b))}`).join("L")}`} fill="none" stroke={BLUE} strokeWidth="2.5" />

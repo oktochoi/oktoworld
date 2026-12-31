@@ -67,7 +67,7 @@ export function EconomyProbe() {
     }
     line.push(bought);
   }
-  const waits = [...gaps.slice(0, 26), ...(gaps.length < 26 ? [days - last] : [])];
+  const waits = [...gaps.slice(0, 26), ...(gaps.length < 26 && days > last ? [days - last] : [])];
   const longest = Math.max(...waits);
   const crowded = gaps.filter((g) => !g).length;
   const verdict = broke ? "유지비가 수입을 따라잡았어요. 아무리 일해도 돈이 늘지 않는 날이 생겨요." : longest >= 10 ? `살 것 없이 ${longest}일을 기다리는 구간이 있어요. 지루해지는 벽이에요.` : crowded > bought / 2 ? "하루에 여러 개씩 사게 돼요. 하나하나가 특별하지 않아요." : "기다림이 고르고 너무 길지 않아요.";

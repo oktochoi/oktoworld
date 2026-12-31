@@ -26,7 +26,7 @@ const LANDS = (["moon", "octo", "lime"] as Place[]).map((id) => ({ id, label: `$
 /** 게임의 판정 함수에 규칙과 가방을 직접 넣는다. */
 export function JudgeProbe() {
   const [on, setOn] = useState(DRAFTS.map(() => true));
-  const [bag, setBag] = useState([1, 0, 0, 1, 0, 0, 1]);
+  const [bag, setBag] = useState([1, 0, 1, 0, 0, 0, 1]);
   const [to, setTo] = useState<Place>("octo");
   const [flat, setFlat] = useState(false);
   const [back, setBack] = useState(false);
@@ -89,7 +89,7 @@ export function BandProbe() {
           </div>
         ))}
       </div>
-      <Slider label={`특별 처리의 밑점수 ${base}점`} value={base} min={5} max={60} step={5} onChange={setBase} />
+      <div className="mt-3"><Slider label={`특별 처리의 밑점수 ${base}점`} value={base} min={5} max={60} step={5} onChange={setBase} /></div>
       <p role="status" className="text-[15px] tabular-nums">부딪치는 짝 <b>{found.length}쌍</b>{found[0] ? <>. 보기: “{found[0].a.text}”와 “{found[0].b.text}”가 똑같이 {found[0].a.priority}점이에요.</> : ". 두 띠의 점수가 같아지는 곳이 없어요."}</p>
     </Lab>
   );

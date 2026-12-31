@@ -81,7 +81,7 @@ function airport() {
 function overlap() {
   return (
     <>
-      <rect width="400" height="300" fill={color.paper} />
+      <rect width="400" height="300" fill="#DDF1F0" />
       <g style={{ mixBlendMode: "multiply" }}>
         <circle cx="150" cy="118" r="78" fill="#F5A04E" style={{ mixBlendMode: "multiply" }} />
         <circle cx="250" cy="118" r="78" fill="#7EA8F7" style={{ mixBlendMode: "multiply" }} />
@@ -1551,7 +1551,7 @@ export const artworkTone: Record<ArtworkId, string> = {
   residue: "bg-apricot text-ink",
   hearing: "on-dark bg-[#1E2132] text-paper",
   airport: "bg-[#DDF1F0] text-ink",
-  overlap: "bg-paper text-ink",
+  overlap: "bg-[#DDF1F0] text-ink",
   suitcase: "bg-apricot text-ink",
   waiting: "on-dark bg-blue text-paper",
   coins: "bg-lime text-ink",
