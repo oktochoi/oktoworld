@@ -524,7 +524,7 @@ export class Game {
 }
 export { KIND, stageOf, viewOf };
 
-export const TITLES = ["위기 탈출 전문가", "아슬아슬한 생존자", "인간 고무줄", "반사신경 장인", "레이저 지배자", "전설의 비밀요원"] as const;
+export const TITLES = ["막 들어온 신입", "위기 탈출 전문가", "아슬아슬한 생존자", "인간 고무줄", "반사신경 장인", "레이저 지배자", "전설의 비밀요원"] as const;
 /** 칭호는 이번 판의 기록으로만 정한다. */
 export function titleOf(s: Stats): { name: (typeof TITLES)[number]; why: string } {
   const all = Math.max(1, s.dodged);
@@ -534,5 +534,6 @@ export function titleOf(s: Stats): { name: (typeof TITLES)[number]; why: string 
   if (s.near >= 4 && s.near / all >= 0.25) return { name: "아슬아슬한 생존자", why: `피한 것의 ${Math.round((s.near / all) * 100)}%가 스칠 듯했어요` };
   if (s.reactions.length >= 6 && mean < 0.42) return { name: "반사신경 장인", why: `경고를 보고 평균 ${mean.toFixed(2)}초 만에 움직였어요` };
   if (s.dodged >= 8 && s.perfect / all >= 0.45) return { name: "인간 고무줄", why: `피한 것의 ${Math.round((s.perfect / all) * 100)}%가 여유 있었어요` };
+  if (s.dodged === 0) return { name: "막 들어온 신입", why: "첫 레이저를 피하면 콤보가 시작돼요" };
   return { name: "위기 탈출 전문가", why: `레이저 ${s.dodged}개를 피했어요` };
 }

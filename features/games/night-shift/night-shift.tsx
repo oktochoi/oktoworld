@@ -275,7 +275,7 @@ export function NightShift() {
       </header>
 
       <div className={cn("relative flex min-h-0 flex-1", on || phase === "ending" ? "flex-col lg:flex-row landscape:max-lg:flex-row" : "")}>
-        <div className={cn("relative flex min-w-0 flex-col justify-center bg-[#050709]", on || phase === "ending" ? "shrink-0 lg:min-h-0 lg:flex-1 lg:shrink landscape:max-lg:flex-1" : "flex-1")}>
+        <div className={cn("relative flex min-w-0 flex-col justify-center bg-[#050709]", on || phase === "ending" ? "min-h-[180px] flex-1 lg:min-h-0" : "flex-1")}>
           <div
             className={cn("relative w-full touch-pan-y", on || phase === "ending" ? "mx-auto aspect-video lg:max-h-full" : "h-full")}
             onPointerDown={(event) => {
@@ -441,7 +441,7 @@ function Desk({ shift, lines, picking, onLook, onTurn, onPick, onSend, onCancel,
   const knock = shift.active.some((a) => a.breach !== null);
   if (picking)
     return (
-      <section aria-label="신고할 종류" className="min-h-0 flex-1 overflow-y-auto bg-[#101518] p-3 lg:w-[290px] lg:flex-none landscape:max-lg:w-[290px] landscape:max-lg:flex-none">
+      <section aria-label="신고할 종류" className="max-h-[68%] min-h-0 flex-none overflow-y-auto bg-[#101518] p-3 lg:max-h-none lg:w-[290px] landscape:max-lg:max-h-none landscape:max-lg:w-[290px]">
         <div className="flex items-center justify-between">
           <h3 className="font-extrabold text-[#F0F6F2]">{label(shift.viewing)}에서 달라진 것</h3>
           <IconButton label="신고 취소" onClick={onCancel} className="-mr-1.5">
@@ -459,7 +459,7 @@ function Desk({ shift, lines, picking, onLook, onTurn, onPick, onSend, onCancel,
       </section>
     );
   return (
-    <section aria-label="조작대" className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-[#101518] p-3 lg:w-[290px] lg:flex-none landscape:max-lg:w-[290px] landscape:max-lg:flex-none">
+    <section aria-label="조작대" className="flex min-h-0 flex-none flex-col gap-2.5 overflow-y-auto bg-[#101518] p-3 lg:w-[290px] landscape:max-lg:w-[290px]">
       <div className="flex items-center gap-2 text-sm">
         <span aria-hidden="true" className="flex items-end gap-[3px]">
           {[1, 2, 3, 4].map((n) => (
@@ -491,7 +491,7 @@ function Desk({ shift, lines, picking, onLook, onTurn, onPick, onSend, onCancel,
         <Button danger={knock} disabled={shift.lock.wait > 0} onClick={onLock} className="px-1 text-[13px]"><DoorClosed aria-hidden="true" /> {shift.lock.wait > 0 ? `${Math.ceil(shift.lock.wait)}초` : "문 잠금"}</Button>
         <Button disabled={shift.cut.wait > 0} onClick={onCut} className="px-1 text-[13px]"><Unplug aria-hidden="true" /> {shift.cut.wait > 0 ? `${Math.ceil(shift.cut.wait)}초` : "회선 차단"}</Button>
       </div>
-      <ol aria-label="근무 기록" className="space-y-1 text-[13px] leading-snug">
+      <ol aria-label="근무 기록" className="space-y-1 text-[13px] leading-snug max-lg:portrait:order-first max-lg:portrait:h-[62px] max-lg:portrait:overflow-hidden">
         {lines.map((line) => (
           <li key={line.id} className={line.tone === "good" ? "text-[#85E6BA]" : line.tone === "bad" ? "text-[#FFB59E]" : "text-[#B8C7BE]"}>
             <span className="mr-1.5 tabular-nums text-[#8FA197]">{line.at}</span>

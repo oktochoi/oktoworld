@@ -427,8 +427,6 @@ export function Result({
       "멈추는 데 걸린 시간",
       state.reactionMs === null ? "기록 없음" : `${(state.reactionMs / 1000).toFixed(2)}초`,
     ],
-    ["최대 연속 성공", `${state.bestStreak}번`],
-    ["들킨 횟수", `${state.detections}번`],
   ];
 
   const save = async () => {
@@ -463,10 +461,13 @@ export function Result({
           </span>
           점
           <span className="ml-3 text-[15px] text-white/85">
-            {isNew ? "새로운 내 최고 기록" : `내 최고 ${best.toLocaleString("ko-KR")}점`}
+            {isNew ? "새로운 내 최고 기록" : `최고 기록까지 ${Math.max(0, Math.round(best - state.score)).toLocaleString("ko-KR")}점`}
           </span>
         </p>
-        <dl className="grid w-full max-w-[520px] grid-cols-2 gap-x-6 gap-y-3 border-t border-white/20 pt-4 sm:grid-cols-3">
+        <Button variant="signal" size="lg" className="w-full max-w-[320px] text-lg" onClick={onRestart}>
+          다시 하기
+        </Button>
+        <dl className="grid w-full max-w-[520px] grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
           {stats.map(([term, value]) => (
             <div key={term}>
               <dt className="text-sm text-white/80">{term}</dt>
@@ -475,9 +476,6 @@ export function Result({
           ))}
         </dl>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button variant="signal" onClick={onRestart}>
-            다시 하기
-          </Button>
           <Button variant="onDark" onClick={save} disabled={saving === "busy"}>
             <Download aria-hidden="true" />
             <span aria-live="polite">

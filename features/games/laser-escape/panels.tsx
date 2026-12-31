@@ -174,12 +174,11 @@ export function ResultPanel({ result, look, onRetry, onReplay, onMenu }: { resul
     ["버틴 시간", clock(stats.time)],
     ["도달", levelName(mode, stats.level)],
     ["피한 레이저", `${stats.dodged}개`],
-    ["완벽한 회피", `${stats.perfect}번`],
-    ["아슬아슬", `${stats.near}번`],
     ["최고 콤보", `${stats.combo}`],
-    ["보스", `${stats.bosses}대`],
-    ["아이템", `${stats.items}개`],
   ];
+  // 한 번도 없었던 일은 0으로 늘어놓지 않는다.
+  if (stats.near) rows.push(["아슬아슬", `${stats.near}번`]);
+  if (stats.bosses) rows.push(["보스", `${stats.bosses}대`]);
   if (reaction !== null) rows.push(["움직이기까지", `평균 ${reaction.toFixed(2)}초`]);
   if (pose !== null) rows.push(["자세 일치", `평균 ${Math.round(pose * 100)}점`]);
   return (
@@ -190,8 +189,19 @@ export function ResultPanel({ result, look, onRetry, onReplay, onMenu }: { resul
           <p className="text-sm text-[#C3CDE3]">{title.why}</p>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-[clamp(44px,8vw,68px)] font-black leading-none tabular-nums tracking-[-0.03em]">
             {Math.round(stats.score).toLocaleString()}
-            <span className="text-[17px] font-bold tracking-normal text-[#FFD37A]">{newBest ? "새 최고 기록" : before ? `최고 ${Math.max(before.score, 0).toLocaleString()}` : ""}</span>
+            <span className="text-[17px] font-bold tracking-normal text-[#FFD37A]">{newBest ? "새 최고 기록" : before && before.score > stats.score ? `최고 기록까지 ${Math.round(before.score - stats.score).toLocaleString()}점` : ""}</span>
           </p>
+        </div>
+        {fail && (
+          <p className="rounded-control border-l-4 border-[#FF2548] bg-[#0C1322] px-3 py-2.5 text-[15px] leading-relaxed">
+            가장 많이 맞은 것은 <b>{KIND[fail[0]].name}</b>, {stats.faced[fail[0]]}번 가운데 {fail[1]}번이에요. {KIND[fail[0]].tip}.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <TextButton primary className="min-h-[52px] flex-1 basis-[180px] text-base" onClick={onRetry}><RotateCcw aria-hidden="true" /> 다시 하기</TextButton>
+          <TextButton onClick={onReplay}><Play aria-hidden="true" /> 마지막 순간</TextButton>
+          <ShareButton title={title.name} score={stats.score} lines={[`${clock(stats.time)} 버팀`, `레이저 ${stats.dodged}개 회피`, `최고 콤보 ${stats.combo}`]} mode={MODE[mode].name} />
+          <TextButton onClick={onMenu}><Home aria-hidden="true" /> 처음 화면</TextButton>
         </div>
         <dl className="grid grid-cols-2 gap-x-2 gap-y-1 rounded-control bg-[#0C1322] px-3 py-2 sm:grid-cols-4">
           {rows.map(([name, value]) => (
@@ -213,17 +223,6 @@ export function ResultPanel({ result, look, onRetry, onReplay, onMenu }: { resul
             </span>
           </div>
         )}
-        {fail && (
-          <p className="rounded-control border-l-4 border-[#FF2548] bg-[#0C1322] px-3 py-2.5 text-[15px] leading-relaxed">
-            가장 많이 맞은 것은 <b>{KIND[fail[0]].name}</b>, {stats.faced[fail[0]]}번 가운데 {fail[1]}번이에요. {KIND[fail[0]].tip}.
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <TextButton primary className="min-h-[52px] flex-1 basis-[180px] text-base" onClick={onRetry}><RotateCcw aria-hidden="true" /> 다시 하기</TextButton>
-          <TextButton onClick={onReplay}><Play aria-hidden="true" /> 마지막 순간</TextButton>
-          <ShareButton title={title.name} score={stats.score} lines={[`${clock(stats.time)} 버팀`, `레이저 ${stats.dodged}개 회피`, `최고 콤보 ${stats.combo}`]} mode={MODE[mode].name} />
-          <TextButton onClick={onMenu}><Home aria-hidden="true" /> 처음 화면</TextButton>
-        </div>
         {look === "keys" && <p className="text-[13px] text-[#C3CDE3]">연습 조작은 최고 기록에 남기지 않아요.</p>}
       </div>
     </div>

@@ -472,8 +472,33 @@ function Result({ view, mode, isNew, records, date, onNext, onRetry, onFresh, on
     <div role="status" className="space-y-3">
       <div>
         <h2 className="text-xl font-extrabold leading-tight">{!rival ? `${seconds(report.time)}에 도착했어요` : report.won ? `${seconds(gap)} 먼저 도착했어요` : `${rival.name}에게 졌어요`}</h2>
-        {!report.won && <p className="mt-0.5 text-sm">출구까지 {report.remaining}칸 남아 있었어요.</p>}
+        {!report.won && (
+          <p className="mt-0.5 text-sm [word-break:keep-all]">
+            출구까지 {report.remaining}칸 남아 있었어요. {report.deadEnds > 1 ? `막다른 길에 ${report.deadEnds}번 들어갔어요. 출구에서 거꾸로 길을 더듬어 보세요.` : "움직이면서 다음 갈림길을 미리 보세요."}
+          </p>
+        )}
         {isNew && <p className="mt-0.5 text-sm font-bold text-lime">{mode === "daily" ? "오늘의 내 최고 기록이에요." : "내 최고 기록이에요."}</p>}
+      </div>
+      <div className="space-y-2">
+        {setup.mode === "duel" && report.won ? (
+          <TextButton primary className="w-full" onClick={onNext}>
+            {setup.level + 1}단계로
+            <ArrowRight aria-hidden="true" />
+          </TextButton>
+        ) : (
+          <TextButton primary className="w-full" onClick={onRetry}>
+            <RotateCcw aria-hidden="true" />
+            같은 미로 다시
+          </TextButton>
+        )}
+        <div className="flex gap-1.5 [&>button]:flex-1 [&>button]:px-2">
+          {setup.mode === "duel" && <TextButton onClick={report.won ? onRetry : onFresh}>{report.won ? "한 번 더" : "다른 미로"}</TextButton>}
+          <TextButton onClick={() => onPicture(false)}>
+            <ImageDown aria-hidden="true" />
+            결과 그림
+          </TextButton>
+          <TextButton onClick={onMenu}>{mode === "custom" ? "고치러 가기" : "처음으로"}</TextButton>
+        </div>
       </div>
       <dl className="text-sm">
         <Row name="내 시간">{seconds(report.time)}</Row>
@@ -499,27 +524,6 @@ function Result({ view, mode, isNew, records, date, onNext, onRetry, onFresh, on
           {measured > 0 && <p className="pt-1 text-[13px] leading-snug max-sm:hidden text-[#B9C1D9]">생각하는 시간은 눈으로 볼 수 있게 늘린 것이에요.</p>}
         </dl>
       )}
-      <div className="space-y-2">
-        {setup.mode === "duel" && report.won ? (
-          <TextButton primary className="w-full" onClick={onNext}>
-            {setup.level + 1}단계로
-            <ArrowRight aria-hidden="true" />
-          </TextButton>
-        ) : (
-          <TextButton primary className="w-full" onClick={onRetry}>
-            <RotateCcw aria-hidden="true" />
-            같은 미로 다시
-          </TextButton>
-        )}
-        <div className="flex gap-1.5 [&>button]:flex-1 [&>button]:px-2">
-          {setup.mode === "duel" && <TextButton onClick={report.won ? onRetry : onFresh}>{report.won ? "한 번 더" : "다른 미로"}</TextButton>}
-          <TextButton onClick={() => onPicture(false)}>
-            <ImageDown aria-hidden="true" />
-            결과 그림
-          </TextButton>
-          <TextButton onClick={onMenu}>{mode === "custom" ? "고치러 가기" : "처음으로"}</TextButton>
-        </div>
-      </div>
     </div>
   );
 }

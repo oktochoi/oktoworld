@@ -256,10 +256,13 @@ function clock(ms: number) {
 
 export function Result({
   state,
+  best,
   onRestart,
   onExit,
 }: {
   state: GameState;
+  /** 이번 판까지 넘긴 밤의 최고. */
+  best: number;
   onRestart: () => void;
   onExit: () => void;
 }) {
@@ -269,11 +272,14 @@ export function Result({
       ? `${ordinal(score)} 밤까지 넘겼어요`
       : "첫 번째 밤에 잡혔어요";
   return (
-    <div className="after-scream absolute inset-0 z-10 overflow-y-auto bg-ink/90">
+    <div className="after-scream absolute inset-0 z-10 overflow-y-auto bg-gradient-to-t from-ink via-ink/85 to-ink/45">
       <Panel>
         <h2 role="status" className={heading}>
           {title}
         </h2>
+        <p className="-mt-2 font-semibold text-lime">
+          {score > 0 && score >= best ? "지금까지 가장 오래 버틴 밤이에요" : best > score ? `최고는 ${ordinal(best)} 밤이에요. ${best - score}밤 남았어요` : "한 밤만 넘기면 첫 기록이 남아요"}
+        </p>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
           {[
             ["잡힌 밤", ordinal(night)],
@@ -292,10 +298,10 @@ export function Result({
             ? "귀신이 눈을 감는 순간을 잘 맞췄어요. 밤이 깊을수록 그 순간이 짧아져요."
             : "귀신이 눈을 뜨고 있을 때 깜빡이면 한 걸음 다가와요. 귀신이 눈을 감는 순간에 함께 깜빡여 보세요."}
         </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button variant="signal" onClick={onRestart}>
-            다시 하기
-          </Button>
+        <Button variant="signal" size="lg" className="w-full max-w-[320px] text-lg" onClick={onRestart}>
+          다시 하기
+        </Button>
+        <div className="-mt-1 flex flex-wrap justify-center gap-2">
           <ShareButton
             variant="onDark"
             text={`깜빡이면 온다: ${clock(survivedMs)} 동안 버티고 ${ordinal(night)} 밤에 잡혔어요.`}

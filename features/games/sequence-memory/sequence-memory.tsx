@@ -239,7 +239,7 @@ export function SequenceMemory() {
           {phase === "showing" && lit !== null && `${lit + 1}번`}
         </p>
 
-        <div className={cn("relative mx-auto aspect-square w-full shrink-0", frame.immersed ? "my-auto max-w-[min(620px,calc(100dvh-170px))]" : "max-w-[min(400px,calc(100svh-420px))] min-w-[250px]")}>
+        <div className={cn("relative mx-auto aspect-square w-full shrink-0", frame.immersed ? cn("my-auto", over ? "max-w-[min(560px,calc(100dvh-330px))] md:max-w-[min(560px,calc(100dvh-280px))] [@media(max-height:480px)]:max-w-[150px]" : "max-w-[min(620px,calc(100dvh-170px))]") : "max-w-[min(400px,calc(100svh-420px))] min-w-[250px]")}>
           <svg
             viewBox={`0 0 ${SKY_SIZE} ${SKY_SIZE}`}
             aria-hidden="true"
@@ -362,7 +362,7 @@ export function SequenceMemory() {
           )}
         </div>
 
-        <div className="relative flex min-h-5 flex-col items-center justify-center gap-3 px-5 pb-6">
+        <div className={cn("relative flex min-h-5 flex-col items-center justify-center gap-3 px-5 pb-6")}>
           {over ? (
             <Result
               stars={stars}
@@ -373,7 +373,7 @@ export function SequenceMemory() {
               onRestart={start}
             />
           ) : (
-            <p className="hidden text-sm text-paper/70 md:block">
+            <p className="hidden text-sm text-paper/70 [@media(pointer:fine)]:md:block">
               별 옆의 숫자 키로도 누를 수 있어요
             </p>
           )}
@@ -434,8 +434,8 @@ function Result({
       <p className="-mt-2 text-center text-sm font-semibold text-lime">
         {score > before && before > 0 ? `지난 최고 레벨 ${before}을 넘었어요!` : score > before ? "첫 기록이에요" : score === before ? "최고 레벨과 같아요. 하나만 더!" : `최고 레벨 ${before}까지 ${before - score}레벨 남았어요`}
       </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="signal" onClick={onRestart}>
+      <div className="flex w-full flex-wrap items-center justify-center gap-2">
+        <Button variant="signal" size="lg" className="text-lg max-md:w-full max-md:max-w-[320px] md:min-w-[220px]" onClick={onRestart}>
           다시 하기
         </Button>
         <Button variant="onDark" onClick={save}>
@@ -454,7 +454,7 @@ function Result({
       )}
       <Link
         href="/articles/random-numbers"
-        className="group flex min-h-11 items-center gap-2 font-semibold"
+        className="group flex min-h-11 items-center gap-2 font-semibold [@media(max-height:480px)]:hidden"
       >
         <span className="underline underline-offset-4">
           별의 순서는 어떻게 뽑았을까?

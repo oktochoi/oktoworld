@@ -422,7 +422,8 @@ test("너무 멀거나 가깝거나 벗어나면 그 까닭을 알린다", () =>
 // ── 기록과 칭호
 test("칭호는 기록에서만 나온다", () => {
   const base = { time: 0, score: 0, dodged: 0, perfect: 0, near: 0, combo: 0, items: 0, bosses: 0, hits: {}, faced: {}, left: 0, right: 0, reactions: [], poses: [], level: 1 };
-  assert.equal(titleOf(base).name, "위기 탈출 전문가");
+  assert.equal(titleOf(base).name, "막 들어온 신입");
+  assert.equal(titleOf({ ...base, dodged: 3 }).name, "위기 탈출 전문가");
   assert.equal(titleOf({ ...base, bosses: 3 }).name, "전설의 비밀요원");
   assert.equal(titleOf({ ...base, dodged: 41 }).name, "레이저 지배자");
   assert.equal(titleOf({ ...base, dodged: 12, near: 5 }).name, "아슬아슬한 생존자");

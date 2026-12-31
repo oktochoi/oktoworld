@@ -523,7 +523,7 @@ export function DontBlink() {
         />
       )}
       {playing && phase === "caught" && (
-        <Result state={game} onRestart={restart} onExit={exit} />
+        <Result state={game} best={best} onRestart={restart} onExit={exit} />
       )}
     </div>
   );
