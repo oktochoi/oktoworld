@@ -298,7 +298,8 @@ test("저장: 그대로 되살아나고 깨지거나 낯선 값은 걸러진다"
   assert.equal(odd.trust, 55);
 });
 test("저장: 1판의 기록을 2판으로 올린다", () => {
-  const { ops, satisfaction, ...old } = { ...newCareer(9), day: 6, money: 420_000 };
+  const { ops, ...old } = { ...newCareer(9), day: 6, money: 420_000 };
+  delete old.satisfaction;
   const up = parseCareer({ ...old, version: 1 });
   assert.equal(up.version, 2);
   assert.equal(up.day, 6);
