@@ -528,6 +528,10 @@ export function createView(canvas: HTMLCanvasElement) {
       Object.values(plain).forEach((m) => m.dispose());
       dropShapes();
       renderer.dispose();
+      // 페이지로 돌아오면 같은 캔버스를 다시 쓴다. 남은 그림 뒤집기 설정이 다음 렌더러의 준비를 방해하지 않게 한다.
+      const gl = renderer.getContext();
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     },
   };
 }
