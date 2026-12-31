@@ -327,7 +327,9 @@ export class Game {
         }
         const gate = facility.door[cell];
         // 문은 칸의 가운데에 얇게 서 있다.
-        if (gate >= 0 && this.shut(gate)) DOORS[gate].along === "x" ? out(x, y + 0.42, x + 1, y + 0.58) : out(x + 0.42, y, x + 0.58, y + 1);
+        if (gate < 0 || !this.shut(gate)) continue;
+        if (DOORS[gate].along === "x") out(x, y + 0.42, x + 1, y + 0.58);
+        else out(x + 0.42, y, x + 0.58, y + 1);
       }
   }
   private hearMic(mic: number) {

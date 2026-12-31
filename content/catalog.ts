@@ -12,6 +12,26 @@ import type { ContentEntry } from "@/lib/catalog/types";
 export const catalog: readonly ContentEntry[] = [
   {
     category: "games",
+    slug: "dont-scream",
+    title: "DON'T SCREAM 소리 내면 죽는다",
+    summary:
+      "당신의 소리가 녀석을 깨웁니다. 마이크로 들어온 내 목소리가 지하 연구시설의 눈먼 생명체를 부르는 1인칭 공포 게임입니다. 숨을 죽이고 전력을 되살려 승강기로 빠져나갑니다.",
+    tags: ["공포", "마이크", "잠입"],
+    technologies: ["AudioWorklet", "RMS", "A*", "HRTF", "Three.js"],
+    howTo: [
+      "마이크를 켜고 방의 소리와 내 말소리를 재요. 마이크가 없으면 발소리만으로 할 수 있어요.",
+      "WASD와 마우스로, 휴대폰은 화면의 원으로 움직여요. 웅크리면 조용하고 뛰면 다 들려요.",
+      "녀석은 눈이 없어요. 소리를 냈다면 그 자리를 떠나고, 마주치면 멈춰서 숨을 죽이세요.",
+    ],
+    artwork: "dontscream",
+    status: "published",
+    publishedAt: "2026-12-31T12:55:00+09:00",
+    featuredOrder: -11,
+    related: [],
+    bridge: "내 목소리는 어떻게 숫자가 되고, 귀꽃은 그 숫자를 어떻게 들었을까요? 소리의 크기를 재는 법부터 괴물의 귀와 이어폰 속 방향까지 하나씩 만져 봅니다.",
+  },
+  {
+    category: "games",
     slug: "laser-escape",
     title: "LASER ESCAPE 인간 레이저 탈출",
     summary:

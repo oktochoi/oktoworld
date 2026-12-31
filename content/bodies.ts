@@ -7,6 +7,7 @@ export const bodies: Partial<
 > = {
   "ai/face-match": () => import("@/content/ai/face-match.mdx"),
   "tests/reaction-time": () => import("@/content/tests/reaction-time.mdx"),
+  "games/dont-scream": () => import("@/content/games/dont-scream.mdx"),
   "games/laser-escape": () => import("@/content/games/laser-escape.mdx"),
   "games/nemesis": () => import("@/content/games/nemesis.mdx"),
   "games/night-shift": () => import("@/content/games/night-shift.mdx"),

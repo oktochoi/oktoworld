@@ -289,6 +289,7 @@ export function createView(canvas: HTMLCanvasElement, { small, onStep }: { small
   let fast = 0;
   let mean = 16.7;
   const color = new THREE.Color();
+  const crown = new THREE.Vector3(0, 0.13, 0);
   const stats: Stats = { fps: 60, frame: 0, calls: 0, triangles: 0, scale, width: 0, height: 0, geometries: 0, textures: 0 };
   const reach = (x: number, y: number, dx: number, dy: number, doors: readonly number[]) => {
     for (let d = 0.3; d < 12; d += 0.25) {
@@ -415,7 +416,9 @@ export function createView(canvas: HTMLCanvasElement, { small, onStep }: { small
           scene.add(group);
           things.set(t.key, (got = { group, glint, id: t.id }));
         }
-        got.group.position.set(t.x, t.z, t.y);
+        // 머리에 쓴 것은 머리를 따라간다.
+        if (t.key === "crown") got.group.position.copy(beast.head.position).add(crown);
+        else got.group.position.set(t.x, t.z, t.y);
         got.group.rotation.set(t.pitch ?? 0, -(t.yaw ?? 0), t.roll ?? 0, "YXZ");
         got.group.scale.setScalar(t.scale ?? 1);
         const far = Math.hypot(t.x - eye.x, t.y - eye.y);

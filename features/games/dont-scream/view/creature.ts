@@ -242,7 +242,7 @@ export function createEarBloom(flesh: THREE.Material, petals: THREE.Material, da
   let rise = 0;
   let sway = 0;
   let turnHead = 0;
-  let before = vec();
+  const before = vec();
   /** 앞뒤, 옆, 위로 옮긴 자리. */
   const place = (o: V, p: Pose, f: number, s: number, y: number) => o.set(p.x + ahead.x * f + right.x * s, y, p.y + ahead.z * f + right.z * s);
   return {
