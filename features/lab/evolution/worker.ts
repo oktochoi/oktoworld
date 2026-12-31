@@ -11,6 +11,8 @@ let evolution: Evolution | null = null;
 let current = 0;
 /** 앞으로 낳을 세대 수. 0이면 쉰다. */
 let left = 0;
+/** 다음 한 세대에만 쓰는, 사람이 고른 부모. */
+let favorite = -1;
 let busy = false;
 
 // 한 세대가 끝날 때마다 자리를 비워야 멈추라는 말을 들을 수 있다. setTimeout은 4ms씩 늦어진다.
@@ -42,7 +44,8 @@ async function run() {
   try {
     while (left > 0 && evolution) {
       const running = evolution;
-      running.advance();
+      running.advance(favorite);
+      favorite = -1;
       const record = running.summary();
       left--;
       if (left > 0) post({ type: "progress", id: current, record, left });
@@ -60,6 +63,7 @@ self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
   try {
     if (data.type === "open") {
       left = 0;
+      favorite = -1;
       current = data.id;
       evolution = createEvolution(data.plan, data.from);
       cohort();
@@ -72,6 +76,7 @@ self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
     } else if (data.id !== current) return;
     else if (data.type === "advance") {
       left += data.count;
+      favorite = data.favorite ?? -1;
       void run();
     } else if (data.type === "stop") {
       // 하던 세대까지만 마치고 그 세대를 보여 준다.

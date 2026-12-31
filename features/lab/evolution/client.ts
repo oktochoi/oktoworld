@@ -13,7 +13,7 @@ export interface Trial {
 }
 export type ToWorker =
   | { type: "open"; id: number; plan: Plan; from?: Checkpoint }
-  | { type: "advance"; id: number; count: number }
+  | { type: "advance"; id: number; count: number; favorite?: number }
   | { type: "stop"; id: number }
   | { type: "tune"; id: number; settings: Settings }
   | { type: "trial"; token: number; runs: Trial[] };
@@ -58,7 +58,7 @@ export function createClient({ onCohort, onProgress, onFailed }: ClientEvents) {
     open(plan: Plan, from?: Checkpoint) {
       send({ type: "open", id: ++id, plan, from });
     },
-    advance: (count: number) => send({ type: "advance", id, count }),
+    advance: (count: number, favorite = -1) => send({ type: "advance", id, count, favorite }),
     stop: () => send({ type: "stop", id }),
     tune: (settings: Settings) => send({ type: "tune", id, settings }),
     trial: (runs: Trial[]) =>

@@ -469,6 +469,15 @@ export function Evolution() {
             </section>
           )}
 
+          {ready && !intro && !race && !training && view.selected >= 0 && !(side && !wide) && (
+            <div className="absolute bottom-16 left-1/2 w-max max-w-[calc(100%-24px)] -translate-x-1/2 text-center">
+              <TextButton primary={view.favorite !== view.selected} aria-pressed={view.favorite === view.selected} className={cn("mx-auto shadow-[0_4px_16px_rgba(23,25,35,0.18)]", view.favorite === view.selected && "!bg-lime !text-ink")} onClick={() => session.favor(view.selected)}>
+                <Dna aria-hidden="true" />
+                {view.favorite === view.selected ? `${view.selected + 1}번을 부모로 골랐어요` : `${view.selected + 1}번의 몸짓 물려주기`}
+              </TextButton>
+              <p className="mt-1 rounded-lg bg-white/90 px-2 py-0.5 text-[13px] font-semibold">다음 세대의 절반이 이 녀석을 닮아요</p>
+            </div>
+          )}
           {ready && !race && !view.following && (
             <TextButton className="absolute bottom-3 left-1/2 -translate-x-1/2 !bg-white shadow-[0_4px_16px_rgba(23,25,35,0.18)]" onClick={() => session.follow()}>
               <LocateFixed aria-hidden="true" />
@@ -486,7 +495,7 @@ export function Evolution() {
             </div>
           )}
           {message && (
-            <p role="status" className="pointer-events-none absolute bottom-16 left-1/2 z-40 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-control bg-ink px-3.5 py-2 text-sm font-semibold text-white">
+            <p role="status" className={cn("pointer-events-none absolute left-1/2 z-40 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-control bg-ink px-3.5 py-2 text-sm font-semibold text-white", view && view.selected >= 0 ? "top-3" : "bottom-16")}>
               {message}
             </p>
           )}
@@ -496,7 +505,9 @@ export function Evolution() {
               <p className="text-[clamp(34px,8vw,60px)] font-black leading-none tracking-[0.02em]">EVOLUTION</p>
               <p className="mt-2 max-w-[350px] text-[15px] font-semibold leading-snug text-[#3B3F4D]">걷는 법을 아무도 가르치지 않아요. 멀리 간 몸만 남기면 스스로 걷기 시작해요.</p>
               <div className="mt-4 grid w-full max-w-[340px] gap-2">
-                <TextButton primary className="min-h-12" onClick={() => enter()}>
+                <TextButton primary className="min-h-12" onClick={() => enter(() => {
+                  if (!begun) say("마음에 드는 녀석을 누르면 다음 세대의 부모로 고를 수 있어요");
+                })}>
                   {begun ? "이어서 하기" : "진화 시작하기"}
                 </TextButton>
                 <div className="grid grid-cols-2 gap-2">
@@ -573,7 +584,7 @@ export function Evolution() {
         ) : (
           <div role="group" aria-label="건너뛰며 진화" className="flex gap-1">
             {[1, 10, 100].map((count) => (
-              <TextButton key={count} disabled={!ready || training !== null || Boolean(result)} onClick={() => session?.advance(count)} aria-label={`+${count} 세대 건너뛰기`} className="px-2.5 tabular-nums">
+              <TextButton key={count} disabled={!ready || training !== null || Boolean(result)} onClick={() => session?.advance(count)} aria-label={`+${count} 세대 건너뛰기`} className="min-w-11 px-2.5 tabular-nums">
                 +{count}
                 <span className="max-sm:sr-only">세대</span>
               </TextButton>

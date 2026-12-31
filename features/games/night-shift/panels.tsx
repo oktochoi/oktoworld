@@ -8,6 +8,8 @@ import { label } from "@/engines/night/shift";
 import { cn } from "@/lib/utils";
 import { ENDINGS, ENDING_IDS, type Saved } from "./records";
 import type { Result } from "./session";
+import { useCard } from "../card-button";
+import { nightCard } from "./card";
 import { Still, subject } from "./still";
 
 export function Button({ primary, danger, className, ...props }: { primary?: boolean; danger?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -81,6 +83,7 @@ const minutes = (s: number) => `${Math.floor(s / 60)}분 ${Math.round(s % 60)}�
 
 export function ReportSheet({ result, target, onRetry, onCodex, onShare, onMenu }: { result: Result; target: number; onRetry: () => void; onCodex: () => void; onShare: () => void; onMenu: () => void }) {
   const { shift, report } = result;
+  const card = useCard("night-shift", () => nightCard(result));
   const ending = ENDINGS[shift.ending ?? "normal"];
   const missed = shift.history.filter((h) => h.outcome === "missed");
   const bad = shift.ending === "handover" || shift.ending === "visitor" || shift.ending === "worker";
@@ -90,8 +93,6 @@ export function ReportSheet({ result, target, onRetry, onCodex, onShare, onMenu 
     ["놓친 이상현상", `${report.missed}건`],
     ["틀린 신고", `${report.wrong}건`],
     ["신고 정확도", report.accuracy === null ? "신고 없음" : `${Math.round(report.accuracy * 100)}%`],
-    ["알아차리기까지", report.average === null ? "기록 없음" : `평균 ${report.average.toFixed(1)}초`],
-    ["가장 오래 본 곳", report.favorite ? `${label(report.favorite)} ${CAMERAS[report.favorite].name}` : "없음"],
     ["새로 찾은 것", `${result.fresh.length}가지`],
   ];
   return (
@@ -126,13 +127,14 @@ export function ReportSheet({ result, target, onRetry, onCodex, onShare, onMenu 
           <Button primary onClick={onRetry} className="col-span-2 sm:px-6">
             <RotateCcw aria-hidden="true" /> 다시 근무하기
           </Button>
+          <Button disabled={card.busy} onClick={card.send}>{card.label}</Button>
           <Button onClick={onShare}>
             <Link2 aria-hidden="true" /> 같은 밤 보내기
           </Button>
           <Button onClick={onCodex}>
             <BookOpen aria-hidden="true" /> 도감
           </Button>
-          <Button onClick={onMenu} className="col-span-2">
+          <Button onClick={onMenu}>
             <Home aria-hidden="true" /> 처음으로
           </Button>
         </div>

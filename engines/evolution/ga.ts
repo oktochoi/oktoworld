@@ -118,7 +118,7 @@ export interface Brood {
   parents: Uint16Array;
 }
 
-export function breed(genes: Float64Array, fitness: ArrayLike<number>, count: number, settings: Settings, stalled: number, random: Random): Brood {
+export function breed(genes: Float64Array, fitness: ArrayLike<number>, count: number, settings: Settings, stalled: number, random: Random, /** 사람이 고른 부모. 자손의 절반이 이 몸짓을 물려받는다. */ favorite = -1): Brood {
   const { elites, crossover, mix, mutation } = settings;
   const size = genes.length / fitness.length;
   const order = ranking(fitness);
@@ -133,7 +133,14 @@ export function breed(genes: Float64Array, fitness: ArrayLike<number>, count: nu
       parents[i * 2] = parents[i * 2 + 1] = order[i];
       continue;
     }
-    const a = pick();
+    const chosen = favorite >= 0 && favorite < order.length;
+    if (chosen && i === Math.min(elites, order.length)) {
+      // 고른 녀석은 점수가 낮아도 그대로 한 번 더 뛴다.
+      next.set(genes.subarray(favorite * size, (favorite + 1) * size), at);
+      parents[i * 2] = parents[i * 2 + 1] = favorite;
+      continue;
+    }
+    const a = chosen && random() < 0.5 ? favorite : pick();
     const b = random() < mix ? pick() : a;
     parents[i * 2] = a;
     parents[i * 2 + 1] = b;

@@ -9,6 +9,8 @@ import { FACILITIES, LANE_COST, SLOTS, hireCost, opsLimit, trainCost, wage, type
 import { rulesFor } from "@/engines/airport/rulebook";
 import { GROUP_NAME, UPGRADES, levelOf, type Group } from "@/engines/airport/upgrades";
 import type { Shift } from "@/engines/airport/shift";
+import { useCard } from "../card-button";
+import { payCard } from "./card";
 import { cn } from "@/lib/utils";
 import { Button, Meter, Panel, RuleRow, VERDICT, nameOf, focusHere, type Thumb } from "./pieces";
 import type { Session } from "./session";
@@ -17,6 +19,7 @@ const ME = { skin: 0.3, hair: 0.1, style: 0, outfit: 0.2, tall: 1.02, wide: 1 };
 /** 급여명세서. 줄이 하나씩 찍히고 합계가 올라간다. */
 export function Slip({ done, log, thumb, session, calm, onNext }: { done: Settled; log: Shift["log"]; thumb: Thumb; session: Session; calm: boolean; onNext: () => void }) {
   const { slip, net, found, career } = done;
+  const card = useCard("airport-security", () => payCard(done, thumb));
   const [shown, setShown] = useState(calm ? slip.length + 1 : 0);
   useEffect(() => {
     if (shown > slip.length) return;
@@ -85,7 +88,10 @@ export function Slip({ done, log, thumb, session, calm, onNext }: { done: Settle
             <Hours arrived={done.ops.arrived} handled={done.ops.handled} />
           </Panel>
         )}
-        <Button primary className="sm:self-end" ref={focusHere} onClick={(e) => { e.stopPropagation(); onNext(); }}>준비실로<ArrowRight aria-hidden="true" /></Button>
+        <div className="flex gap-2 sm:self-end [&>button]:flex-1">
+          <Button disabled={card.busy} onClick={(e) => { e.stopPropagation(); card.send(); }}>{card.label}</Button>
+          <Button primary ref={focusHere} onClick={(e) => { e.stopPropagation(); onNext(); }}>준비실로<ArrowRight aria-hidden="true" /></Button>
+        </div>
       </div>
     </div>
   );

@@ -69,6 +69,8 @@ export interface View {
   /** 화면을 건너뛰고 낳을 세대. left가 Infinity면 멈출 때까지. */
   training: { left: number; total: number; until: number } | null;
   selected: number;
+  /** 다음 세대의 부모로 고른 번호. 없으면 -1. */
+  favorite: number;
   following: boolean;
   race: RaceView | null;
   challenge: ChallengeState | null;
@@ -135,6 +137,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
   let speed = 2;
   let following = true;
   let selected = -1;
+  let favorite = -1;
   let leader = 0;
   let overlays = NO_OVERLAYS;
   let trail: number[] = [];
@@ -160,6 +163,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
     speed,
     training,
     selected,
+    favorite,
     following,
     race: race && {
       phase: race.phase,
@@ -243,6 +247,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
     steps = owed = 0;
     phase = "live";
     selected = -1;
+    favorite = -1;
     leader = 0;
     trail = [];
     trailOf = -1;
@@ -313,7 +318,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
     if (training || !cohort) return;
     training = { left: count, total: count, until: latest() + count };
     reveal();
-    client.advance(Number.isFinite(count) ? count : 1e6);
+    client.advance(Number.isFinite(count) ? count : 1e6, favorite);
     notify();
   }
 
@@ -366,7 +371,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
     judge();
     if (!challenge?.result) {
       asked = true;
-      client.advance(1);
+      client.advance(1, favorite);
     }
     notify();
   }
@@ -653,6 +658,7 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
     bodies[0].reset(champion);
     hues = [hueOf(plan.creature.hue, champion, 0, champion.length)];
     selected = -1;
+    favorite = -1;
     leader = 0;
     steps = owed = 0;
     trail = [];
@@ -725,6 +731,12 @@ export function createSession(canvas: HTMLCanvasElement, callbacks: SessionCallb
       selected = index;
       following = true;
       trail = [];
+      notify();
+    },
+    /** 고른 녀석을 다음 세대의 부모로 삼거나 되돌린다. 이미 다음 세대를 낳고 있으면 늦었다. */
+    favor(index: number) {
+      if (asked || training || race) return;
+      favorite = favorite === index ? -1 : index;
       notify();
     },
     follow() {

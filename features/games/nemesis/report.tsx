@@ -9,7 +9,9 @@ import { H, W } from "@/engines/nemesis/rules";
 import { EVOLUTIONS } from "@/engines/nemesis/upgrades";
 import { CAUSE_NAME, SOURCE_NAME, type Guess, type World } from "@/engines/nemesis/world";
 import { cn } from "@/lib/utils";
+import { useCard } from "../card-button";
 import { Segments, TextButton } from "../controls";
+import { nemesisCard } from "./card";
 import type { Result } from "./session";
 
 const count = (v: number) => Math.round(v).toLocaleString("ko-KR");
@@ -147,7 +149,7 @@ function Analysis({ world }: { world: World }) {
   );
 }
 
-export function ResultPanel({ result, onRetry, onMenu }: { result: Result; onRetry: () => void; onMenu: () => void }) {
+export function ResultPanel({ result, scene, onRetry, onMenu }: { result: Result; /** 지금 화면에 그려진 경기장. */ scene: () => HTMLCanvasElement | null; onRetry: () => void; onMenu: () => void }) {
   const { world, practice, before, newBest } = result;
   const { tally } = world;
   const [tab, setTab] = useState<"sum" | "deep">("sum");
@@ -156,6 +158,7 @@ export function ResultPanel({ result, onRetry, onMenu }: { result: Result; onRet
   const weapon = world.weapon();
   const { facts } = world.mind.report(null);
   const learned = facts.filter((f) => !f.thin);
+  const card = useCard("nemesis", () => nemesisCard(result, scene()!, learned.map((f) => f.text)));
   const best = world.mind.aims.arms.map((a, i) => ({ i, tries: a.tries, mean: world.mind.aims.mean(i) })).filter((a) => a.tries >= 4).sort((p, q) => q.mean - p.mean)[0];
   const rows: [string, string][] = [
     ["버틴 시간", clock(tally.time)],
@@ -207,11 +210,12 @@ export function ResultPanel({ result, onRetry, onMenu }: { result: Result; onRet
             <Analysis world={world} />
           )}
         </div>
-        <div className="grid grid-cols-2 gap-2 border-t border-white/10 p-3">
-          <TextButton primary onClick={onRetry} className="col-span-2 min-h-[50px] text-base">
+        <div className="grid grid-cols-3 gap-2 border-t border-white/10 p-3 [&>button]:px-2">
+          <TextButton primary onClick={onRetry} className="col-span-3 min-h-[50px] text-base">
             <RotateCcw aria-hidden="true" /> 다시 도전
           </TextButton>
-          <TextButton onClick={() => setOpen(false)}>마지막 5초 보기</TextButton>
+          <TextButton onClick={() => setOpen(false)}>마지막 5초</TextButton>
+          <TextButton disabled={card.busy} onClick={card.send}>{card.label}</TextButton>
           <TextButton onClick={onMenu}><Home aria-hidden="true" /> 처음으로</TextButton>
         </div>
       </div>

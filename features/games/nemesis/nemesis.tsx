@@ -411,7 +411,7 @@ export function NemesisGame() {
           </div>
         )}
         {phase === "choose" && choice && <ChoicePanel key={choice.stage} choice={choice} build={owned.build} evolved={owned.evolved} onPick={pick} />}
-        {phase === "result" && result && <ResultPanel result={result} onRetry={again} onMenu={menu} />}
+        {phase === "result" && result && <ResultPanel result={result} scene={() => canvas.current} onRetry={again} onMenu={menu} />}
 
         {sheet === "settings" && <Sheet title="설정" onClose={() => setSheet("")}><Options settings={settings} touch={touch} change={change} /></Sheet>}
         {sheet === "dex" && <Sheet title="능력 도감" wide onClose={() => setSheet("")}><Dex found={saved.found} /></Sheet>}

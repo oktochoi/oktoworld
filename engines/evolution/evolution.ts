@@ -115,14 +115,14 @@ export function createEvolution(plan: Plan, from?: Checkpoint) {
       };
     },
     /** 자손을 낳아 다음 세대로 넘어간다. */
-    advance() {
+    advance(favorite = -1) {
       const fitness = this.evaluate().map((item) => item.fitness);
       const best = Math.max(...fitness);
       if (best > record + 1e-9) {
         record = best;
         stalled = 0;
       } else stalled++;
-      const brood = breed(genes, fitness, plan.settings.population, plan.settings, stalled, random);
+      const brood = breed(genes, fitness, plan.settings.population, plan.settings, stalled, random, favorite);
       ({ genes } = brood);
       parents = brood.parents;
       scores = null;

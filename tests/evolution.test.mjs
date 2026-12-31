@@ -197,6 +197,14 @@ describe("유전 알고리즘", () => {
       assert.equal(parents[i * 2], who);
     });
   });
+  it("사람이 고른 부모는 그대로 한 번 더 뛰고 자손의 절반쯤이 물려받는다", () => {
+    const genes = randomGenes(40, 12, random);
+    const fitness = Array.from({ length: 40 }, (_, i) => i);
+    const { genes: next, parents } = breed(genes, fitness, 40, DEFAULTS, 0, random, 0);
+    assert.deepEqual([...next.subarray(24, 36)], [...genes.subarray(0, 12)]);
+    const heirs = Array.from({ length: 40 }, (_, i) => parents[i * 2]).filter((who) => who === 0).length;
+    assert.ok(heirs >= 10 && heirs <= 30, `${heirs}`);
+  });
   it("다양성은 무작위 집단에서 1쯤이고 모두 같으면 0이다", () => {
     assert.ok(Math.abs(diversity(randomGenes(100, 30, random), 100) - 1) < 0.06);
     assert.equal(diversity(new Float64Array(300).fill(0.4), 10), 0);
