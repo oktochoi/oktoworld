@@ -75,7 +75,9 @@ export function createView(canvas: HTMLCanvasElement) {
   shell.material.dispose();
   pmrem.dispose();
 
-  const moon = new THREE.DirectionalLight("#C9D6FF", 1.7);
+  // 새벽 네 시부터 일곱 시 사이에 들어온 도둑은 달빛 대신 동틀 녘의 빛을 본다.
+  const hour = new Date().getHours();
+  const moon = new THREE.DirectionalLight(hour >= 4 && hour < 7 ? "#FFB79A" : "#C9D6FF", 1.7);
   moon.castShadow = true;
   moon.shadow.camera.near = 1;
   moon.shadow.camera.far = 40;
@@ -104,6 +106,10 @@ export function createView(canvas: HTMLCanvasElement) {
   hintMark.renderOrder = 5;
   scene.add(hintMark);
 
+  /** 분신과 함께 있을 때만 보이는 점 네 개. 벽시계를 네 번 만지라는 귀띔이다. */
+  let whisper: THREE.Group | null = null;
+  /** 보스 둘레의 되감을 수 없는 자리. */
+  let frost: THREE.Mesh | null = null;
   let hall: Hall | null = null;
   let devices: View[] = [];
   let guards: Guard[] = [];
@@ -208,6 +214,24 @@ export function createView(canvas: HTMLCanvasElement) {
         const cone = makeCone(s);
         cones.push(cone);
         world.add(made.root, cone.mesh);
+      }
+      whisper = frost = null;
+      const clock = plan.devices.find((d) => d.thing.type === "switch" && d.thing.clock);
+      if (clock) {
+        whisper = new THREE.Group();
+        const ink = new THREE.MeshBasicMaterial({ color: "#C9A6FF", transparent: true, depthWrite: false });
+        for (let i = 0; i < 4; i++) {
+          const dot = new THREE.Mesh(new THREE.CircleGeometry(0.075, 20).rotateX(-Math.PI / 2), ink);
+          dot.position.set(clock.x - 0.36 + i * 0.24, 0.05, clock.y + 0.42);
+          whisper.add(dot);
+        }
+        world.add(whisper);
+      }
+      const still = plan.level.still ? plan.marks.get(plan.level.still) : undefined;
+      if (still) {
+        frost = new THREE.Mesh(new THREE.RingGeometry(1.52, 1.6, 72, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: PAL.danger, transparent: true, depthWrite: false }));
+        frost.position.set(still[0], 0.045, still[1]);
+        world.add(frost);
       }
       dust = makeDust(plan.w, plan.h, grade.dust, s);
       scene.add(dust);
@@ -321,6 +345,11 @@ export function createView(canvas: HTMLCanvasElement) {
         if (n > 1) trail.dot(list[(n - 1) * 2], list[(n - 1) * 2 + 1], 0.16, c, 0.55);
       }
       trail.end();
+      if (whisper) {
+        whisper.visible = sim.living > 0;
+        (((whisper.children[0] as THREE.Mesh).material) as THREE.MeshBasicMaterial).opacity = 0.6 + 0.35 * Math.sin(t * 3);
+      }
+      if (frost) (frost.material as THREE.MeshBasicMaterial).opacity = st[G.still] ? 0.95 : 0.35 + 0.12 * Math.sin(t * 2);
       decoy.root.visible = st[G.decoy] > 0;
       if (st[G.decoy] > 0) decoy.update(dt, { x: st[G.decoyX], y: st[G.decoyY], dir: t * 0.7, sneak: false, dash: false, push: false, hidden: false, act: "play" });
       anchorMark.visible = !!sim.anchor;
@@ -389,7 +418,10 @@ export function createView(canvas: HTMLCanvasElement) {
       const across = base * ratio;
       const seen = across < 7.6 ? base * (7.6 / across) : base;
       const zoom = f.look?.zoom ?? (f.act === "rewind" ? 0.93 : f.act === "caught" ? 0.72 : 1);
-      const [tx, ty] = f.look ? [f.look.x, f.look.y] : [lerp(w / 2, mx + Math.cos(st[G.dir]) * 0.5, 0.62), lerp(h / 2, my + Math.sin(st[G.dir]) * 0.5, 0.62)];
+// 좁은 화면은 방 전체를 담지 못하니 도둑 쪽으로 더 붙는다. 붙잡히면 창에 가리지 않게 아래로 내린다.
+      const near = ratio > 1 ? 0.62 : 0.9;
+      const lift = f.act === "caught" ? 1.3 : 0;
+      const [tx, ty] = f.look ? [f.look.x, f.look.y] : [lerp(w / 2, mx + Math.cos(st[G.dir]) * 0.5, near) - lift, lerp(h / 2, my + Math.sin(st[G.dir]) * 0.5, near) - lift];
       if (cam.first) [cam.x, cam.y, cam.zoom, cam.first] = [tx, ty, f.look?.zoom ?? 1.25, false];
       const follow = 1 - Math.exp(-dt * (f.look ? 2.2 : 3.6));
       cam.x = lerp(cam.x, tx, follow);

@@ -263,7 +263,7 @@ export function createSession(canvas: HTMLCanvasElement, line: HTMLCanvasElement
       on.onSaved(write(done.saved));
     }
     setTimeout(() => {
-      if (gone || phase !== "play") return;
+      if (gone || phase !== "play" || sim.status !== WON) return;
       on.onResult(r);
       go("result");
     }, 1500);
@@ -336,7 +336,7 @@ export function createSession(canvas: HTMLCanvasElement, line: HTMLCanvasElement
     }
     if (phase === "result") {
       const { w, h } = sim.plan;
-      view.draw(frameOf(sim, 1, { act: "won", look: { x: w / 2 + 1.4, y: h / 2 - 1.4, zoom: 1.75 } }), dt);
+      view.draw(frameOf(sim, 1, { act: "won", look: { x: w / 2 + 2.6, y: h / 2 - 2.6, zoom: 1.95 } }), dt);
       return;
     }
     const reach = sim.reach();
@@ -526,6 +526,7 @@ export function createSession(canvas: HTMLCanvasElement, line: HTMLCanvasElement
     },
     menu,
     pause() {
+      input.clear();
       if (phase !== "play") return;
       if (sim.status !== PLAY) return;
       was = "play";

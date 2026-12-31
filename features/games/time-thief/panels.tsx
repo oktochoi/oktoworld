@@ -10,7 +10,7 @@ import { allStars, count, MARKS, opened, RELICS, STAGES, verdict, type Dare, typ
 import type { Result, Run, Trouble } from "./session";
 
 const GOLD = "!bg-[#F3C66A] !text-[#1A1530] hover:!bg-[#FFE0A0]";
-export const PLATE = "border border-[#F3C66A]/30 bg-[#10182B]/92 shadow-[0_18px_60px_#050812aa]";
+export const PLATE = "border border-[#F3C66A]/30 bg-[#10182B]/95 shadow-[0_18px_60px_#050812aa]";
 export const seconds = (s: number) => (s < 60 ? `${s.toFixed(1)}초` : `${Math.floor(s / 60)}분 ${Math.floor(s % 60)}초`);
 
 export function Stars({ bits, size = 18, labels }: { bits: number; size?: number; labels?: readonly string[] }) {
@@ -161,9 +161,9 @@ function Gallery({ saved, onBack, portrait }: { saved: Saved; onBack: () => void
 export function TroublePanel({ trouble, run, holding, onUndo, onCheck, onRestart, onMenu }: { trouble: Trouble; run: Run | null; holding: boolean; onUndo: () => void; onCheck: () => void; onRestart: () => void; onMenu: () => void }) {
   const can = trouble.reach >= 0.5;
   return (
-    <div role="alertdialog" aria-label="붙잡혔어요" className={cn("absolute inset-x-0 top-[12%] z-10 mx-auto flex w-[min(92%,400px)] flex-col items-center rounded-panel p-4 text-center transition-opacity", PLATE, holding && "pointer-events-none opacity-0")}>
+    <div role="alertdialog" aria-label="붙잡혔어요" className={cn("absolute inset-x-0 top-[7%] max-sm:top-[13%] z-10 mx-auto flex w-[min(92%,420px)] flex-col items-center rounded-panel p-4 text-center transition-opacity", PLATE, holding && "pointer-events-none opacity-0")}>
       <p className="text-2xl font-black text-[#FF8493]">{trouble.cause === "guard" ? "경비에게 붙잡혔어요" : "빛에 닿았어요"}</p>
-      <p className="mt-1 text-[15px] text-[#CADCFF]">{can ? "아직 되돌릴 수 있어요. 아래 줄을 끌면 돌아갈 때를 고를 수 있어요" : "되감을 에너지가 남지 않았어요"}</p>
+      <p className="mt-1 text-[15px] text-[#CADCFF]">{can ? "아직 되돌릴 수 있어요. 아래 줄을 끌어 돌아갈 때를 골라도 돼요" : "되감을 에너지가 남지 않았어요"}</p>
       <div className="mt-3 grid w-full grid-cols-2 gap-2">
         {can && <TextButton primary autoFocus className={cn(GOLD, "col-span-2")} onClick={onUndo}><Undo2 aria-hidden="true" /> 들키기 전으로 되감기</TextButton>}
         {trouble.check && <TextButton onClick={onCheck} className={cn(can || "col-span-2")}><SkipForward aria-hidden="true" className="-scale-x-100" /> 체크포인트</TextButton>}
@@ -197,9 +197,13 @@ export function ResultPanel({ r, run, recording, onNext, onPerks, onAgain, onRep
           ))}
           {r.relic && <div className="flex justify-between py-1.5"><dt className="text-[#CADCFF]">유물</dt><dd className="font-bold text-[#F3C66A]">{RELICS[r.relic].name}</dd></div>}
         </dl>
-        {r.fresh.map((f) => (
-          <p key={f} className="mt-2 flex items-center gap-2 rounded-lg bg-[#56458B]/50 px-3 py-2 text-sm"><Star className="size-4 fill-[#F3C66A] text-[#F3C66A]" aria-hidden="true" /><b>{MARKS.find((m) => m.id === f)?.name}</b></p>
-        ))}
+        {r.fresh.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="새 업적">
+            {r.fresh.map((f) => (
+              <li key={f} className="flex items-center gap-1.5 rounded-lg bg-[#56458B]/60 px-2.5 py-1.5 text-[13px] font-bold"><Star className="size-3.5 fill-[#F3C66A] text-[#F3C66A]" aria-hidden="true" />{MARKS.find((m) => m.id === f)?.name}</li>
+            ))}
+          </ul>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-2">
           {r.endless ? (
             <TextButton primary className={cn(GOLD, "col-span-2")} onClick={onPerks}><Gem aria-hidden="true" /> 능력 고르기</TextButton>
@@ -213,7 +217,7 @@ export function ResultPanel({ r, run, recording, onNext, onPerks, onAgain, onRep
           {!r.endless && <TextButton onClick={onAgain}><RotateCcw aria-hidden="true" /> 한 번 더</TextButton>}
           <TextButton onClick={onShare}><Link2 aria-hidden="true" /> 도전 보내기</TextButton>
           <TextButton onClick={onImage}><Download aria-hidden="true" /> 그림 저장</TextButton>
-          {(r.endless || r.next) && <TextButton onClick={onMenu} className={cn(!r.endless && "col-span-2")}><Home aria-hidden="true" /> 그만하기</TextButton>}
+          {(r.endless || r.next) && <TextButton onClick={onMenu} ><Home aria-hidden="true" /> 그만하기</TextButton>}
         </div>
         <p role="status" className="mt-2 min-h-5 text-center text-[13px] text-[#61F5E3]">{note}</p>
       </div>
@@ -242,7 +246,7 @@ export function PerkPanel({ list, run, onTake }: { list: Perk[]; run: Run; onTak
   );
 }
 
-export function OptionsPanel({ settings, change, onClose }: { settings: Settings; change: (s: Partial<Settings>) => void; onClose: () => void }) {
+export function OptionsPanel({ touch, settings, change, onClose }: { touch: boolean; settings: Settings; change: (s: Partial<Settings>) => void; onClose: () => void }) {
   return (
     <div className={cn("absolute right-2 top-2 z-30 max-h-[calc(100%-16px)] w-[min(320px,calc(100%-16px))] space-y-3 overflow-y-auto rounded-panel p-4", PLATE)}>
       <PanelHead title="설정" onClose={onClose} />
@@ -251,11 +255,11 @@ export function OptionsPanel({ settings, change, onClose }: { settings: Settings
       <Segments label="그림의 품질" value={settings.grade} options={[{ id: "auto", label: "자동" }, { id: "low", label: "낮음" }, { id: "medium", label: "보통" }, { id: "high", label: "높음" }]} onChange={(grade) => change({ grade })} />
       <Segments label="방향키가 따르는 쪽" value={settings.steer} options={[{ id: "screen", label: "화면" }, { id: "aisle", label: "비스듬한 통로" }]} onChange={(steer) => change({ steer })} />
       <Segments label="흔들림과 일그러짐" value={settings.calm ? 1 : 0} options={[{ id: 0, label: "모두" }, { id: 1, label: "줄이기" }]} onChange={(v) => change({ calm: v === 1 })} />
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-[13px] text-[#CADCFF]">
+      {!touch && <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-[13px] text-[#CADCFF]">
         {[["WASD", "걷기"], ["Shift", "살금살금"], ["Space", "대시"], ["E", "만지기"], ["R", "누르는 동안 되감기"], ["Q", "특수 능력"], ["Esc", "멈추기"]].map(([k, v]) => (
           <div key={k} className="contents"><dt className="font-bold text-white">{k}</dt><dd>{v}</dd></div>
         ))}
-      </dl>
+      </dl>}
     </div>
   );
 }

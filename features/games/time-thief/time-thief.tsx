@@ -270,8 +270,8 @@ export function TimeThief() {
       )}
     >
       <header className="relative z-20 flex items-center border-b border-[#F3C66A]/20 bg-[#10182B] pl-4 pr-1.5">
-        <p className="text-[15px] font-black tracking-[0.02em]">TIME <span className="text-[#F3C66A]">THIEF</span></p>
-        {info && live && <p className="ml-3 min-w-0 truncate border-l border-white/20 pl-3 text-sm text-[#CADCFF]">{info.run ? `${info.name} · 태엽 ${info.run.springs}` : `${info.id} ${info.name}`}</p>}
+        <p className={cn("shrink-0 whitespace-nowrap text-[15px] font-black tracking-[0.02em]", info && live && "max-sm:hidden")}>TIME <span className="text-[#F3C66A]">THIEF</span></p>
+        {info && live && <p className="min-w-0 truncate text-sm text-[#CADCFF] sm:ml-3 sm:border-l sm:border-white/20 sm:pl-3">{info.run ? `${info.name} · 태엽 ${info.run.springs}` : `${info.id} ${info.name}`}</p>}
         <div className="ml-auto flex items-center">
           {phase === "play" && (
             <>
@@ -320,9 +320,9 @@ export function TimeThief() {
           </div>
         </div>
         {phase === "play" && info && (
-          <div key={intro} className="pointer-events-none absolute inset-x-0 top-[17%] mx-auto w-fit max-w-[92%] px-6 py-3 text-center opacity-0 [background:radial-gradient(closest-side,#0B1226e6,#0B122600)] motion-safe:animate-[thief-intro_4.8s_ease-out] motion-reduce:animate-[thief-intro_4.8s_linear]">
+          <div key={intro} className="pointer-events-none absolute inset-x-0 bottom-[9%] mx-auto w-fit max-w-[92%] px-10 py-5 max-sm:bottom-[36%] text-center opacity-0 [background:radial-gradient(closest-side,#0B1226e6,#0B122600)] motion-safe:animate-[thief-intro_4.8s_ease-out] motion-reduce:animate-[thief-intro_4.8s_linear]">
             <p className="text-[clamp(26px,4.6vw,46px)] font-black leading-tight tracking-[-0.03em] text-[#F5F0E6] [text-shadow:0_2px_18px_#0B1226]">{info.name}</p>
-            <p className="mt-1 text-base font-medium text-[#FFE3A8] [text-shadow:0_1px_8px_#0B1226]">{info.goal}</p>
+            <p className="mt-1 text-base font-medium text-[#FFE3A8] [text-shadow:0_1px_8px_#0B1226]">{touch ? info.goal.replace("R을", "되감기 단추를") : info.goal}</p>
           </div>
         )}
         <p ref={bind("hint")} hidden className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-lg bg-[#10182B]/90 px-2 py-1 text-[13px] font-bold will-change-transform max-sm:hidden"><kbd className="mr-1.5 rounded bg-[#F3C66A] px-1.5 font-sans text-[#1A1530]">E</kbd>만지기</p>
@@ -358,14 +358,14 @@ export function TimeThief() {
           </div>
         )}
         {phase === "pause" && !options && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#0B1226]/72 p-4">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#0B1226]/75 p-4">
             <p role="status" className="mb-2 text-3xl font-black">잠시 멈춤</p>
             <TextButton primary className="min-w-52 !bg-[#F3C66A] !text-[#1A1530]" onClick={resume}><Play aria-hidden="true" /> 이어서 하기</TextButton>
             <TextButton className="min-w-52" onClick={again}><RotateCcw aria-hidden="true" /> 처음부터{info?.run && ` (태엽 ${info.run.springs})`}</TextButton>
             <TextButton className="min-w-52" onClick={menu}><Home aria-hidden="true" /> 그만하기</TextButton>
           </div>
         )}
-        {options && <OptionsPanel settings={settings} change={change} onClose={() => setOptions(false)} />}
+        {options && <OptionsPanel touch={touch} settings={settings} change={change} onClose={() => setOptions(false)} />}
         {failed && (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
             <p className="text-xl font-bold">3D 화면을 열지 못했어요</p>
