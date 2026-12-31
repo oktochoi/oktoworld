@@ -50,6 +50,10 @@ export function useMusic(voice: Synth | null, song: (random: () => number) => So
   now.current = { on, heat, pace, muffled };
   useEffect(() => {
     if (!voice) return;
+    if (typeof song !== "function") {
+      console.warn("Background music unavailable", window.location.pathname, typeof song);
+      return;
+    }
     const made = createMusic(voice, song(Math.random));
     made.setVolume(readMix().music);
     made.play();
