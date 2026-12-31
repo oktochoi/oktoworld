@@ -136,7 +136,7 @@ export class Cast {
     return {
       id, name, kind, mood, to: more.to ?? pick(places), line,
       looks: { skin: r(), hair: r(), style: r.int(6), outfit: r(), tall: 0.92 + r() * 0.16, wide: 0.92 + r() * 0.18 },
-      patience: 46 * MOODS[mood].patience, arrived, waited: 0, complained: false, tags: more.tags ?? [],
+      patience: 50 * MOODS[mood].patience, arrived, waited: 0, complained: false, tags: more.tags ?? [],
     };
   }
 }

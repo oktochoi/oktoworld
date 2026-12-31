@@ -41,7 +41,7 @@ export const perks = (gear: Gear) => {
   return {
     zoom: [1.7, 2.6, 4][at("zoom")],
     travel: 1.5 / [1, 1.3, 1.6, 2][at("speed")],
-    open: 2.4 * [1, 0.6, 0.3][at("tools")],
+    open: 2.8 * [1, 0.6, 0.3][at("tools")],
     patience: 1 + (at("candy") ? 0.12 : 0) + [0, 0.25, 0.45][at("guide")],
     helper: [0, 45, 25][at("helper")],
     coffee: [0, 2, 4][at("coffee")],

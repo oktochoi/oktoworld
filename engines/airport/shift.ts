@@ -139,9 +139,9 @@ export class Shift {
   get left() {
     return Math.max(0, this.length - this.time);
   }
-  /** 승객이 오는 평균 간격(초). 날이 갈수록 짧아지지만 5.6초보다 짧아지지는 않는다. */
+  /** 승객이 오는 평균 간격(초). 날이 갈수록 짧아지지만 6초보다 짧아지지는 않는다. */
   static interval(day: number) {
-    return 5.6 + 6.4 / (1 + (day - 1) / 6);
+    return 6 + 6.4 / (1 + (day - 1) / 7);
   }
   /** 붐비는 정도. 점심 무렵과 저녁에 봉우리가 있다. */
   static demand(u: number) {
