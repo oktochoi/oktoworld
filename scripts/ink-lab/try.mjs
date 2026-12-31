@@ -1,5 +1,5 @@
 /** 층마다 획을 넣어 본다. node scripts/ink-lab/try.mjs [층] */
-import { LEVELS } from "../../engines/ink/levels.ts";
+import { DREAMS, LEVELS } from "../../engines/ink/levels.ts";
 import { Sim } from "../../engines/ink/sim.ts";
 import { TRIES } from "./tries.mjs";
 const only = process.argv[2];
@@ -13,7 +13,7 @@ export function run(level, strokes, limit = 25 * 60) {
   return sim;
 }
 if (process.argv[1].endsWith("try.mjs"))
-  for (const level of LEVELS) {
+  for (const level of [...LEVELS, ...DREAMS]) {
     if (only && level.id !== only) continue;
     for (const [name, strokes] of [["(아무것도)", []], ...(TRIES[level.id] ?? [])]) {
       const s = run(level, strokes);

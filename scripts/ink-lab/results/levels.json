@@ -1,0 +1,414 @@
+{
+ "10": {
+  "without": "late 14.0",
+  "solutions": [
+   {
+    "name": "ㅅ 막대",
+    "stars": 7,
+    "ink": 1.99,
+    "seconds": 5.5,
+    "shaken": "100% (122)"
+   },
+   {
+    "name": "두꺼운 막대",
+    "stars": 7,
+    "ink": 2.22,
+    "seconds": 5.4,
+    "shaken": "100% (123)"
+   },
+   {
+    "name": "막대",
+    "stars": 7,
+    "ink": 1.08,
+    "seconds": 5.3,
+    "shaken": "48% (123)"
+   }
+  ]
+ },
+ "11": {
+  "without": "late 14.0",
+  "solutions": [
+   {
+    "name": "고리풍선 0.4",
+    "stars": 7,
+    "ink": 3.68,
+    "seconds": 5.4,
+    "shaken": "100% (200)"
+   },
+   {
+    "name": "고리풍선 0.5",
+    "stars": 5,
+    "ink": 4.56,
+    "seconds": 3.3,
+    "shaken": "100% (200)"
+   },
+   {
+    "name": "고리풍선 0.36",
+    "stars": 3,
+    "ink": 3.33,
+    "seconds": 8.6,
+    "shaken": "85% (200)"
+   }
+  ]
+ },
+ "12": {
+  "without": "flew 2.5",
+  "solutions": [
+   {
+    "name": "강철 벽",
+    "stars": 7,
+    "ink": 2.05,
+    "seconds": 8,
+    "shaken": "100% (129)"
+   },
+   {
+    "name": "강철 벽 짧은",
+    "stars": 7,
+    "ink": 1.73,
+    "seconds": 8,
+    "shaken": "100% (129)"
+   }
+  ]
+ },
+ "13": {
+  "without": "hail 2.9",
+  "solutions": [
+   {
+    "name": "지붕 둘",
+    "stars": 3,
+    "ink": 7.7,
+    "seconds": 7,
+    "shaken": "100% (91)"
+   },
+   {
+    "name": "한 획",
+    "stars": 5,
+    "ink": 9.73,
+    "seconds": 7,
+    "shaken": "100% (38)"
+   }
+  ]
+ },
+ "14": {
+  "without": "rock 3.0",
+  "solutions": [
+   {
+    "name": "짧은 쐐기",
+    "stars": 7,
+    "ink": 0.61,
+    "seconds": 8,
+    "shaken": "100% (130)"
+   }
+  ]
+ },
+ "15": {
+  "without": "drop 2.4",
+  "solutions": [
+   {
+    "name": "지붕 둘",
+    "stars": 7,
+    "ink": 6.61,
+    "seconds": 19,
+    "shaken": "100% (87)"
+   },
+   {
+    "name": "지붕 다시",
+    "stars": 7,
+    "ink": 7.09,
+    "seconds": 19,
+    "shaken": "100% (92)"
+   }
+  ]
+ },
+ "01": {
+  "without": "drop 1.7",
+  "solutions": [
+   {
+    "name": "둥근 지붕",
+    "stars": 7,
+    "ink": 4.09,
+    "seconds": 6,
+    "shaken": "100% (90)"
+   },
+   {
+    "name": "낮은 뚜껑",
+    "stars": 7,
+    "ink": 2.22,
+    "seconds": 6,
+    "shaken": "100% (200)"
+   },
+   {
+    "name": "ㄷ자",
+    "stars": 5,
+    "ink": 4.69,
+    "seconds": 6,
+    "shaken": "100% (90)"
+   }
+  ]
+ },
+ "02": {
+  "without": "rock 2.0",
+  "solutions": [
+   {
+    "name": "ㅅ자",
+    "stars": 7,
+    "ink": 2.95,
+    "seconds": 7,
+    "shaken": "100% (62)"
+   },
+   {
+    "name": "지붕",
+    "stars": 5,
+    "ink": 3.7,
+    "seconds": 7,
+    "shaken": "100% (95)"
+   },
+   {
+    "name": "비탈 쐐기",
+    "stars": 5,
+    "ink": 4.18,
+    "seconds": 7,
+    "shaken": "100% (123)"
+   }
+  ]
+ },
+ "03": {
+  "without": "sea 3.9",
+  "solutions": [
+   {
+    "name": "곧은 널",
+    "stars": 3,
+    "ink": 2.6,
+    "seconds": 6.7,
+    "shaken": "100% (97)"
+   },
+   {
+    "name": "언덕",
+    "stars": 5,
+    "ink": 3.75,
+    "seconds": 7.3,
+    "shaken": "100% (84)"
+   }
+  ]
+ },
+ "04": {
+  "without": "sea 1.4",
+  "solutions": [
+   {
+    "name": "반대쪽 무게",
+    "stars": 7,
+    "ink": 2.57,
+    "seconds": 6,
+    "shaken": "100% (200)"
+   },
+   {
+    "name": "기둥",
+    "stars": 3,
+    "ink": 2.28,
+    "seconds": 6,
+    "shaken": "100% (113)"
+   }
+  ]
+ },
+ "05": {
+  "without": "rock 1.5",
+  "solutions": [
+   {
+    "name": "높은 다리",
+    "stars": 7,
+    "ink": 4.8,
+    "seconds": 7,
+    "shaken": "100% (91)"
+   },
+   {
+    "name": "둥근 지붕",
+    "stars": 3,
+    "ink": 4.72,
+    "seconds": 7,
+    "shaken": "100% (87)"
+   },
+   {
+    "name": "낮은 지붕",
+    "stars": 3,
+    "ink": 3.68,
+    "seconds": 7,
+    "shaken": "100% (91)"
+   },
+   {
+    "name": "납작 지붕",
+    "stars": 3,
+    "ink": 4,
+    "seconds": 7,
+    "shaken": "100% (83)"
+   },
+   {
+    "name": "긴 비탈",
+    "stars": 3,
+    "ink": 3.87,
+    "seconds": 7,
+    "shaken": "92% (108)"
+   }
+  ]
+ },
+ "06": {
+  "without": "late 12.0",
+  "solutions": [
+   {
+    "name": "고무 비탈 1",
+    "stars": 7,
+    "ink": 2.37,
+    "seconds": 2.4,
+    "shaken": "88% (117)"
+   },
+   {
+    "name": "고무 비탈 5",
+    "stars": 7,
+    "ink": 2.29,
+    "seconds": 2.2,
+    "shaken": "62% (117)"
+   },
+   {
+    "name": "고무 비탈 4",
+    "stars": 7,
+    "ink": 2.48,
+    "seconds": 2.1,
+    "shaken": "60% (116)"
+   },
+   {
+    "name": "고무 비탈 3",
+    "stars": 7,
+    "ink": 2.59,
+    "seconds": 2.1,
+    "shaken": "52% (113)"
+   },
+   {
+    "name": "고무 비탈 2",
+    "stars": 7,
+    "ink": 2.46,
+    "seconds": 2,
+    "shaken": "52% (117)"
+   }
+  ]
+ },
+ "07": {
+  "without": "flew 8.6",
+  "solutions": [
+   {
+    "name": "고무 비탈 3",
+    "stars": 7,
+    "ink": 3.13,
+    "seconds": 2.9,
+    "shaken": "83% (103)"
+   },
+   {
+    "name": "고무 비탈 4",
+    "stars": 7,
+    "ink": 3.05,
+    "seconds": 2.8,
+    "shaken": "53% (105)"
+   },
+   {
+    "name": "고무 비탈 1",
+    "stars": 7,
+    "ink": 3.23,
+    "seconds": 2.8,
+    "shaken": "50% (103)"
+   },
+   {
+    "name": "고무 비탈 5",
+    "stars": 5,
+    "ink": 3.78,
+    "seconds": 2.9,
+    "shaken": "53% (104)"
+   }
+  ]
+ },
+ "08": {
+  "without": "late 10.0",
+  "solutions": [
+   {
+    "name": "강철 막대",
+    "stars": 7,
+    "ink": 2.08,
+    "seconds": 2.4,
+    "shaken": "100% (200)"
+   },
+   {
+    "name": "짧은 강철",
+    "stars": 7,
+    "ink": 1.44,
+    "seconds": 2.4,
+    "shaken": "100% (200)"
+   },
+   {
+    "name": "먹 뭉치",
+    "stars": 5,
+    "ink": 4.04,
+    "seconds": 2.4,
+    "shaken": "100% (200)"
+   }
+  ]
+ },
+ "09": {
+  "without": "thorn 3.3",
+  "solutions": [
+   {
+    "name": "강철 끝",
+    "stars": 7,
+    "ink": 2.49,
+    "seconds": 3.5,
+    "shaken": "93% (200)"
+   }
+  ]
+ },
+ "D1": {
+  "without": "hail 2.0",
+  "solutions": [
+   {
+    "name": "유리 지붕 둘",
+    "stars": 7,
+    "ink": 3.61,
+    "seconds": 9,
+    "shaken": "100% (89)"
+   }
+  ]
+ },
+ "D2": {
+  "without": "sea 4.4",
+  "solutions": [
+   {
+    "name": "고무 비탈 1",
+    "stars": 7,
+    "ink": 3.26,
+    "seconds": 3.3,
+    "shaken": "100% (103)"
+   },
+   {
+    "name": "고무 비탈 2",
+    "stars": 7,
+    "ink": 3.23,
+    "seconds": 3.3,
+    "shaken": "100% (103)"
+   },
+   {
+    "name": "고무 비탈 3",
+    "stars": 7,
+    "ink": 3.46,
+    "seconds": 3.3,
+    "shaken": "100% (104)"
+   }
+  ]
+ },
+ "D3": {
+  "without": "late 20.0",
+  "solutions": [
+   {
+    "name": "풍선 0.6",
+    "stars": 7,
+    "ink": 5.5,
+    "seconds": 3.5,
+    "shaken": "99% (200)"
+   }
+  ]
+ }
+}

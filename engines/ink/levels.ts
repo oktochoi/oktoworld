@@ -109,7 +109,7 @@ export const LEVELS: readonly Level[] = [
     special: { k: "strokes", n: 1 },
   },
   {
-    id: "09", name: "시소 놀이터", theme: "dusk", aim: "reach", time: 12, ink: 7, par: 3.6, strokes: 3, inks: ["normal", "steel"],
+    id: "09", name: "시소 놀이터", theme: "dusk", aim: "reach", time: 12, ink: 7, par: 3.8, strokes: 3, inks: ["normal", "steel"],
     goal: "시소를 기울여 옥토가 둥지에 가게 해요",
     idea: "상자의 무게와 거리를 곱한 값보다 크게 눌러야 시소가 넘어와요. 받침에서 멀리 놓을수록 적은 잉크로 돼요.",
     octos: [{ x: 5, y: 4 , walk: 1 }],
@@ -117,13 +117,13 @@ export const LEVELS: readonly Level[] = [
       ground(1.4),
       { t: "plank", x: 5, y: 3.1, w: 5.6, a: 0.36, pin: true, stiff: 0.05, limit: 0.36 },
       { t: "crate", x: 2.8, y: 2.9, w: 0.9, h: 0.9, dense: 1.4 },
-      { t: "thorn", x: 7.7, y: 4.95, w: 1.5, down: true },
+      { t: "thorn", x: 8.75, y: 3.5, w: 1.7 },
       { t: "nest", x: 9, y: 1.4 },
     ],
     special: { k: "time", n: 6 },
   },
   {
-    id: "10", name: "연쇄 반응", theme: "dusk", aim: "reach", time: 14, ink: 5, par: 1.6, strokes: 2, inks: ["normal"],
+    id: "10", name: "연쇄 반응", theme: "dusk", aim: "reach", time: 14, ink: 5, par: 2.4, strokes: 2, inks: ["normal"],
     goal: "빠진 도미노를 채워 문을 열어요",
     idea: "도미노는 자기 키보다 먼 다음 조각을 넘어뜨릴 수 없어요. 빈자리에 설 수 있는 막대를 그려요.",
     octos: [{ x: 1.4, y: 1.82, walk: 1 }],
@@ -140,7 +140,7 @@ export const LEVELS: readonly Level[] = [
     special: { k: "strokes", n: 1 },
   },
   {
-    id: "11", name: "구름 위로", theme: "sky", aim: "reach", time: 14, ink: 6, par: 3.4, strokes: 3, inks: ["normal", "balloon"],
+    id: "11", name: "구름 위로", theme: "sky", aim: "reach", time: 14, ink: 6, par: 3.9, strokes: 3, inks: ["normal", "balloon"],
     goal: "풍선을 고리에 이어 구름 위로 올라가요",
     idea: "떠받치는 힘이 무게보다 커야 떠올라요. 고리에 닿게 그린 잉크는 바구니와 묶여요.",
     octos: [{ x: 5, y: 1.95 }],
@@ -186,7 +186,7 @@ export const LEVELS: readonly Level[] = [
     idea: "움직이기 시작한 바위는 막기 어렵지만, 멈춰 있는 바위는 작은 쐐기 하나로 붙들 수 있어요.",
     octos: [{ x: 8, y: 1.82 }],
     items: [
-      land([-7, -3], [17, -3], [17, 1.4], [6.4, 1.4], [5.4, 1.8], [3.5, 5], [3.3, 5.35], [3.05, 5.35], [3.05, 5.05], [2.85, 5.05], [2.85, 5.45], [0.6, 5.9], [-7, 6]),
+      land([-7, -3], [17, -3], [17, 1.4], [6.4, 1.4], [5.4, 1.8], [3.5, 5], [3.3, 5.35], [3.12, 5.37], [3.12, 5.02], [2.78, 5.02], [2.78, 5.47], [0.6, 5.9], [-7, 6]),
       { t: "rock", x: 1.2, y: 6.75, r: 0.85 },
     ],
     special: { k: "still" },
@@ -207,4 +207,50 @@ export const LEVELS: readonly Level[] = [
     special: { k: "still" },
   },
 ];
-export const levelOf = (id: string) => LEVELS.find((l) => l.id === id);
+/** 별을 모두 모으면 열리는 꿈속의 세 장면. 중력이 약하다. */
+export const DREAMS: readonly Level[] = [
+  {
+    id: "D1", name: "별사탕 비", theme: "dream", aim: "survive", time: 9, ink: 5, par: 3.8, strokes: 4, inks: ["normal", "glass"], gravity: 0.4,
+    goal: "천천히 내리는 별사탕을 막아요",
+    idea: "꿈에서는 중력이 약해 느리게 떨어져요. 유리는 값이 반이지만 세게 맞으면 깨져요.",
+    octos: [{ x: 3, y: 3.42 }, { x: 7, y: 4.42 }],
+    items: [
+      land([1.6, 3], [2, 2.2], [3, 1.7], [4, 2.2], [4.4, 3]),
+      land([5.6, 4], [6, 3.2], [7, 2.7], [8, 3.2], [8.4, 4]),
+      { t: "cloud", x: 3, y: 9.6, w: 1.2, fall: "hail", from: 0.4, to: 6.5, every: 0.8 },
+      { t: "cloud", x: 7, y: 9.6, w: 1.2, fall: "hail", from: 0.8, to: 6.5, every: 0.8 },
+      { t: "sea", y: 0.4 },
+    ],
+    special: { k: "still" },
+  },
+  {
+    id: "D2", name: "달 위의 트램펄린", theme: "dream", aim: "collect", time: 14, ink: 7, par: 3.6, strokes: 3, inks: ["normal", "rubber"], gravity: 0.5,
+    goal: "바다 위로 튀어 올라 별을 잡게 해요",
+    idea: "중력이 반이면 떨어지는 빠르기는 줄어도 튀어 오르는 높이와 거리는 그대로예요. 천천히 날 뿐이에요.",
+    octos: [{ x: 1, y: 7.42, walk: 1 }],
+    items: [
+      land([-7, 6.2], [1.7, 6.4], [2, 7], [-7, 7]),
+      land([-7, -3], [5.4, -3], [5, 1], [4.8, 1.6], [-7, 1.6]),
+      { t: "star", x: 6.2, y: 4.3 },
+      { t: "gem", x: 4.7, y: 4.9 },
+      { t: "sea", y: 0.6 },
+    ],
+    special: { k: "gem" },
+  },
+  {
+    id: "D3", name: "잠꾸러기 달", theme: "dream", aim: "reach", time: 20, ink: 8, par: 5.6, strokes: 4, inks: ["normal", "balloon", "steel"], live: true, gravity: 0.6,
+    goal: "바람을 타고 달 옆의 둥지로 가요",
+    idea: "풍선은 위로, 바람은 옆으로 밀어요. 너무 빨리 오르면 바람이 데려갈 틈이 없어요.",
+    octos: [{ x: 2, y: 2.35 }],
+    items: [
+      land([0.4, 1.4], [0.9, 0.6], [2, 0.1], [3.1, 0.6], [3.6, 1.4]),
+      { t: "basket", x: 2, y: 1.98 },
+      { t: "wind", x: 5, y: 5.6, w: 12, h: 3.4, push: 1.5, from: 0, to: 20 },
+      { t: "thorn", x: 5, y: 3.4, w: 2 },
+      { t: "nest", x: 6.4, y: 8 },
+      { t: "sea", y: 0.4 },
+    ],
+    special: { k: "strokes", n: 1 },
+  },
+];
+export const levelOf = (id: string) => LEVELS.find((l) => l.id === id) ?? DREAMS.find((l) => l.id === id);
