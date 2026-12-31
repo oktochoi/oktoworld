@@ -35,6 +35,9 @@ export interface Drone {
 export function createSynth() {
   let context: AudioContext | null = null;
   let output: GainNode | null = null;
+  /** 효과음만 지나는 길. 배경음악과 따로 줄일 수 있다. */
+  let effects: GainNode | null = null;
+  let effectLevel = 1;
   let noiseBuffer: AudioBuffer | null = null;
   let muted = false;
   /** 소리를 끈 채로 시작했다. 다시 켜는 누르기에서 바로 장치를 연다. */
@@ -55,6 +58,9 @@ export function createSynth() {
       output = context.createGain();
       output.gain.value = level;
       output.connect(context.destination);
+      effects = context.createGain();
+      effects.gain.value = effectLevel;
+      effects.connect(output);
     }
     if (context.state === "suspended") void context.resume();
   };
@@ -64,6 +70,11 @@ export function createSynth() {
     setVolume(value: number) {
       level = value;
       apply();
+    },
+    /** 효과음의 크기 0~1. */
+    setEffects(value: number) {
+      effectLevel = value;
+      if (context && effects) effects.gain.setTargetAtTime(value, context.currentTime, 0.02);
     },
     setMuted(value: boolean) {
       muted = value;
@@ -86,7 +97,7 @@ export function createSynth() {
         slideTo,
       }: ToneOptions = {},
     ) {
-      if (muted || !context || !output) return;
+      if (muted || !context || !effects) return;
       const start = context.currentTime + delay;
       const end = start + duration;
       const oscillator = context.createOscillator();
@@ -100,7 +111,7 @@ export function createSynth() {
       gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
 
-      oscillator.connect(gain).connect(output);
+      oscillator.connect(gain).connect(effects);
       oscillator.start(start);
       oscillator.stop(end);
     },
@@ -115,7 +126,7 @@ export function createSynth() {
       pan = 0,
       attack = 0.01,
     }: NoiseOptions = {}) {
-      if (muted || !context || !output) return;
+      if (muted || !context || !effects) return;
       if (!noiseBuffer) {
         noiseBuffer = context.createBuffer(
           1,
@@ -133,30 +144,32 @@ export function createSynth() {
       source.buffer = noiseBuffer;
       source.loop = true;
       const filter = context.createBiquadFilter();
+      // 같은 발소리와 충돌음이 되풀이돼도 기계처럼 들리지 않게 높이를 조금씩 흔든다.
+      const vary = 0.95 + Math.random() * 0.1;
       filter.type = "bandpass";
       filter.Q.value = sharpness;
-      filter.frequency.setValueAtTime(frequency, start);
-      if (slideTo) filter.frequency.exponentialRampToValueAtTime(slideTo, end);
+      filter.frequency.setValueAtTime(frequency * vary, start);
+      if (slideTo) filter.frequency.exponentialRampToValueAtTime(slideTo * vary, end);
       const gain = context.createGain();
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(volume, start + attack);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       const panner = context.createStereoPanner();
       panner.pan.value = pan;
-      source.connect(filter).connect(gain).connect(panner).connect(output);
+      source.connect(filter).connect(gain).connect(panner).connect(effects);
       source.start(start, Math.random());
       source.stop(end);
     },
     /** 끊기지 않고 깔리는 낮은 소리. dispose할 때 함께 멈춘다. */
     drone(frequencies: number[]): Drone | null {
-      if (!context || !output) return null;
+      if (!context || !effects) return null;
       const active = context;
       const gain = active.createGain();
       gain.gain.value = 0;
       const filter = active.createBiquadFilter();
       filter.type = "lowpass";
       filter.frequency.value = 320;
-      filter.connect(gain).connect(output);
+      filter.connect(gain).connect(effects);
       const oscillators = frequencies.map((frequency) => {
         const oscillator = active.createOscillator();
         oscillator.type = "sawtooth";
@@ -184,6 +197,7 @@ export function createSynth() {
       void context?.close();
       context = null;
       output = null;
+      effects = null;
       noiseBuffer = null;
       wanted = false;
     },

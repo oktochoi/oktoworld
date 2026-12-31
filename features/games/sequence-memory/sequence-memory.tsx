@@ -6,11 +6,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ShareButton } from "@/components/content/share-button";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { Button } from "@/components/ui/button";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import { recordScore } from "@/lib/record-score";
 import { cn } from "@/lib/utils";
 import { keep, readKept } from "../keep";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { createVoice } from "../voice";
 import { drawConstellation } from "./constellation-image";
 import {
   MAX_CHANCES,
@@ -98,7 +99,7 @@ export function SequenceMemory() {
     setBest(kept.best);
     setBefore(kept.best);
     setMuted(kept.muted);
-    const synth = createSynth();
+    const synth = createVoice();
     const controller = createSequenceController({
       random: Math.random,
       render: (next, previous) => {

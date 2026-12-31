@@ -215,3 +215,82 @@ export function caper(random: Random): Song {
     },
   };
 }
+
+/** ECHO. 방금 지나간 가락이 한 겹씩 뒤따라온다. 분신이 늘수록 겹이 두꺼워진다. */
+export function afterimage(random: Random): Song {
+  const KEY = 57;
+  const CHORDS: Rows = [[0, 5, 2, 6], [0, 2, 5, 6], [5, 6, 0, 2], [0, 4, 5, 2], [3, 5, 0, 6]];
+  const RHYTHM: Rows = [[0, 3, 6, 10, 16, 19, 22, 28], [0, 4, 6, 12, 16, 22, 26], [2, 6, 8, 14, 18, 22, 24], [0, 6, 8, 11, 16, 20, 27]];
+  const BASS: Rows = [[0, 6, 8, 14], [0, 3, 8, 11], [0, 7, 10, 14], [0, 4, 6, 12]];
+  interface Part { chords: readonly number[]; bass: readonly number[]; tune: Motif }
+  let past: Motif | null = null;
+  const next = phrases<Part>((b) => {
+    past = b?.tune ?? null;
+    return { chords: other(random, CHORDS, b?.chords ?? null), bass: other(random, BASS, b?.bass ?? null), tune: motif(random, pick(random, RHYTHM)) };
+  });
+  return {
+    bpm: (heat, pace) => (heat === 0 ? 92 : heat === 3 ? 122 + pace * 14 : 110 + pace * 12),
+    bar(heat) {
+      const { in8, part } = next();
+      const root = part.chords[in8 % 4];
+      const out: Note[] = [];
+      const add = (voice: Voice, step: number, length: number, note: number, power: number) => out.push({ voice, step, length, pitch: note, power });
+      const sing = (voice: Voice, tune: Motif, up: number, power: number) => {
+        for (const n of tune) if (Math.floor(n.step / 16) === in8 % 2) add(voice, n.step % 16, n.length, pitch(KEY + up, root + n.degree), power);
+      };
+      for (const d of [0, 2, 4]) add("pad", 0, 16, pitch(KEY, root + d), heat === 0 ? 0.75 : 0.45);
+      sing("pluck", part.tune, 12, heat === 0 ? 0.5 : 0.72);
+      if (heat === 0) return out;
+      for (const s of part.bass) add("bass", s, 2, pitch(KEY - 24, root), s ? 0.6 : 0.9);
+      for (const s of heat === 1 ? [0, 8] : [0, 4, 8, 12]) add("kick", s, 1, 0, heat === 1 ? 0.6 : 0.85);
+      for (let s = 2; s < 16; s += 4) add("hat", s, 1, 0, 0.5);
+      if (heat > 1) {
+        for (const s of [4, 12]) add("snare", s, 1, 0, 0.55);
+        for (let s = 0; s < 16; s += 4) add("hat", s, 1, 0, 0.25);
+        // 앞 도막의 가락이 낮은 옥타브에서 따라온다.
+        if (past) sing("pluck", past, 0, 0.42);
+      }
+      if (heat === 3) {
+        sing("lead", part.tune, 12, 0.5);
+        for (let s = 1; s < 16; s += 2) add("hat", s, 1, 0, 0.2);
+      }
+      if (in8 === 7) for (const s of [12, 14, 15]) add("snare", s, 1, 0, 0.3);
+      return out;
+    },
+  };
+}
+
+/** MAZE. 짧게 끊기는 전자음이 갈림길처럼 오르내린다. */
+export function circuit(random: Random): Song {
+  const KEY = 55;
+  const CHORDS: Rows = [[0, 0, 5, 6], [0, 3, 5, 6], [0, 5, 6, 4], [0, 2, 3, 6], [5, 6, 0, 0]];
+  const ARPS: Rows = [[0, 4, 7, 4], [0, 2, 4, 7], [7, 4, 2, 4], [0, 7, 4, 9], [4, 0, 7, 2]];
+  const BASS: Rows = [[0, 4, 8, 12], [0, 3, 8, 11], [0, 6, 8, 14], [0, 2, 8, 10]];
+  const RHYTHM: Rows = [[0, 4, 7, 12, 16, 20, 26], [2, 6, 12, 16, 22, 28], [0, 3, 8, 14, 19, 24], [4, 8, 10, 16, 24, 27]];
+  interface Part { chords: readonly number[]; arp: readonly number[]; bass: readonly number[]; tune: Motif }
+  const next = phrases<Part>((b) => ({
+    chords: other(random, CHORDS, b?.chords ?? null),
+    arp: other(random, ARPS, b?.arp ?? null),
+    bass: other(random, BASS, b?.bass ?? null),
+    tune: motif(random, pick(random, RHYTHM)),
+  }));
+  return {
+    bpm: (heat, pace) => (heat === 0 ? 96 : heat === 3 ? 128 + pace * 12 : 112 + pace * 12),
+    bar(heat) {
+      const { in8, phrase, part } = next();
+      const root = part.chords[in8 % 4];
+      const out: Note[] = [];
+      const add = (voice: Voice, step: number, length: number, note: number, power: number) => out.push({ voice, step, length, pitch: note, power });
+      for (const d of [0, 4]) add("pad", 0, 16, pitch(KEY, root + d), 0.42);
+      for (let s = 0, i = 0; s < 16; s += heat === 0 ? 4 : 2, i++) add("pluck", s, 1, pitch(KEY + 12, root + part.arp[(i + in8) % 4]), s % 8 ? 0.36 : 0.6);
+      if (heat === 0) return out;
+      for (const s of part.bass) add("bass", s, 2, pitch(KEY - 24, root), s % 8 ? 0.6 : 0.85);
+      for (const s of heat === 1 ? [0, 8] : [0, 6, 8, 14]) add("kick", s, 1, 0, 0.7);
+      for (let s = 2; s < 16; s += 4) add("hat", s, 1, 0, 0.42);
+      if (heat > 1) for (const s of [4, 12]) add("snare", s, 1, 0, 0.55);
+      if (heat === 3) for (let s = 0; s < 16; s += 2) add("riff", s, 1, pitch(KEY - 12, root), s % 4 ? 0.35 : 0.55);
+      if (heat > 1 && phrase % 2 === 1) for (const n of part.tune) if (Math.floor(n.step / 16) === in8 % 2) add("lead", n.step % 16, n.length, pitch(KEY + 12, root + n.degree), 0.42);
+      return out;
+    },
+  };
+}

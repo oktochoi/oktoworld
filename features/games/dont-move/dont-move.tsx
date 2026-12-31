@@ -3,7 +3,7 @@
 import { Pause, ScanEye } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import {
   createMotionCalibration,
   type CalibrationStep,
@@ -19,6 +19,8 @@ import {
 import { isPresent, raisedHands } from "@/engines/vision/pose";
 import { cn } from "@/lib/utils";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { keep, readKept } from "../keep";
+import { createVoice } from "../voice";
 import {
   createStealthGame,
   initialState,
@@ -160,7 +162,7 @@ export function DontMove() {
   }, []);
 
   useEffect(() => {
-    const synth = createSynth();
+    const synth = createVoice();
     const sound = createFacilitySound(synth);
     const game = createStealthGame({
       random: Math.random,
@@ -182,6 +184,9 @@ export function DontMove() {
     soundRef.current = sound;
     gameRef.current = game;
     setBests(readBests());
+    const kept = readKept("dont-move-sound", { volume: 0.8, muted: false });
+    setVolume(Math.min(1, kept.volume));
+    setMuted(kept.muted);
 
     const release = () => {
       heldRef.current = false;
@@ -217,6 +222,12 @@ export function DontMove() {
     // 귀는 작은 소리의 차이를 더 크게 느껴서 제곱으로 맞춘다.
     synthRef.current?.setVolume(volume ** 2);
   }, [volume]);
+  const heard = useRef(false);
+  useEffect(() => {
+    // 처음 값은 저장된 것을 읽기 전이라 적지 않는다.
+    if (heard.current) keep("dont-move-sound", { volume, muted });
+    heard.current = true;
+  }, [volume, muted]);
 
   const { phase } = view;
   const live = ["COUNTDOWN", "MOVE", "WARNING", "FREEZE", "MISSION", "BLACKOUT"].includes(phase);

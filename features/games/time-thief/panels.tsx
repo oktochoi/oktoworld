@@ -6,6 +6,7 @@ import type { Perk } from "@/engines/heist/endless";
 import { EXTRA, LEVELS } from "@/engines/heist/levels";
 import { cn } from "@/lib/utils";
 import { PanelHead, Range, Segments, TextButton } from "../controls";
+import { MixRanges } from "../voice";
 import { allStars, count, MARKS, opened, RELICS, STAGES, verdict, type Dare, type Saved, type Settings } from "./records";
 import type { Result, Run, Trouble } from "./session";
 
@@ -250,7 +251,8 @@ export function OptionsPanel({ touch, settings, change, onClose }: { touch: bool
   return (
     <div className={cn("absolute right-2 top-2 z-30 max-h-[calc(100%-16px)] w-[min(320px,calc(100%-16px))] space-y-3 overflow-y-auto rounded-panel p-4", PLATE)}>
       <PanelHead title="설정" onClose={onClose} />
-      <Range label="소리" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+      <Range label="전체 소리" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+      <MixRanges />
       <Range label="배경음악" value={settings.music} min={0} max={1} step={0.05} text={`${Math.round(settings.music * 100)}%`} onChange={(music) => change({ music })} />
       <Segments label="그림의 품질" value={settings.grade} options={[{ id: "auto", label: "자동" }, { id: "low", label: "낮음" }, { id: "medium", label: "보통" }, { id: "high", label: "높음" }]} onChange={(grade) => change({ grade })} />
       <Segments label="방향키가 따르는 쪽" value={settings.steer} options={[{ id: "screen", label: "화면" }, { id: "aisle", label: "비스듬한 통로" }]} onChange={(steer) => change({ steer })} />

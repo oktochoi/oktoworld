@@ -1,3 +1,5 @@
+import { createMusic } from "@/engines/audio/music";
+import { afterimage } from "@/engines/audio/songs";
 import type { Synth } from "@/engines/audio/synth";
 import { createPilot } from "@/engines/echo/pilot";
 import type { Echo } from "@/engines/echo/recording";
@@ -9,7 +11,7 @@ import { PLAYER, echoColor } from "./draw/palette";
 import { Stage, type EchoView, type View } from "./draw/stage";
 import { ITEM } from "./draw/things";
 import { createInput, type Stick } from "./input";
-import { blame, save, title, type Best, type Settings, type Title } from "./records";
+import { blame, read, save, tip, title, today, type Best, type Settings, type Title } from "./records";
 import { createSound } from "./sound";
 
 export type Phase = "menu" | "countdown" | "playing" | "paused" | "dying" | "replay" | "result";
@@ -17,6 +19,8 @@ export interface Result {
   world: World;
   title: Title;
   blame: string;
+  /** 다음 판에 바꿔 볼 것 하나. */
+  tip: string;
   before: Best | null;
   newBest: boolean;
   /** 걸어온 길. x, y가 번갈아 온다. 1초에 20점. */
@@ -26,7 +30,7 @@ export interface Handlers {
   onPhase(phase: Phase): void;
   onResult(result: Result): void;
   /** 매 장면 부른다. React를 거치지 않고 글자만 바꾼다. */
-  onHud(world: World): void;
+  onHud(world: World, goal: number): void;
   onHint(text: string): void;
   onCount(left: number): void;
   onStick(stick: Stick | null): void;
@@ -44,6 +48,7 @@ interface Slot {
 export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, synth: Synth) {
   const stage = new Stage(canvas);
   const sound = createSound(synth);
+  const music = createMusic(synth, afterimage(Math.random));
   const clock = new FixedClock();
   const input = createInput(canvas, handlers.onStick);
   let phase: Phase = "menu";
@@ -61,7 +66,15 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
   let hold = 0;
   let result: Result | null = null;
   let route: number[] = [];
+  /** 이 브라우저에서 처음 한다. 안내를 한 줄씩 보여 준다. */
   let first = true;
+  /** 이번에 열고 나서 한 판이라도 했다. */
+  let warm = false;
+  /** 넘어야 할 내 최고 점수. 넘고 나면 0이 된다. */
+  let goal = 0;
+  /** 부딪히거나 스친 순간 세상을 아주 잠깐 멈춘다. */
+  let freeze = 0;
+  let frozenAt = -9;
   let shape: Shape = "wide";
   const slots: Slot[] = Array.from({ length: KEEP }, () => ({ x: 0, y: 0, echoes: [], phases: new Float32Array(64) }));
   let slotAt = 0;
@@ -96,6 +109,16 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
   };
   const slot = (i: number) => slots[(slotAt - slotCount + i + KEEP * 2) % KEEP];
 
+  const stop = (time: number) => {
+    // 연달아 스칠 때마다 멈추면 끊기는 것처럼 느껴진다.
+    if (world.time - frozenAt < 0.5) return;
+    frozenAt = world.time;
+    freeze = time;
+  };
+  const buzz = (time: number) => {
+    if (settings?.shake && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(time);
+  };
+
   /** 규칙에서 일어난 일을 소리와 불꽃으로 옮긴다. */
   const react = (event: GameEvent, quiet: boolean) => {
     const { sparks } = stage;
@@ -118,6 +141,7 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
         if (!quiet) sparks.text(event.x, event.y, `아슬아슬! +${event.score.toLocaleString("ko-KR")}`, "#fff", 22);
         stage.zoomPunch(0.018);
         play?.near();
+        if (!quiet) stop(0.035);
         feel("worry", 0.3);
         break;
       case "echo": {
@@ -126,6 +150,7 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
         sparks.burst(event.x, event.y, 22, color, 240, 0.7);
         stage.kick(5);
         play?.echo();
+        if (!quiet && world.stats.echoes % 5 === 0) sparks.text(world.width / 2, world.height * 0.3, `분신 ${world.stats.echoes}명!`, "#D9FF72", 44);
         break;
       }
       case "loop":
@@ -155,6 +180,10 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
         sparks.ring(event.x, event.y, 20, 120, [122, 226, 255], 0.5, 6);
         stage.kick(9);
         play?.shield();
+        if (!quiet) {
+          stop(0.07);
+          buzz(25);
+        }
         feel("worry", 0.7);
         break;
       case "zone":
@@ -172,6 +201,7 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
         sparks.ring(event.x, event.y, 10, 190, [255, 255, 255], 0.7, 9);
         stage.kick(16);
         play?.death();
+        if (!quiet) buzz(60);
         break;
     }
   };
@@ -199,6 +229,11 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
     if (world.tick % 3 === 1) route.push(Math.round(world.x), Math.round(world.y));
     for (const event of world.events) react(event, false);
     teach();
+    if (goal && world.score > goal && !world.death) {
+      goal = 0;
+      stage.sparks.text(world.width / 2, world.height * 0.36, "내 최고 기록을 넘었어요!", "#FFE667", 40);
+      sound.best();
+    }
     const left = world.untilEcho;
     if (left % RATE === 0 && left <= RATE * 3 && !world.death) sound.tick(left / RATE);
     if (world.rules.dash && world.dashWait === 1) sound.dashReady();
@@ -212,7 +247,8 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
     input.clear();
     handlers.onHint("");
     first = false;
-    result = { world, title: title(world), blame: blame(world), ...save(world.mode, world.score, world.time), route };
+    warm = true;
+    result = { world, title: title(world), blame: blame(world), tip: tip(world), ...save(world.mode, world.score, world.time), route };
   };
 
   const conclude = () => {
@@ -220,7 +256,7 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
     if (phase !== "result") {
       setPhase("result");
       handlers.onResult(result);
-      if (result.newBest) sound.best();
+      if (result.newBest && goal === 0 && !result.before) sound.best();
     }
   };
   const rewind = () => {
@@ -308,7 +344,9 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
         }
       }
     } else if (phase === "playing" || phase === "menu") {
-      for (let n = clock.advance(elapsed); n > 0 && (phase === "playing" || phase === "menu"); n--) step();
+      const held = phase === "playing" ? Math.min(freeze, elapsed) : 0;
+      freeze -= held;
+      for (let n = clock.advance(elapsed - held); n > 0 && (phase === "playing" || phase === "menu"); n--) step();
     } else if (phase === "dying") {
       hold -= elapsed;
       if (hold <= 0) {
@@ -319,7 +357,11 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
     }
     show(elapsed);
     stage.draw(view, elapsed);
-    if (phase !== "menu") handlers.onHud(world);
+    if (phase !== "menu") handlers.onHud(world, goal);
+    const many = world.echoes.length;
+    music.mood(phase === "menu" || phase === "result" ? 0 : many < 2 ? 1 : many < 5 ? 2 : 3, world.time / 120);
+    music.muffle(phase === "dying" || phase === "replay");
+    music.tick();
     wake();
   };
   /** 도는 루프는 언제나 하나다. 멈춘 화면과 가려진 화면에서는 돌지 않는다. */
@@ -369,6 +411,7 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
 
   const start = (mode: Mode, seed: number) => {
     synth.unlock();
+    music.play();
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
@@ -381,7 +424,12 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
     result = null;
     moodLeft = 0;
     // 다시 할 때는 기다리지 않게 한 박자만 센다.
-    countLeft = first ? 3 : 1;
+    countLeft = warm ? 1 : 3;
+    const saved = read();
+    first = !warm && !saved.played;
+    goal = mode === "practice" ? 0 : mode === "daily" ? (saved.daily?.day === today() ? saved.daily.score : 0) : (saved.best[mode]?.score ?? 0);
+    freeze = 0;
+    frozenAt = -9;
     handlers.onHint("");
     handlers.onCount(countLeft);
     setPhase("countdown");
@@ -427,6 +475,7 @@ export function createSession(canvas: HTMLCanvasElement, handlers: Handlers, syn
       last = 0;
       wake();
     },
+    setMusic: (value: number) => music.setVolume(value),
     apply(next: Settings, calm: boolean) {
       settings = next;
       stage.feel = { shake: next.shake, calm };

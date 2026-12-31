@@ -3,13 +3,14 @@
 import { BookOpen, BrainCircuit, Crosshair, Home, Pause, Play, RotateCcw, Settings2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import { FORMS, PLAYER, formOf, isBoss } from "@/engines/nemesis/rules";
 import { level, type EvolutionId, type Offer, type UpgradeId } from "@/engines/nemesis/upgrades";
 import type { World } from "@/engines/nemesis/world";
 import { cn } from "@/lib/utils";
 import { IconButton, TextButton } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { createVoice } from "../voice";
 import { ChoicePanel, Owned } from "./choice";
 import { Icon, type IconId } from "./icons";
 import { DEFAULT, favorite, parse, read, write, type Saved, type Settings } from "./records";
@@ -63,7 +64,7 @@ export function NemesisGame() {
 
   useEffect(() => {
     if (!canvas.current || !stage.current) return;
-    const voice = createSynth();
+    const voice = createVoice();
     const kept = read();
     const start = { ...DEFAULT, ...kept.settings };
     voice.setVolume(start.volume);

@@ -3,12 +3,13 @@
 import { Eye, Home, Link2, Pause, Play, RotateCcw, Settings2, Share2, Smartphone, Square, Zap } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import { COMBO, DASH, LAST, RATE, multiplier, type ItemKind, type Mode } from "@/engines/echo/rules";
 import type { World } from "@/engines/echo/world";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, Range, Segments, TextButton } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { MixRanges, createVoice, readMix } from "../voice";
 import { ITEM } from "./draw/things";
 import type { Stick } from "./input";
 import { DEFAULT, daySeed, read, saveSettings, today, type Best, type Settings } from "./records";
@@ -73,7 +74,7 @@ export function EchoGame() {
 
   useEffect(() => {
     if (!canvas.current || !root.current) return;
-    const voice = createSynth();
+    const voice = createVoice();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saved = { ...DEFAULT, ...readBest().settings };
     voice.setVolume(saved.volume);
@@ -91,7 +92,7 @@ export function EchoGame() {
           setResult(found);
           readBest();
         },
-        onHud: (world) => paint(hud.current, world),
+        onHud: (world, goal) => paint(hud.current, world, goal),
         onHint: setHint,
         onCount: setLeft,
         onStick: (stick: Stick | null) => {
@@ -106,6 +107,7 @@ export function EchoGame() {
       voice,
     );
     made.apply(saved, calm);
+    made.setMusic(readMix().music);
     made.begin();
     session.current = made;
     synth.current = voice;
@@ -252,7 +254,8 @@ export function EchoGame() {
 
         <div className={cn("pointer-events-none absolute inset-x-0 top-0 grid grid-cols-3 items-start px-4 pt-2 transition-opacity", running ? "opacity-100" : "opacity-0")} aria-hidden={!running}>
           <div>
-            <p className="text-[22px] font-extrabold leading-tight tabular-nums" ref={bind("score")}>0</p>
+            <p className="text-[22px] font-extrabold leading-tight tabular-nums md:text-[32px]" ref={bind("score")}>0</p>
+            <p className="text-[13px] font-semibold tabular-nums text-[#B7C0E2] empty:hidden" ref={bind("goal")} />
             <div className="flex items-center gap-1.5 opacity-0 transition-opacity" ref={bind("combo")}>
               <span className="text-[13px] font-bold tabular-nums text-[#FFE667]" ref={bind("comboText")} />
               <span className="h-1.5 w-14 overflow-hidden rounded-full bg-white/15">
@@ -260,7 +263,7 @@ export function EchoGame() {
               </span>
             </div>
           </div>
-          <p className="text-center text-[34px] font-black leading-none tabular-nums" ref={bind("time")}>0.0</p>
+          <p className="text-center text-[34px] font-black md:text-[42px] leading-none tabular-nums" ref={bind("time")}>0.0</p>
           <div className="text-right">
             <p className="text-[15px] font-bold leading-tight">
               분신 <span className="text-[22px] font-extrabold tabular-nums" ref={bind("echoes")}>0</span>
@@ -339,7 +342,7 @@ export function EchoGame() {
         )}
 
         {phase === "paused" && !options && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#101326]/70">
             <p className="mb-2 text-3xl font-black">잠시 멈춤</p>
             <TextButton primary className="min-w-44" onClick={() => { root.current?.focus({ preventScroll: true }); session.current?.resume(); }}>
               <Play aria-hidden="true" /> 이어서 하기
@@ -354,7 +357,7 @@ export function EchoGame() {
         )}
 
         {phase === "replay" && (
-          <div className="absolute inset-x-0 bottom-5 flex justify-center gap-2">
+          <div className="absolute right-3 top-2 flex gap-1.5">
             <TextButton onClick={() => session.current?.skip()} className="bg-[#0C1022]/90">건너뛰기</TextButton>
             <TextButton primary onClick={() => begin(mode)}>
               <RotateCcw aria-hidden="true" /> 바로 다시
@@ -391,7 +394,8 @@ export function EchoGame() {
       {options && (
         <div role="dialog" aria-label="설정" className="absolute right-2 top-12 z-20 max-h-[calc(100%-60px)] w-[min(320px,calc(100%-16px))] space-y-3 overflow-y-auto rounded-cover border border-white/15 bg-[#171C36] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.6)]">
           <PanelHead title="설정" onClose={() => setOptions(false)} />
-          <Range label="소리 크기" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+          <Range label="전체 소리" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+          <MixRanges onMusic={(value) => session.current?.setMusic(value)} />
           <Segments label="분신이 갈 길 점선" value={settings.hints ? "on" : "off"} onChange={(next) => change({ hints: next === "on" })} options={[{ id: "on", label: "보기" }, { id: "off", label: "숨기기" }]} />
           <Segments label="화면 흔들림" value={settings.shake ? "on" : "off"} onChange={(next) => change({ shake: next === "on" })} options={[{ id: "on", label: "켜기" }, { id: "off", label: "끄기" }]} />
           <Segments label="대시 단추를 둘 쪽" value={settings.hand} onChange={(hand) => change({ hand })} options={[{ id: "left", label: "왼쪽" }, { id: "right", label: "오른쪽" }]} />
@@ -407,7 +411,7 @@ export function EchoGame() {
 }
 
 /** 바뀐 글자만 고친다. */
-function paint(at: Record<string, HTMLElement | null>, world: World) {
+function paint(at: Record<string, HTMLElement | null>, world: World, goal: number) {
   const text = (name: string, value: string) => {
     const node = at[name];
     if (node && node.textContent !== value) node.textContent = value;
@@ -416,6 +420,7 @@ function paint(at: Record<string, HTMLElement | null>, world: World) {
     if (node) (node as HTMLElement).style.transform = `scaleX(${Math.max(0, Math.min(1, t)).toFixed(3)})`;
   };
   text("score", count(world.score));
+  text("goal", goal ? `최고까지 ${count(goal - world.score)}` : "");
   text("time", world.time.toFixed(1));
   text("echoes", String(world.echoes.length));
   text("next", `다음 ${Math.ceil(world.untilEcho / RATE)}초`);
@@ -439,48 +444,50 @@ function paint(at: Record<string, HTMLElement | null>, world: World) {
 }
 
 function ResultPanel({ result, target, onRetry, onReplay, onShare, onMenu }: { result: Result; target: number; onRetry: () => void; onReplay: () => void; onShare: () => void; onMenu: () => void }) {
-  const { world, title, blame, before, newBest } = result;
+  const { world, title, blame, tip, before, newBest } = result;
   const { stats } = world;
-  const rows: [string, string][] = [
-    ["버틴 시간", `${world.time.toFixed(1)}초`],
+  const longer = before !== null && world.time > before.time;
+  const rows: [string, string, boolean?][] = [
+    ["버틴 시간", `${world.time.toFixed(1)}초`, longer],
     ["만든 분신", `${stats.echoes}명`],
-    ["보석", `${count(stats.gems)}개`],
     ["최대 콤보", count(stats.maxCombo)],
     ["아슬아슬", `${stats.near}번`],
-    ["대시", `${stats.dashes}번`],
-    ["이동 거리", `${count(Math.round(stats.distance / 50))}몸길이`],
-    ["아이템", `${stats.items}개`],
   ];
   return (
-    <section aria-label="결과" className="my-auto w-full max-w-[430px] rounded-panel border border-white/15 bg-[#171C36]/95 p-5 motion-safe:animate-[echo-rise_.3s_ease-out]">
-      <h2 className="text-[17px] font-bold text-[#FFB3C2]">{blame}</h2>
-      <p className="mt-1.5 text-[46px] font-black leading-none tabular-nums">
-        {count(world.score)}
-        <span className="ml-1 text-xl font-bold">점</span>
-      </p>
-      <p className={cn("mt-2 text-sm font-bold tabular-nums", newBest ? "text-[#FFE667]" : "text-[#B7C0E2]")}>
-        {target > 0 && (world.score > target ? `받은 도전 ${count(target)}점을 넘었어요. ` : `받은 도전까지 ${count(target - world.score)}점 남았어요. `)}
-        {newBest ? (before ? `새 최고 기록! ${count(world.score - before.score)}점 올랐어요` : "첫 기록을 남겼어요") : before ? `최고 기록까지 ${count(before.score - world.score)}점` : ""}
-      </p>
-      <div className="mt-3 rounded-control bg-white/[0.07] px-3.5 py-2.5">
-        <p className="font-extrabold">{title.name}</p>
-        <p className="text-[13px] text-[#C7CFEA]">{title.why}</p>
+    <section aria-label="결과" className="my-auto w-full max-w-[430px] rounded-panel border border-white/15 bg-[#171C36]/95 p-5 motion-safe:animate-[echo-rise_.3s_ease-out] [@media(max-height:480px)]:grid [@media(max-height:480px)]:max-w-[720px] [@media(max-height:480px)]:grid-cols-2 [@media(max-height:480px)]:gap-x-5 [@media(max-height:480px)]:p-4">
+      <div>
+        <h2 className="text-[17px] font-bold text-[#FFB3C2]">{blame}</h2>
+        <p className="mt-1.5 text-[46px] font-black leading-none tabular-nums">
+          {count(world.score)}
+          <span className="ml-1 text-xl font-bold">점</span>
+        </p>
+        <p className={cn("mt-2 text-sm font-bold tabular-nums", newBest ? "text-[#FFE667]" : "text-[#B7C0E2]")}>
+          {target > 0 && (world.score > target ? `받은 도전 ${count(target)}점을 넘었어요. ` : `받은 도전까지 ${count(target - world.score)}점 남았어요. `)}
+          {newBest ? (before ? `새 최고 기록! ${count(world.score - before.score)}점 올랐어요` : "첫 기록을 남겼어요") : before ? `최고 기록까지 ${count(before.score - world.score)}점` : ""}
+        </p>
+        <p className="mt-2.5 text-[15px] font-semibold leading-snug [word-break:keep-all]">{tip}</p>
+        <TextButton primary onClick={onRetry} className="mt-3.5 min-h-[52px] w-full text-base">
+          <RotateCcw aria-hidden="true" /> 다시 하기
+        </TextButton>
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-5">
-        {rows.map(([name, value]) => (
-          <div key={name} className="flex justify-between border-b border-white/10 py-1.5 text-sm">
-            <dt className="text-[#B7C0E2]">{name}</dt>
-            <dd className="font-bold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <TextButton primary onClick={onRetry} className="mt-4 min-h-[52px] w-full text-base">
-        <RotateCcw aria-hidden="true" /> 다시 하기
-      </TextButton>
-      <div className="mt-2 grid grid-cols-3 gap-2">
-        <TextButton onClick={onReplay} className="px-2"><Eye aria-hidden="true" /> 다시 보기</TextButton>
-        <TextButton onClick={onShare} className="px-2"><Share2 aria-hidden="true" /> 공유</TextButton>
-        <TextButton onClick={onMenu} className="px-2"><Home aria-hidden="true" /> 처음으로</TextButton>
+      <div>
+        <dl className="mt-3 grid grid-cols-2 gap-x-5 [@media(max-height:480px)]:mt-0">
+          {rows.map(([name, value, up]) => (
+            <div key={name} className="flex justify-between border-b border-white/10 py-1.5 text-sm">
+              <dt className="text-[#B7C0E2]">{name}</dt>
+              <dd className={cn("font-bold tabular-nums", up && "text-[#FFE667]")}>{value}{up && <span className="ml-1 text-[13px]">최고</span>}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-3 rounded-control bg-white/[0.07] px-3.5 py-2.5">
+          <p className="font-extrabold">{title.name}</p>
+          <p className="text-[13px] text-[#C7CFEA]">{title.why}</p>
+        </div>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          <TextButton onClick={onReplay} className="px-2"><Eye aria-hidden="true" /> 다시 보기</TextButton>
+          <TextButton onClick={onShare} className="px-2"><Share2 aria-hidden="true" /> 공유</TextButton>
+          <TextButton onClick={onMenu} className="px-2"><Home aria-hidden="true" /> 처음으로</TextButton>
+        </div>
       </div>
     </section>
   );

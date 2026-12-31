@@ -3,7 +3,7 @@
 import { Pause } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import {
   createBlinkDetector,
   createCalibration,
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { IconButton } from "../controls";
 import { keep, readKept } from "../keep";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { createVoice } from "../voice";
 import {
   MAX_DISTANCE,
   createBlinkGame,
@@ -114,7 +115,7 @@ export function DontBlink() {
     const kept = readKept("dont-blink", { best: 0, muted: false });
     setBest(kept.best);
     setMuted(kept.muted);
-    const synth = createSynth();
+    const synth = createVoice();
     const sound = createHorrorSound(synth);
     const controller = createBlinkGame({
       random: Math.random,

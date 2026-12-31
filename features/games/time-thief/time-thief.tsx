@@ -3,13 +3,14 @@
 import { Hand, Home, Pause, Play, RotateCcw, Settings2, Sparkles, Undo2, Wind, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import type { Perk } from "@/engines/heist/endless";
 import { E, SLOTS } from "@/engines/heist/state";
 import { ABILITIES, type Ability } from "@/engines/heist/tuning";
 import { cn } from "@/lib/utils";
 import { IconButton, TextButton } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { createVoice } from "../voice";
 import { Menu, OptionsPanel, PerkPanel, PLATE, ResultPanel, TroublePanel, type Page } from "./panels";
 import { DEFAULT, dareLink, empty, read, readDare, write, type Dare, type Saved, type Settings } from "./records";
 import { LINES } from "./scene/thief";
@@ -58,7 +59,7 @@ export function TimeThief() {
 
   useEffect(() => {
     if (!canvas.current || !stage.current || !line.current) return;
-    const voice = createSynth();
+    const voice = createVoice();
     const kept = read();
     const begin = { ...DEFAULT, ...kept.settings };
     voice.setVolume(begin.volume);

@@ -3,13 +3,14 @@
 import { ArrowDown, ArrowLeft, ArrowRight, Hand, Home, Pause, PersonStanding, Play, RotateCcw, Settings2, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import { JOINTS } from "@/engines/laser/body";
 import { LIVES, type Game } from "@/engines/laser/game";
 import { ITEMS, ITEM_IDS } from "@/engines/laser/items";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, TextButton } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { createVoice } from "../voice";
 import { GLYPH } from "./draw/orbs";
 import type { Pad } from "./input";
 import { ErrorPanel, Loading, Menu, Options, RankingPanel, ResultPanel, SetupPanel, TurnPanel, levelName } from "./panels";
@@ -54,7 +55,7 @@ export function LaserEscape() {
 
   useEffect(() => {
     if (!canvas.current || !stage.current) return;
-    const voice = createSynth();
+    const voice = createVoice();
     const kept = read();
     const start = { ...DEFAULT, ...kept.settings };
     voice.setVolume(start.volume);

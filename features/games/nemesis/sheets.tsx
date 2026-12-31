@@ -8,6 +8,7 @@ import { FORMS } from "@/engines/nemesis/rules";
 import { EVOLUTIONS, UPGRADES, byId } from "@/engines/nemesis/upgrades";
 import { cn } from "@/lib/utils";
 import { PanelHead, Range, Segments, TextButton } from "../controls";
+import { MixRanges } from "../voice";
 import { LOOK, Rank } from "./choice";
 import { Icon } from "./icons";
 import type { Saved, Settings } from "./records";
@@ -156,6 +157,7 @@ export function Options({ settings, touch, change }: { settings: Settings; touch
   return (
     <>
       <Range label="전체 소리" value={settings.volume} min={0} max={1} step={0.05} text={pct(settings.volume)} onChange={(volume) => change({ volume })} />
+      <MixRanges />
       <Range label="배경음악" value={settings.music} min={0} max={1} step={0.05} text={pct(settings.music)} onChange={(music) => change({ music })} />
       <Range label="화면 진동" value={settings.shake} min={0} max={1} step={0.1} text={pct(settings.shake)} onChange={(shake) => change({ shake })} />
       <Segments label="자동 발사" value={settings.autoFire ? "on" : "off"} onChange={(v) => change({ autoFire: v === "on" })} options={SWITCH} />

@@ -3,9 +3,11 @@
 import { Settings2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import { cn } from "@/lib/utils";
 import { FullButton, LeaveButton, useStage } from "../shell";
+import { circuit } from "@/engines/audio/songs";
+import { MixRanges, createVoice, useMusic } from "../voice";
 import { IconButton, PanelHead, Range, Segments } from "./controls";
 import type { Level } from "./levels";
 import { Play } from "./play";
@@ -37,7 +39,7 @@ export function MazeGame() {
   const timer = useRef(0);
 
   useEffect(() => {
-    const made = createSynth();
+    const made = createVoice();
     const saved = readSettings();
     made.setVolume(saved.volume);
     made.setMuted(saved.muted);
@@ -65,6 +67,7 @@ export function MazeGame() {
   }, []);
 
   const stage = useStage(rootRef);
+  const setMusic = useMusic(synth, circuit, { on: tab !== "make" || trying !== null, heat: !stage.immersed ? 0 : tab === "survival" ? 2 : 1, muffled: options });
 
   return (
     <div
@@ -116,7 +119,8 @@ export function MazeGame() {
           <PanelHead title="설정" onClose={() => setOptions(false)} />
           <Segments label="손가락으로 움직이기" value={settings.touch} onChange={(touch) => change({ touch })} options={[{ id: "swipe", label: "밀기" }, { id: "pad", label: "방향키" }, { id: "stick", label: "조이스틱" }]} />
           <Segments label="방향키를 둘 쪽" value={settings.hand} onChange={(hand) => change({ hand })} options={[{ id: "left", label: "왼손" }, { id: "right", label: "오른손" }]} />
-          <Range label="소리 크기" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+          <Range label="전체 소리" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+          <MixRanges onMusic={setMusic} />
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-white/10 pt-3 text-[13px]">
             {[["방향키, WASD", "움직이기"], ["스페이스", "잠시 멈추기"], ["R", "같은 미로 다시"], ["E", "장애물 놓기"], ["Esc", "설정"]].map(([key, what]) => (
               <div key={key} className="contents">

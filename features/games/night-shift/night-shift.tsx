@@ -3,13 +3,14 @@
 import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, DoorClosed, Pause, Play, Settings2, TriangleAlert, Unplug, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import { CAMERAS, CODEX, KINDS, KIND_IDS, type CameraId, type Kind } from "@/engines/night/anomalies";
 import { LEVELS, LEVEL_IDS, type Level } from "@/engines/night/levels";
 import { label, type Event, type Shift } from "@/engines/night/shift";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, Range, Segments } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { MixRanges, createVoice } from "../voice";
 import { Button, Codex, Manual, ReportSheet } from "./panels";
 import { DEFAULT, challengeUrl, daySeed, read, readChallenge, saveSettings, today, type Challenge, type Saved, type Settings } from "./records";
 import { createSession, type Phase, type Result, type Session } from "./session";
@@ -80,7 +81,7 @@ export function NightShift() {
 
   useEffect(() => {
     if (!canvas.current || !root.current) return;
-    const voice = createSynth();
+    const voice = createVoice();
     const found = read();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mine = { ...DEFAULT, calm, ...found.settings };
@@ -386,7 +387,8 @@ export function NightShift() {
       {sheet === "settings" && (
         <div role="dialog" aria-label="설정" className="absolute right-2 top-12 z-40 w-[min(320px,calc(100%-16px))] space-y-3 rounded-cover border border-white/15 bg-[#151C20] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.6)]">
           <PanelHead title="설정" onClose={() => setSheet("none")} />
-          <Range label="소리 크기" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+          <Range label="전체 소리" value={settings.volume} min={0} max={1} step={0.05} text={`${Math.round(settings.volume * 100)}%`} onChange={(volume) => change({ volume })} />
+          <MixRanges />
           <Range label="화면 잡음" value={settings.grain} min={0} max={1} step={0.1} text={`${Math.round(settings.grain * 100)}%`} onChange={(grain) => change({ grain })} />
           <Segments label="깜빡임과 화면 간섭" value={settings.calm ? "less" : "all"} onChange={(next) => change({ calm: next === "less" })} options={[{ id: "all", label: "그대로" }, { id: "less", label: "줄이기" }]} />
         </div>

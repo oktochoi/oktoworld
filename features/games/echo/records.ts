@@ -111,3 +111,15 @@ export function title(world: World): Title {
 /** 몇 초 전의 나였는지. 되감긴 분신이라도 그 모습이 기록된 때를 센다. */
 export const blame = (world: World) =>
   world.death?.cause === "zone" ? "달아오른 바닥에 닿았어요" : world.death ? `${Math.round(world.death.ago)}초 전의 당신에게 잡혔어요` : "";
+
+/** 다음 판에 바꿔 볼 것 하나. 이번 판에서 실제로 센 값으로만 고른다. */
+export function tip(world: World): string {
+  const { stats, tick, death, rules } = world;
+  if (death?.cause === "zone") return "바닥에 테두리가 보이면 2초 뒤에 달아올라요. 보석보다 먼저 빠져나오세요";
+  if (stats.echoes === 0) return "10초가 지나면 첫 분신이 나와요. 그때까지 보석을 이어서 모아 보세요";
+  if (rules.dash && stats.dashes === 0) return "대시를 한 번도 쓰지 않았어요. 잡히기 직전에 쓰면 분신을 뚫고 지나가요";
+  if (tick > 600 && stats.corner / tick >= 0.3) return "구석에 오래 있으면 빠져나갈 길이 막혀요. 가운데를 지나는 길을 남겨 두세요";
+  if (stats.maxCombo < 4) return "3.5초 안에 다음 보석을 먹으면 콤보가 이어져요. 4콤보부터 점수가 두 배예요";
+  if (stats.near === 0) return "분신 바로 옆을 스치면 점수가 더 붙어요";
+  return `다음에는 분신 ${stats.echoes + 1}명까지 만들어 보세요`;
+}

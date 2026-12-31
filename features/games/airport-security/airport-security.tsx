@@ -7,10 +7,11 @@ import { newCareer, type Career, type Settled } from "@/engines/airport/career";
 import { RANKS, won } from "@/engines/airport/economy";
 import { rulesFor } from "@/engines/airport/rulebook";
 import { shiftLength, type Shift } from "@/engines/airport/shift";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import type { Synth } from "@/engines/audio/synth";
 import { cn } from "@/lib/utils";
 import { IconButton } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
+import { MixRanges, createVoice } from "../voice";
 import { Dex, Office, Slip } from "./office";
 import { Button, RuleRow, Rules, Sheet, focusHere, type Thumb } from "./pieces";
 import { DEFAULT, fromFile, read, toFile, write, type Settings } from "./records";
@@ -66,7 +67,7 @@ export function AirportSecurity() {
 
   useEffect(() => {
     if (!canvas.current || !box.current) return;
-    const voice = createSynth();
+    const voice = createVoice();
     const saved = read();
     const start = { ...DEFAULT, calm: matchMedia("(prefers-reduced-motion: reduce)").matches, ...saved.settings };
     voice.setVolume(start.volume);
@@ -428,6 +429,7 @@ export function AirportSecurity() {
                   <input type="range" min={0} max={1} step={0.05} value={settings[key]} aria-valuetext={`${Math.round(settings[key] * 100)}%`} onChange={(e) => change({ [key]: Number(e.target.value) })} className="block h-8 w-full accent-[#326BEE]" />
                 </label>
               ))}
+              <div className="on-dark rounded-control bg-[#17304D] px-3 pb-1 pt-2.5 text-white"><MixRanges /></div>
               {([["calm", "움직임 줄이기", "사람과 물건의 흔들림을 멈춰요"], ["light", "가볍게 그리기", "그림자를 끄고 화소를 줄여요"]] as const).map(([key, name, about]) => (
                 <label key={key} className="flex min-h-11 items-center gap-3 rounded-control bg-white px-3 py-1.5">
                   <input type="checkbox" checked={settings[key]} onChange={(e) => change({ [key]: e.target.checked })} className="size-5 accent-[#326BEE]" />
