@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Heart, ImageDown, Play as PlayIcon, RotateCcw, Shield, Zap, Eye } from "lucide-react";
+import { ArrowRight, Heart, ImageDown, Play as PlayIcon, Pause, RotateCcw, Shield, Zap, Eye } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Synth } from "@/engines/audio/synth";
 import type { Maze } from "@/engines/maze/maze";
@@ -8,7 +8,7 @@ import type { GearKind } from "@/engines/maze/world";
 import { shareFile } from "@/features/lab/gravity/share";
 import { cn } from "@/lib/utils";
 import { useImmersion } from "../shell";
-import { Pad, Portrait, Segments, TextButton } from "./controls";
+import { IconButton, Pad, Portrait, Segments, TextButton } from "./controls";
 import { dailyRecipe, dateKey } from "./daily";
 import { KEYS, watchTouch } from "./input";
 import { duelLevel, type Level } from "./levels";
@@ -270,6 +270,11 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
               )}
               {!view.rival && <span className="ml-auto tabular-nums">{hud.moved}칸</span>}
             </>
+          )}
+          {(phase === "run" || phase === "count") && (
+            <IconButton label="잠시 멈추기" className="-mr-2" onClick={() => sessionRef.current?.pause(true)}>
+              <Pause aria-hidden="true" />
+            </IconButton>
           )}
         </div>
       )}

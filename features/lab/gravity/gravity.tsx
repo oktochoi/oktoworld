@@ -216,6 +216,10 @@ export function Gravity() {
       synth.dispose();
       setSession(null);
       setView(null);
+      // 돌아오면 새로 시작한 화면이다. 이어서 할 것이 없다.
+      setBegun(false);
+      setShared("");
+      setIntro(true);
       setPortraits({});
     };
   }, [attempt, say]);

@@ -80,6 +80,11 @@ export function EchoGame() {
     voice.setVolume(saved.volume);
     voice.setMuted(saved.muted);
     setSettings(saved);
+    // 다른 페이지에 다녀오면 화면의 상태는 남고 판은 새로 만들어진다. 이미 끝난 판의 멈춤 화면을 지운다.
+    setPhase("menu");
+    setResult(null);
+    setOptions(false);
+    setSharing(false);
     setTouch(matchMedia("(pointer: coarse)").matches);
     const made = createSession(
       canvas.current,
