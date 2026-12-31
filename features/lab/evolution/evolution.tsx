@@ -6,9 +6,10 @@ import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import type { Creature } from "@/engines/evolution/creature";
 import { PRESETS } from "@/engines/evolution/presets";
-import { FullButton, LeaveButton, useStage } from "@/features/games/shell";
+import { keep, readKept } from "@/features/games/keep";
+import { FullButton, LeaveButton, useImmersion, useStage } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
-import { obeys, type ChallengeId } from "./challenges";
+import { CHALLENGES, obeys, type ChallengeId } from "./challenges";
 import { IconButton, PanelHead, TextButton } from "./controls";
 import { Editor } from "./editor";
 import { environmentLabel } from "./environments";
@@ -39,9 +40,14 @@ export function Evolution() {
   const [message, setMessage] = useState("");
   const [muted, setMuted] = useState(false);
   const [recording, setRecording] = useState(false);
+  /** 시작 화면. 뒤에서는 첫 세대가 이미 걷고 있다. */
+  const [intro, setIntro] = useState(true);
+  const [begun, setBegun] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const frame = useStage(stageRef);
+  const showIntro = useCallback(() => setIntro(true), []);
+  useImmersion(!intro, showIntro);
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -86,6 +92,7 @@ export function Evolution() {
     made.start();
     setSession(made);
     setLevels(readLevels());
+    setMuted(readKept("evolution", { muted: false }).muted);
     const resize = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       if (width && height) made.resize(width, height);
@@ -199,7 +206,7 @@ export function Evolution() {
   const startOver = () => (challenge ? session?.retryChallenge() : session?.restart());
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (!session || !view || editing) return;
+    if (!session || !view || editing || intro) return;
     const target = event.target as HTMLElement;
     if (event.key === "Escape") {
       if (open) setOpen(null);
@@ -287,6 +294,16 @@ export function Evolution() {
     session.startChallenge(id, level, before);
     setOpen(null);
   };
+  const mute = (value: boolean) => {
+    setMuted(value);
+    keep("evolution", { muted: value });
+  };
+  const enter = (start?: () => void) => {
+    start?.();
+    setBegun(true);
+    setIntro(false);
+    stageRef.current?.focus({ preventScroll: true });
+  };
   const toggle = (name: Exclude<Open, null>) => {
     setSide(null);
     setOpen(open === name ? null : name);
@@ -315,7 +332,7 @@ export function Evolution() {
         "relative flex flex-col overflow-hidden rounded-panel border border-line bg-white text-ink",
       )}
     >
-      <header className="flex items-center gap-2 border-b border-line py-1 pl-3.5 pr-1.5">
+      <header hidden={intro} className="[&:not([hidden])]:flex items-center gap-2 border-b border-line py-1 pl-3.5 pr-1.5">
         <LeaveButton className="-ml-2" />
         <p className="text-[15px] font-extrabold tracking-[0.08em] max-sm:hidden">EVOLUTION</p>
         <p className="min-w-0 flex-1 truncate text-sm leading-tight sm:ml-3">
@@ -348,15 +365,15 @@ export function Evolution() {
           <IconButton label="저장과 공유" aria-expanded={open === "saves"} active={open === "saves"} disabled={!ready || challenge !== null} onClick={() => toggle("saves")}>
             <FolderOpen aria-hidden="true" />
           </IconButton>
-          <span className="max-sm:hidden [&>button:hover]:bg-[#171923]/[0.07]">
-            <SoundToggle muted={muted} onChange={setMuted} />
+          <span className="[&>button:hover]:bg-[#171923]/[0.07]">
+            <SoundToggle muted={muted} onChange={mute} />
           </span>
           <FullButton stage={frame} />
         </div>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {wide && <aside aria-label="생명체와 환경" className="w-[204px] shrink-0 overflow-y-auto overscroll-contain border-r border-line">{world}</aside>}
+        {wide && !intro && <aside aria-label="생명체와 환경" className="w-[204px] shrink-0 overflow-y-auto overscroll-contain border-r border-line">{world}</aside>}
         <div className="relative min-w-0 flex-1 bg-paper">
           <div ref={hostRef} className="absolute inset-0 touch-pan-y">
             <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 block size-full select-none" />
@@ -471,6 +488,25 @@ export function Evolution() {
             </p>
           )}
 
+          {ready && intro && (
+            <div className="absolute inset-0 z-30 flex flex-col justify-start overflow-y-auto bg-gradient-to-b from-white via-white/75 via-35% to-transparent to-60% p-4 sm:p-7 md:p-10">
+              <p className="text-[clamp(34px,8vw,60px)] font-black leading-none tracking-[0.02em]">EVOLUTION</p>
+              <p className="mt-2 max-w-[350px] text-[15px] font-semibold leading-snug text-[#3B3F4D]">걷는 법을 아무도 가르치지 않아요. 멀리 간 몸만 남기면 스스로 걷기 시작해요.</p>
+              <div className="mt-4 grid w-full max-w-[340px] gap-2">
+                <TextButton primary className="min-h-12" onClick={() => enter()}>
+                  {begun ? "이어서 하기" : "진화 시작하기"}
+                </TextButton>
+                <div className="grid grid-cols-2 gap-2">
+                  <TextButton className="!bg-white" onClick={() => enter(() => toggle("challenges"))}>
+                    <Trophy aria-hidden="true" /> 미션 {CHALLENGES.length}가지
+                  </TextButton>
+                  <TextButton className="!bg-white" onClick={() => enter(() => setEditing(true))}>
+                    <Dna aria-hidden="true" /> 몸 만들기
+                  </TextButton>
+                </div>
+              </div>
+            </div>
+          )}
           {!wide && side && ready && (
             <div ref={sheetRef} className="absolute inset-x-0 bottom-0 z-20 max-h-[58%] overflow-y-auto overscroll-contain rounded-t-panel border-t border-line bg-white shadow-[0_-10px_30px_rgba(23,25,35,0.14)]">
               <PanelHead title={side === "world" ? "생명체와 환경" : "그래프"} onClose={() => setSide(null)} />
@@ -507,10 +543,10 @@ export function Evolution() {
             </div>
           )}
         </div>
-        {wide && <aside aria-label="그래프와 설정" className="w-[260px] shrink-0 overflow-y-auto overscroll-contain border-l border-line">{stats}</aside>}
+        {wide && !intro && <aside aria-label="그래프와 설정" className="w-[260px] shrink-0 overflow-y-auto overscroll-contain border-l border-line">{stats}</aside>}
       </div>
 
-      <footer className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-2 py-1.5">
+      <footer hidden={intro} className="[&:not([hidden])]:flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-2 py-1.5">
         <IconButton label={view?.paused ? "재생" : "일시정지"} disabled={!ready} onClick={() => session?.setPaused(!view?.paused)} className="bg-ink text-white hover:bg-[#2A2D3B]">
           {view?.paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
         </IconButton>
@@ -523,7 +559,7 @@ export function Evolution() {
               aria-pressed={view?.speed === value}
               disabled={!ready}
               onClick={() => session?.setSpeed(value)}
-              className={cn("min-h-10 min-w-9 rounded-[10px] px-1.5 text-[13px] font-bold tabular-nums", view?.speed === value ? "bg-white shadow-[0_1px_3px_rgba(23,25,35,0.22)]" : "text-[#4A4E5C] hover:text-ink")}
+              className={cn("min-h-11 min-w-10 rounded-[10px] px-1.5 text-[13px] font-bold tabular-nums", view?.speed === value ? "bg-white shadow-[0_1px_3px_rgba(23,25,35,0.22)]" : "text-[#4A4E5C] hover:text-ink")}
             >
               ×{value}
             </button>

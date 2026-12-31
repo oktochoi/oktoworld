@@ -9,7 +9,7 @@ import { ReadingGuide } from "@/components/content/reading-guide";
 import { SectionHeader } from "@/components/content/section-header";
 import { Container } from "@/components/layout/container";
 import { bodies } from "@/content/bodies";
-import { GameShell } from "@/features/games/shell";
+import { GameShell, OpenStage } from "@/features/games/shell";
 import { Runtime } from "@/features/runtimes";
 import { contentKey, contentPath } from "@/lib/catalog/categories";
 import {
@@ -75,9 +75,12 @@ export default async function ContentPage({ params }: Props) {
       <article>
         <header className={isArticle ? "mx-auto max-w-prose" : undefined}>
           <Breadcrumb category={entry.category} />
+          <div className="flex items-center justify-between gap-3">
           <h1 className={isArticle ? "text-[28px] font-extrabold leading-tight md:text-[34px]" : "text-[23px] font-extrabold leading-tight md:text-[28px]"}>
             {entry.title}
           </h1>
+            {!isArticle && <OpenStage />}
+          </div>
           {entry.howTo ? (
             <HowTo steps={entry.howTo} />
           ) : (

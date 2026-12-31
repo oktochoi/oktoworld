@@ -20,10 +20,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import { createSynth, type Synth } from "@/engines/audio/synth";
 import type { BodyKind } from "@/engines/gravity/world";
-import { FullButton, LeaveButton, useStage } from "@/features/games/shell";
+import { keep, readKept } from "@/features/games/keep";
+import { FullButton, LeaveButton, useImmersion, useStage } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
 import { KIND_INFO, kindInfo } from "./bodies";
-import { findChallenge } from "./challenges";
+import { CHALLENGES, findChallenge } from "./challenges";
 import { IconButton, PANEL, TextButton } from "./controls";
 import { number, years } from "./format";
 import { addSave, readLevels, saveLevel } from "./library";
@@ -68,9 +69,15 @@ export function Gravity() {
   const [quality, setQuality] = useState<"auto" | "0" | "1" | "2">("auto");
   const [numbers, setNumbers] = useState(false);
   const [muted, setMuted] = useState(false);
+  /** 시작 화면. 뒤에서는 우주가 이미 움직인다. */
+  const [intro, setIntro] = useState(true);
+  const [begun, setBegun] = useState(false);
+  const [shared, setShared] = useState("");
 
   const stageRef = useRef<HTMLDivElement>(null);
   const frame = useStage(stageRef);
+  const showIntro = useCallback(() => setIntro(true), []);
+  useImmersion(!intro, showIntro);
   const hostRef = useRef<HTMLDivElement>(null);
   const reticleRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
@@ -163,11 +170,12 @@ export function Gravity() {
         current.openPreset("solar");
         if (result?.ok) {
           current.openUniverse(result.universe);
-          say(`공유받은 우주 “${result.universe.name}”를 열었어요.`);
+          setShared(result.universe.name);
         } else if (result) say(result.reason);
         current.start();
         setSession(current);
         setLevels(readLevels());
+        setMuted(readKept("gravity", { muted: false }).muted);
         try {
           setHint(!localStorage.getItem(HINT_KEY));
         } catch {
@@ -294,7 +302,7 @@ export function Gravity() {
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (!session || !view) return;
+    if (!session || !view || intro) return;
     const target = event.target as HTMLElement;
     const typing = target.closest("input, select, textarea") !== null;
     if (event.key === "Escape") {
@@ -362,6 +370,19 @@ export function Gravity() {
   };
 
   const toggle = (name: Exclude<Open, null>) => setOpen(open === name ? null : name);
+  const mute = (value: boolean) => {
+    setMuted(value);
+    keep("gravity", { muted: value });
+  };
+  const enter = (start?: () => void) => {
+    start?.();
+    setBegun(true);
+    setIntro(false);
+    stageRef.current?.focus({ preventScroll: true });
+  };
+  // 아직 깨지 못한 미션을 먼저 권하고, 모두 깼으면 단계가 가장 낮은 것을 이어 간다.
+  const next = [...CHALLENGES].sort((a, b) => (levels[a.id] ?? 0) - (levels[b.id] ?? 0))[0];
+  const nextLevel = (levels[next.id] ?? 0) + 1;
   const ready = session !== null && view !== null;
   const side = "absolute z-20 overflow-y-auto overscroll-contain";
 
@@ -407,7 +428,31 @@ export function Gravity() {
         </div>
       )}
 
-      {ready && (
+      {ready && intro && (
+        <div className="absolute inset-0 z-30 flex flex-col justify-end overflow-y-auto bg-gradient-to-t from-[#03050B] via-[#03050B]/55 to-transparent p-4 sm:p-7 md:justify-center md:bg-gradient-to-r md:p-10">
+          <p className="text-[clamp(38px,8vw,64px)] font-black leading-none tracking-[0.04em]">GRAVITY</p>
+          <p className="mt-2 max-w-[340px] text-[15px] font-semibold leading-snug text-[#D5DDF5]">
+            {shared ? `공유받은 우주 “${shared}”가 뒤에서 움직이고 있어요.` : "별을 놓고 던져요. 돌지, 부딪칠지, 날아갈지는 중력이 정해요."}
+          </p>
+          <div className="mt-4 grid w-full max-w-[340px] gap-2">
+            {(begun || shared) && (
+              <TextButton primary className="min-h-12" onClick={() => enter()}>
+                {begun ? "이어서 하기" : "이 우주 열기"}
+              </TextButton>
+            )}
+            <TextButton primary={!begun && !shared} className="min-h-12" onClick={() => enter(() => session.startChallenge(next.id, nextLevel))}>
+              미션 시작: {next.label} {nextLevel}단계
+            </TextButton>
+            {!begun && !shared && (
+              <TextButton className="min-h-11" onClick={() => enter()}>
+                내 우주 만들기
+              </TextButton>
+            )}
+          </div>
+        </div>
+      )}
+
+      {ready && !intro && (
         <>
           <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 bg-gradient-to-b from-[#03050B]/70 to-transparent p-1.5 pl-4">
             <LeaveButton className="pointer-events-auto -ml-2.5" />
@@ -439,9 +484,7 @@ export function Gravity() {
               <IconButton label="설정" aria-expanded={open === "settings"} active={open === "settings"} onClick={() => toggle("settings")}>
                 <Settings aria-hidden="true" />
               </IconButton>
-              <span className="max-sm:hidden">
-                <SoundToggle muted={muted} onChange={setMuted} />
-              </span>
+              <SoundToggle muted={muted} onChange={mute} />
               <FullButton stage={frame} />
             </div>
           </header>
@@ -613,13 +656,13 @@ export function Gravity() {
               >
                 {view.paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
               </IconButton>
-              <IconButton label="느리게" className="max-sm:w-9" disabled={view.speed === SPEEDS[0]} onClick={() => setSpeed(-1)}>
+              <IconButton label="느리게" className="max-sm:w-10" disabled={view.speed === SPEEDS[0]} onClick={() => setSpeed(-1)}>
                 <Minus aria-hidden="true" />
               </IconButton>
               <span className="w-9 text-center text-sm font-bold tabular-nums" aria-label={`속도 ${view.speed}배`} role="status">
                 {view.speed}배
               </span>
-              <IconButton label="빠르게" className="max-sm:w-9" disabled={view.speed === SPEEDS[SPEEDS.length - 1]} onClick={() => setSpeed(1)}>
+              <IconButton label="빠르게" className="max-sm:w-10" disabled={view.speed === SPEEDS[SPEEDS.length - 1]} onClick={() => setSpeed(1)}>
                 <Plus aria-hidden="true" />
               </IconButton>
               <IconButton label="궤적" active={view.trails} className="max-[400px]:hidden" onClick={() => session.setTrails(!view.trails)}>

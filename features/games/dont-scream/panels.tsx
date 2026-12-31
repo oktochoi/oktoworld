@@ -47,7 +47,7 @@ export function Menu({ saved, settings, change, onStart, live }: { saved: Saved;
           <p className="mb-3 mt-2 text-[15px] font-semibold text-[#C3CFC6]">당신의 소리가 녀석을 깨웁니다.</p>
           <div role="radiogroup" aria-label="놀이 고르기" className="grid grid-cols-2 gap-1 sm:grid-cols-1">
             {MODES.map(({ id, name, line, icon: Icon }) => (
-              <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)} className={cn("flex w-full items-center gap-3 rounded-control border px-3 py-2 text-left transition-colors", mode === id ? "border-[#F3E8CC]/70 bg-[#F3E8CC]/12" : "border-white/10 hover:bg-white/8 sm:border-transparent")}>
+              <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)} className={cn("flex min-h-11 w-full items-center gap-3 rounded-control border px-3 py-2 text-left transition-colors", mode === id ? "border-[#F3E8CC]/70 bg-[#F3E8CC]/12" : "border-white/10 hover:bg-white/8 sm:border-transparent")}>
                 <Icon aria-hidden="true" className={cn("size-5 shrink-0", mode === id ? "text-[#F1BE62]" : "text-[#8FA097]")} />
                 <span className="min-w-0">
                   <span className="block text-[15px] font-bold leading-tight">{name}</span>
@@ -58,6 +58,11 @@ export function Menu({ saved, settings, change, onStart, live }: { saved: Saved;
           </div>
         </div>
         <div className="space-y-2.5 self-end rounded-panel border border-white/10 bg-[#0A0F10]/85 p-3.5">
+          <Primary className="w-full min-h-12" onClick={go}>
+            {withMic ? <Mic aria-hidden="true" /> : <MicOff aria-hidden="true" />} {withMic ? "마이크 켜고 시작" : "마이크 없이 시작"}
+          </Primary>
+          <p className="text-[13px] leading-snug text-[#B3C0B7]">{withMic ? "소리의 크기만 이 기기에서 재요. 녹음하지 않고 어디로도 보내지 않아요." : "발소리와 문소리만으로 놀아요. 기록은 따로 남아요."}</p>
+          {best && <p className="text-[13px] font-semibold text-[#F1BE62]">최고 기록 {best}</p>}
           {mode === "party" ? (
             <>
               <Segments label="무엇을 참을까요" options={[{ id: "laugh", label: "웃음 참기" }, { id: "scream", label: "비명 참기" }]} value={party} onChange={setParty} />
@@ -81,11 +86,6 @@ export function Menu({ saved, settings, change, onStart, live }: { saved: Saved;
           )}
           {withMic && <Segments label="무엇으로 듣나요" options={[{ id: "ear", label: "이어폰" }, { id: "room", label: "스피커" }]} value={settings.speaker ? "room" : "ear"} onChange={(v) => change({ speaker: v === "room" })} />}
           {world && <Segments label="놀라게 하는 일" options={[{ id: 0, label: "없음" }, { id: 1, label: "약하게" }, { id: 2, label: "보통" }, { id: 3, label: "강하게" }]} value={settings.scare} onChange={(scare) => change({ scare })} />}
-          <Primary className="w-full min-h-12" onClick={go}>
-            {withMic ? <Mic aria-hidden="true" /> : <MicOff aria-hidden="true" />} {withMic ? "마이크 켜고 시작" : "마이크 없이 시작"}
-          </Primary>
-          <p className="text-[13px] leading-snug text-[#B3C0B7]">{withMic ? "소리의 크기만 이 기기에서 재요. 녹음하지 않고 어디로도 보내지 않아요." : "발소리와 문소리만으로 놀아요. 기록은 따로 남아요."}</p>
-          {best && <p className="text-[13px] font-semibold text-[#F1BE62]">최고 기록 {best}</p>}
         </div>
       </div>
     </div>

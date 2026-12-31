@@ -13,6 +13,7 @@ interface Shell {
   /** 나갈 때 게임을 멈추는 일을 맡긴다. */
   onLeave: RefObject<(() => void) | null>;
 }
+const OPEN = "okto:open-stage";
 const Context = createContext<Shell | null>(null);
 
 /**
@@ -29,6 +30,12 @@ export function GameShell({ children }: { children: React.ReactNode }) {
     if (document.fullscreenElement) void document.exitFullscreen();
     setImmersed(false);
   }, []);
+
+  // 설명 옆의 단추가 부른다.
+  useEffect(() => {
+    window.addEventListener(OPEN, enter);
+    return () => window.removeEventListener(OPEN, enter);
+  }, [enter]);
 
   useEffect(() => {
     const node = box.current;
@@ -57,6 +64,15 @@ export function GameShell({ children }: { children: React.ReactNode }) {
         {children}
       </div>
     </Context.Provider>
+  );
+}
+
+/** 가로로 누인 휴대폰에서는 게임판이 첫 화면 아래로 밀린다. 그때만 제목 옆에 보여 바로 연다. */
+export function OpenStage() {
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN))} className="hidden min-h-11 shrink-0 items-center gap-1.5 rounded-control bg-ink px-4 text-[15px] font-bold text-white [@media(max-height:480px)]:inline-flex [&_svg]:size-4">
+      <Maximize aria-hidden="true" /> 화면에 열기
+    </button>
   );
 }
 
