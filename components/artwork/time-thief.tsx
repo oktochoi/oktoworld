@@ -2,7 +2,7 @@
 
 const C = Math.sqrt(3) / 2;
 /** 바닥의 자리를 등각 화면의 점으로 바꾼다. u는 한 칸의 길이다. */
-const at = (x: number, z: number, y = 0, u = 40, ox = 200, oy = 90) =>
+const at = (x: number, z: number, y = 0, u = 38, ox = 200, oy = 102) =>
   `${Math.round((ox + (x - z) * C * u) * 10) / 10} ${Math.round((oy + (x + z) * 0.5 * u - y * u) * 10) / 10}`;
 
 /** 옆에서 본 도둑. 모자와 외투, 뒤로 날리는 목도리. */
@@ -46,6 +46,7 @@ export function timethief() {
 export function rewindtape() {
   return (
     <>
+      <rect width="400" height="300" fill="#DCD5FF" />
       <path d="M44 184H356" stroke="#151723" strokeWidth="6" strokeLinecap="round" />
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <rect key={i} x={36 + i * 49} y={148} width="34" height="72" rx="7" fill={i < 3 ? "#2946E8" : "#F8F8F3"} stroke="#151723" strokeWidth="5" />
@@ -67,11 +68,12 @@ export function twolines() {
   );
   return (
     <>
-      <path d="M36 150H140C184 150 178 98 222 98H372" fill="none" stroke="#8FA2FF" strokeWidth="9" strokeLinecap="round" strokeDasharray="2 18" />
-      <path d="M36 150H140C184 150 178 226 222 226H372" fill="none" stroke="#D9FF72" strokeWidth="9" strokeLinecap="round" />
+      <rect width="400" height="300" fill="#151723" />
+      <path d="M36 150H140C184 150 178 126 222 126H372" fill="none" stroke="#8FA2FF" strokeWidth="9" strokeLinecap="round" strokeDasharray="2 18" />
+      <path d="M36 150H140C184 150 178 218 222 218H372" fill="none" stroke="#D9FF72" strokeWidth="9" strokeLinecap="round" />
       <circle cx="140" cy="150" r="15" fill="#151723" stroke="#D9FF72" strokeWidth="7" />
-      {one(296, 54, "#3C55C8")}
-      {one(296, 182, "#FF8A5C")}
+      {one(296, 90, "#3C55C8")}
+      {one(296, 184, "#FF8A5C")}
     </>
   );
 }
@@ -80,7 +82,8 @@ export function twolines() {
 export function sightcone() {
   return (
     <>
-      <path d="M78 150L322 34Q352 88 356 118L246 134V166L356 184Q350 218 322 266z" fill="#D9FF72" />
+      <rect width="400" height="300" fill="#2946E8" />
+      <path d="M78 150L316 52Q344 92 350 122L246 136V164L350 178Q344 208 316 248z" fill="#D9FF72" />
       <circle cx="238" cy="150" r="26" fill="#151723" />
       <circle cx="318" cy="150" r="15" fill="#FF8A5C" stroke="#F8F8F3" strokeWidth="5" />
       <circle cx="78" cy="150" r="36" fill="#F8F8F3" />
@@ -96,6 +99,7 @@ export function searchgrid() {
   const far = (x: number, y: number) => Math.abs(x) + Math.abs(y - 2);
   return (
     <>
+      <rect width="400" height="300" fill="#FFB68F" />
       {Array.from({ length: 40 }, (_, i) => [i % 8, Math.floor(i / 8)]).map(([x, y]) => (
         <rect
           key={`${x},${y}`} x={42 + x * 40} y={52 + y * 40} width="35" height="35" rx="5"
@@ -117,6 +121,7 @@ export function isobox() {
   const tiles = [0, 1, 2, 3].flatMap((x) => [0, 1, 2, 3].map((z) => [x, z]));
   return (
     <>
+      <rect width="400" height="300" fill="#D9FF72" />
       {tiles.map(([x, z]) => (
         <path key={`${x},${z}`} d={`M${[at(x, z), at(x + 1, z), at(x + 1, z + 1), at(x, z + 1)].join("L")}z`} fill={(x + z) % 2 ? "#F8F8F3" : "#B9C4FF"} stroke="#2946E8" strokeWidth="3" strokeLinejoin="round" />
       ))}

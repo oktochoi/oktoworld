@@ -92,7 +92,7 @@ export function AxisFigure() {
         <g transform="translate(266 60)">
           <path d="M0 0L73.5 42.4L0 84.8L-73.5 42.4Z" fill="#DDE2FF" stroke={INK} strokeWidth="1.5" />
           <path d="M-73.5 100H73.5" stroke={INK} /><path d="M86 0V84.8" stroke={INK} />
-          <text y="118" textAnchor="middle">√2 = 1.414</text><text x="82" y="46" textAnchor="end">0.816</text>
+          <text y="118" textAnchor="middle">√2 = 1.414</text><text x="-2" y="46" textAnchor="middle">0.816</text>
         </g>
       </svg>
     </Figure>
