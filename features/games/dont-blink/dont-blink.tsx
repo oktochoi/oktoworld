@@ -40,6 +40,7 @@ type Stage = "intro" | "loading" | "calibrating" | "playing" | "error";
 
 /** 얼굴이 다시 보이고 나서 이만큼 지나면 이어서 한다. */
 const FACE_BACK_MS = 700;
+const BEHIND = "absolute left-0 top-0 -z-10 h-12 w-16 object-cover";
 
 function message({ phase, night, ghostEyes, score }: GameState, keys: boolean) {
   switch (phase) {
@@ -212,6 +213,7 @@ export function DontBlink() {
     let closed = false;
     let visible = true;
     let facedFor = 0;
+    let wasCaught = false;
     let last = performance.now();
     let lastRead = last;
 
@@ -239,9 +241,10 @@ export function DontBlink() {
           if (profile) {
             detector = createBlinkDetector(profile);
             calibration = null;
-            // 문서 밖의 영상은 멈추는 브라우저가 있어 보이지 않게 남겨 둔다.
-            tracker!.video.className = "absolute size-px opacity-0";
-            hostRef.current?.append(tracker!.video);
+            // 문서 밖의 영상은 멈추는 브라우저가 있다.
+            // 보이지 않는 영상도 멈추므로 3D 화면 뒤에 깔아 둔다.
+            tracker!.video.className = BEHIND;
+            hostRef.current?.prepend(tracker!.video);
             setVideo(null);
             play();
           }
@@ -270,7 +273,9 @@ export function DontBlink() {
       const state = stateRef.current;
       // 잡히는 순간에는 눈을 감고 있어도 보여 준다. 끝나면 카메라부터 끈다.
       const caught = state.phase === "caught";
-      if (caught) tracker?.closeCamera();
+      // 잡힌 순간 한 번만 끈다. 계속 끄면 다시 하기로 켠 카메라까지 꺼진다.
+      if (caught && !wasCaught) tracker?.closeCamera();
+      wasCaught = caught;
       if (stageRef.current) {
         stageRef.current.dataset.eyes = closed && !caught ? "closed" : "open";
       }
@@ -301,7 +306,14 @@ export function DontBlink() {
         const { startFaceTracker } = await import("@/engines/vision/face-tracker");
         tracker = await startFaceTracker({
           signal: abort.signal,
+          host: hostRef.current!,
           onProgress: setProgress,
+          onFail: (kind) => {
+            if (abort.signal.aborted) return;
+            stop();
+            setError(kind);
+            setStage("error");
+          },
         });
       }
       const { createHorrorScene } = await loadScene;
@@ -389,7 +401,7 @@ export function DontBlink() {
     >
       <div
         ref={hostRef}
-        className={cn("absolute inset-0", !playing && "invisible")}
+        className={cn("absolute inset-0 isolate", !playing && "invisible")}
       />
 
       {playing && (

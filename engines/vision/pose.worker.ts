@@ -51,6 +51,8 @@ async function init(delegate: "CPU" | "GPU") {
     {
       // 3D 화면이 있는 게임은 그래픽 장치를 화면에 양보하고 CPU를 쓴다.
       baseOptions: { modelAssetBuffer, delegate },
+      // 아이폰의 Chrome처럼 버전을 적지 않는 브라우저를 라이브러리가 옛 Safari로 여겨 실패하므로 직접 넘긴다.
+      ...(typeof OffscreenCanvas === "undefined" ? {} : { canvas: new OffscreenCanvas(1, 1) }),
       runningMode: "VIDEO",
       numPoses: 1,
     },
