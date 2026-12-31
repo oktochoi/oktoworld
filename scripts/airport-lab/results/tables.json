@@ -101,50 +101,97 @@
    "name": "Next Fit",
    "bins": 134.2,
    "over": 32.2,
-   "us": 7
+   "us": 5
   },
   {
    "name": "First Fit",
    "bins": 109.8,
    "over": 8.2,
-   "us": 9
+   "us": 8
   },
   {
    "name": "Best Fit",
    "bins": 108.4,
    "over": 6.8,
-   "us": 19
+   "us": 17
   },
   {
    "name": "First Fit Decreasing",
    "bins": 104.7,
    "over": 3.2,
-   "us": 25
+   "us": 22
   },
   {
    "name": "Best Fit Decreasing",
    "bins": 104.7,
    "over": 3.2,
-   "us": 31
+   "us": 30
   }
  ],
+ "exact": {
+  "cost": [
+   {
+    "n": 6,
+    "ways": 203,
+    "ms": 0.08
+   },
+   {
+    "n": 8,
+    "ways": 4140,
+    "ms": 0.33
+   },
+   {
+    "n": 10,
+    "ways": 115975,
+    "ms": 1.9
+   },
+   {
+    "n": 12,
+    "ways": 4213597,
+    "ms": 30.17
+   }
+  ],
+  "same": {
+   "next": 65.8,
+   "first": 87.1,
+   "best": 87.8,
+   "firstSorted": 98.3
+  },
+  "trap": {
+   "ffd": [
+    [
+     4,
+     4
+    ],
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3
+    ]
+   ],
+   "best": 2
+  }
+ },
  "flat": [
   {
    "density": 0.6,
    "shelf": {
     "all": 99.7,
     "fill": 63,
-    "us": 0.8
+    "us": 0.9
    },
    "guillotine": {
     "all": 100,
     "fill": 63,
-    "us": 2.5
+    "us": 2.1
    },
    "maxRects": {
     "all": 100,
     "fill": 63,
-    "us": 3.8
+    "us": 3.5
    }
   },
   {
@@ -152,17 +199,17 @@
    "shelf": {
     "all": 89.7,
     "fill": 71.6,
-    "us": 0.7
+    "us": 0.6
    },
    "guillotine": {
     "all": 99.6,
     "fill": 72.3,
-    "us": 3.1
+    "us": 2.3
    },
    "maxRects": {
     "all": 99.9,
     "fill": 72.4,
-    "us": 4.8
+    "us": 3.8
    }
   },
   {
@@ -170,17 +217,17 @@
    "shelf": {
     "all": 36.6,
     "fill": 77.5,
-    "us": 0.8
+    "us": 0.7
    },
    "guillotine": {
     "all": 89.7,
     "fill": 81.9,
-    "us": 2
+    "us": 1.7
    },
    "maxRects": {
     "all": 98.3,
     "fill": 82.6,
-    "us": 4.2
+    "us": 3.8
    }
   },
   {
@@ -188,17 +235,17 @@
    "shelf": {
     "all": 5.3,
     "fill": 80.7,
-    "us": 1
+    "us": 0.9
    },
    "guillotine": {
     "all": 31,
     "fill": 87.3,
-    "us": 2.4
+    "us": 2.1
    },
    "maxRects": {
     "all": 57,
     "fill": 90.1,
-    "us": 1.8
+    "us": 1.9
    }
   }
  ],
@@ -216,12 +263,12 @@
   {
    "day": 12,
    "things": 7.7,
-   "ms": 0.11
+   "ms": 0.1
   },
   {
    "day": 40,
    "things": 9.1,
-   "ms": 0.24
+   "ms": 0.23
   }
  ],
  "queue": {
@@ -331,6 +378,73 @@
    }
   ]
  },
+ "poisson": [
+  {
+   "k": 0,
+   "theory": 0.7,
+   "sim": 0.7
+  },
+  {
+   "k": 1,
+   "theory": 3.4,
+   "sim": 3.3
+  },
+  {
+   "k": 2,
+   "theory": 8.4,
+   "sim": 8.4
+  },
+  {
+   "k": 3,
+   "theory": 14,
+   "sim": 14.1
+  },
+  {
+   "k": 4,
+   "theory": 17.5,
+   "sim": 17.7
+  },
+  {
+   "k": 5,
+   "theory": 17.5,
+   "sim": 17.5
+  },
+  {
+   "k": 6,
+   "theory": 14.6,
+   "sim": 14.7
+  },
+  {
+   "k": 7,
+   "theory": 10.4,
+   "sim": 10.4
+  },
+  {
+   "k": 8,
+   "theory": 6.5,
+   "sim": 6.5
+  },
+  {
+   "k": 9,
+   "theory": 3.6,
+   "sim": 3.6
+  },
+  {
+   "k": 10,
+   "theory": 1.8,
+   "sim": 1.8
+  },
+  {
+   "k": 11,
+   "theory": 0.8,
+   "sim": 0.8
+  },
+  {
+   "k": 12,
+   "theory": 0.3,
+   "sim": 0.3
+  }
+ ],
  "shift": [
   {
    "day": 1,
@@ -555,19 +669,38 @@
   "drafts": 636,
   "pairs": 201930,
   "found": 0,
+  "bands": [
+   {
+    "base": 40,
+    "found": 0
+   },
+   {
+    "base": 30,
+    "found": 0
+   },
+   {
+    "base": 20,
+    "found": 23
+   },
+   {
+    "base": 10,
+    "found": 862
+   }
+  ],
+  "flatPairs": 4182,
   "things": 8,
   "speed": [
    {
     "n": 7,
-    "us": 1.2
+    "us": 0.7
    },
    {
     "n": 50,
-    "us": 3.1
+    "us": 2.9
    },
    {
     "n": 500,
-    "us": 22.5
+    "us": 21.2
    }
   ]
  }

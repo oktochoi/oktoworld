@@ -9,7 +9,7 @@ import { live, SKILLS, work } from "../../engines/airport/bots.ts";
 import { newCareer } from "../../engines/airport/career.ts";
 import { ITEMS } from "../../engines/airport/items.ts";
 import { guillotine, maxRects, pack1d, shelf } from "../../engines/airport/packing.ts";
-import { simulate, theory } from "../../engines/airport/queueing.ts";
+import { exponential, simulate, theory } from "../../engines/airport/queueing.ts";
 import { rulesFor } from "../../engines/airport/rulebook.ts";
 import { conflicts, judge, makeRule, PLACES } from "../../engines/airport/rules.ts";
 import { Shift } from "../../engines/airport/shift.ts";
@@ -69,6 +69,46 @@ part("line", () => {
   }
   return rows;
 });
+part("exact", () => {
+  // 물건을 나누는 모든 방법을 빠짐없이 본다. 나누는 방법의 수는 벨 수다.
+  const all = (sizes) => {
+    const left = [];
+    let best = Infinity;
+    let ways = 0;
+    const walk = (i) => {
+      if (i === sizes.length) {
+        ways++;
+        if (left.every((v) => v >= 0)) best = Math.min(best, left.length);
+        return;
+      }
+      for (let b = 0; b < left.length; b++) {
+        left[b] -= sizes[i];
+        walk(i + 1);
+        left[b] += sizes[i];
+      }
+      left.push(100 - sizes[i]);
+      walk(i + 1);
+      left.pop();
+    };
+    walk(0);
+    return { best, ways };
+  };
+  const random = createRandom(3);
+  const make = (n) => Array.from({ length: n }, () => 1 + random.int(60));
+  const cost = [6, 8, 10, 12].map((n) => {
+    const t = performance.now();
+    const { ways } = all(make(n));
+    return { n, ways, ms: r2(performance.now() - t, 2) };
+  });
+  const same = Object.fromEntries(["next", "first", "best", "firstSorted"].map((k) => [k, 0]));
+  for (let i = 0; i < 1000; i++) {
+    const sizes = make(8);
+    const { best } = all(sizes);
+    for (const how of ["next", "first", "best"]) if (pack1d(sizes, 100, how).length === best) same[how]++;
+    if (pack1d(sizes, 100, "first", true).length === best) same.firstSorted++;
+  }
+  return { cost, same: Object.fromEntries(Object.entries(same).map(([k, v]) => [k, r2(v / 10, 1)])), trap: { ffd: pack1d([4, 4, 3, 3, 3, 3], 10, "first", true), best: 2 } };
+});
 part("flat", () => {
   const items = ITEMS.filter((i) => i.category !== "box");
   const rows = [];
@@ -124,6 +164,26 @@ part("queue", () => {
   const short = [30, 100, 1000].map((n) => { const t = Array.from({ length: 400 }, (_, i) => simulate(createRandom(i + 1), 0.9, 1, 1, n, { warm: 0 }).time); return { n, mean: r2(mean(t)), low: r2([...t].sort((a, b) => a - b)[20]), high: r2([...t].sort((a, b) => a - b)[380]) }; });
   return { one, many, short };
 });
+part("poisson", () => {
+  // 간격을 지수분포에서 뽑아 이어 붙이고 1분마다 몇 명인지 센다
+  const random = createRandom(11);
+  const minutes = 100_000;
+  const counts = new Array(16).fill(0);
+  let t = 0;
+  let minute = 0;
+  let n = 0;
+  while (minute < minutes) {
+    t += exponential(random, 1 / 5);
+    while (Math.floor(t) > minute && minute < minutes) {
+      counts[Math.min(15, n)]++;
+      n = 0;
+      minute++;
+    }
+    n++;
+  }
+  let p = Math.exp(-5);
+  return counts.slice(0, 13).map((c, k) => { if (k) p *= 5 / k; return { k, theory: r2(p * 100, 1), sim: r2((c / minutes) * 100, 1) }; });
+});
 part("shift", () => {
   const rows = [];
   for (const day of [1, 4, 8, 15, 30]) for (const name of ["처음 온 사람", "익숙한 사람"]) {
@@ -171,6 +231,9 @@ part("rules", () => {
   for (const item of ITEMS.slice(0, 34)) for (const action of ["reject", "special", "allow"]) for (const when of [{}, { to: "moon" }, { to: "lime" }, ...item.colors.slice(0, 2).map((color) => ({ color })), { unchecked: true }, { over: 2 }]) drafts.push(makeRule({ target: { item: item.id }, when, action }, 1));
   for (const tag of ["fruit", "gold", "alien", "screen", "wear", "ancient"]) for (const action of ["reject", "special"]) drafts.push(makeRule({ target: { tag }, when: {}, action }, 1));
   const found = conflicts(drafts).length;
+  // 특별 처리의 밑점수를 낮춰 거절의 띠와 겹치면 충돌이 생긴다
+  const bands = [40, 30, 20, 10].map((base) => ({ base, found: conflicts(drafts.map((r) => (r.action === "special" ? { ...r, priority: r.priority - 40 + base } : r))).length }));
+  const flatPairs = conflicts(drafts.map((r) => ({ ...r, priority: 1 }))).length;
   const { things } = makeBag({ id: 1, seed: 4, day: 30, to: "moon", rules: rulesFor(1, 30) });
   const speed = [7, 50, 500].map((n) => {
     const list = drafts.filter((_, i) => i % Math.max(1, Math.floor(drafts.length / n)) === 0).slice(0, n);
@@ -179,7 +242,7 @@ part("rules", () => {
     for (let i = 0; i < 4000; i++) judge(things, "moon", list);
     return { n: list.length, us: r2(((performance.now() - t) / 4000) * 1000, 1) };
   });
-  return { bags, flips, mixed, drafts: drafts.length, pairs: (drafts.length * (drafts.length - 1)) / 2, found, things: things.length, speed };
+  return { bags, flips, mixed, drafts: drafts.length, pairs: (drafts.length * (drafts.length - 1)) / 2, found, bands, flatPairs, things: things.length, speed };
 });
 
 if (!only) writeFileSync(new URL("./results/tables.json", import.meta.url), `${JSON.stringify(out, null, 1)}\n`);

@@ -64,3 +64,15 @@ export const MatchProbe = dynamic(() => import("./laser-escape/match-probe").the
 export const TimeProbe = dynamic(() => import("./laser-escape/match-probe").then((mod) => mod.TimeProbe));
 export const ShowProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.ShowProbe));
 export const LateProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.LateProbe));
+export const BlendProbe = dynamic(() => import("./airport/blend-probe").then((mod) => mod.BlendProbe));
+export const PremulProbe = dynamic(() => import("./airport/blend-probe").then((mod) => mod.PremulProbe));
+export const PackProbe = dynamic(() => import("./airport/packing-probe").then((mod) => mod.PackProbe));
+export const BinProbe = dynamic(() => import("./airport/packing-probe").then((mod) => mod.BinProbe));
+export const QueueProbe = dynamic(() => import("./airport/queue-probe").then((mod) => mod.QueueProbe));
+export const PoissonProbe = dynamic(() => import("./airport/queue-probe").then((mod) => mod.PoissonProbe));
+export const BusyProbe = dynamic(() => import("./airport/queue-probe").then((mod) => mod.BusyProbe));
+export const GrowthProbe = dynamic(() => import("./airport/economy-probe").then((mod) => mod.GrowthProbe));
+export const EconomyProbe = dynamic(() => import("./airport/economy-probe").then((mod) => mod.EconomyProbe));
+export const PayProbe = dynamic(() => import("./airport/economy-probe").then((mod) => mod.PayProbe));
+export const JudgeProbe = dynamic(() => import("./airport/rule-probe").then((mod) => mod.JudgeProbe));
+export const BandProbe = dynamic(() => import("./airport/rule-probe").then((mod) => mod.BandProbe));

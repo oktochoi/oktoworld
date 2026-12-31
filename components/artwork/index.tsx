@@ -53,6 +53,125 @@ function monitors() {
   );
 }
 
+/** 스캐너에 비친 여행 가방. 색이 재질을 말해 준다. */
+function airport() {
+  return (
+    <>
+      <rect width="400" height="300" fill="#DDF1F0" />
+      <path d="M0 252H400V300H0z" fill="#1D3B4A" />
+      {[-10, 50, 110, 170, 230, 290, 350].map((x) => <path key={x} d={`M${x + 24} 252L${x} 300`} stroke="#3F6B7C" strokeWidth="6" />)}
+      <path d="M162 62V38Q162 28 172 28H228Q238 28 238 38V62" fill="none" stroke="#55808C" strokeWidth="11" />
+      <rect x="58" y="62" width="284" height="178" rx="26" fill="#BFDCDD" stroke="#55808C" strokeWidth="9" />
+      <circle cx="104" cy="248" r="13" fill="#1D3B4A" />
+      <circle cx="296" cy="248" r="13" fill="#1D3B4A" />
+      <g style={{ mixBlendMode: "multiply" }}>
+        <rect x="80" y="126" width="124" height="88" rx="9" fill="#6FA5EE" />
+        <rect x="92" y="137" width="100" height="58" rx="4" fill="#4377D6" />
+        <path d="M150 92C196 154 262 160 304 108C296 190 196 206 142 114z" fill="#F3A550" />
+        <path d="M250 206C224 206 224 170 250 170C246 144 288 142 288 168L306 174 290 184C290 200 276 206 250 206z" fill="#A77BE8" />
+        <path d="M84 88H132" stroke="#7CC48C" strokeWidth="17" strokeLinecap="round" />
+      </g>
+      <circle cx="272" cy="165" r="5" fill="#2B1C55" />
+      <path d="M226 132H214V216H238M296 216H320V132H308" fill="none" stroke="#E4572E" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+}
+
+/** 세 장의 색이 겹치는 곳. */
+function overlap() {
+  return (
+    <>
+      <rect width="400" height="300" fill={color.paper} />
+      <g style={{ mixBlendMode: "multiply" }}>
+        <circle cx="150" cy="118" r="78" fill="#F5A04E" style={{ mixBlendMode: "multiply" }} />
+        <circle cx="250" cy="118" r="78" fill="#7EA8F7" style={{ mixBlendMode: "multiply" }} />
+        <circle cx="200" cy="186" r="78" fill="#D7F264" style={{ mixBlendMode: "multiply" }} />
+      </g>
+      <circle cx="200" cy="142" r="13" fill="none" stroke={color.ink} strokeWidth="6" />
+    </>
+  );
+}
+
+/** 네모로 꽉 채운 가방. 마지막 하나가 들어갈 자리를 찾는다. */
+function suitcase() {
+  const box = (x: number, y: number, w: number, h: number, fill: string) => <rect key={`${x}${y}`} x={x} y={y} width={w} height={h} rx="7" fill={fill} stroke={color.ink} strokeWidth="6" />;
+  return (
+    <>
+      <rect width="400" height="300" fill={color.apricot} />
+      <path d="M124 60V44Q124 34 134 34H182Q192 34 192 44V60" fill="none" stroke={color.ink} strokeWidth="10" />
+      <rect x="40" y="60" width="236" height="184" rx="18" fill={color.paper} stroke={color.ink} strokeWidth="8" />
+      {box(54, 74, 92, 74, color.blue)}
+      {box(152, 74, 110, 40, color.lime)}
+      {box(54, 154, 60, 76, color.lilac)}
+      {box(120, 154, 142, 34, color.apricot)}
+      {box(152, 120, 48, 28, color.ink)}
+      <rect x="120" y="194" width="142" height="36" rx="7" fill="none" stroke={color.ink} strokeWidth="5" strokeDasharray="10 9" />
+      <g transform="rotate(-16 336 128)">{box(300, 76, 38, 116, color.blue)}</g>
+      <path d="M318 220Q306 244 286 226" fill="none" stroke={color.ink} strokeWidth="7" strokeLinecap="round" />
+    </>
+  );
+}
+
+/** 창구 셋과 그 앞의 구불구불한 한 줄. */
+function waiting() {
+  const people = [[92, 218], [142, 218], [192, 218], [242, 218], [292, 218], [322, 172], [276, 158], [226, 158], [176, 158]];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.blue} />
+      {[84, 172, 260].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y="58" width="60" height="46" rx="9" fill={i === 1 ? color.lime : color.paper} />
+          <path d={`M${x + 14} 81H${x + 46}`} stroke={color.ink} strokeWidth="7" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d="M60 250H340Q366 250 366 220V156Q366 126 336 126H140" fill="none" stroke={color.paper} strokeOpacity="0.4" strokeWidth="6" strokeLinecap="round" />
+      {people.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="18" fill={i === 8 ? color.lime : i % 3 === 1 ? color.apricot : color.paper} stroke={color.ink} strokeWidth="5" />)}
+    </>
+  );
+}
+
+/** 계단처럼 오르는 월급과 그 위를 지나는 물가. */
+function coins() {
+  const piles = [1, 2, 3, 5, 7];
+  return (
+    <>
+      <rect width="400" height="300" fill={color.lime} />
+      {piles.map((n, i) => (
+        <g key={n}>
+          {Array.from({ length: n }, (_, k) => <rect key={k} x={58 + i * 60} y={226 - k * 22} width="50" height="19" rx="9.5" fill={i === 4 ? color.blue : color.paper} stroke={color.ink} strokeWidth="5" />)}
+        </g>
+      ))}
+      <path d="M62 192C170 184 260 152 334 58" fill="none" stroke={color.ink} strokeWidth="8" strokeLinecap="round" strokeDasharray="1 17" />
+      <path d="M40 251H360" stroke={color.ink} strokeWidth="7" strokeLinecap="round" />
+    </>
+  );
+}
+
+/** 게시판에 붙은 규칙들. 겹친 것 가운데 하나가 이긴다. */
+function ruleboard() {
+  const line = (y: number, tone: string, w: number) => (
+    <g key={y}>
+      <rect x="78" y={y} width="244" height="34" rx="9" fill={color.paper} />
+      <circle cx="98" cy={y + 17} r="8" fill={tone} />
+      <path d={`M120 ${y + 17}H${120 + w}`} stroke={color.ink} strokeWidth="8" strokeLinecap="round" />
+    </g>
+  );
+  return (
+    <>
+      <rect width="400" height="300" fill={color.ink} />
+      <rect x="54" y="52" width="292" height="196" rx="20" fill="#3B3F58" />
+      {line(74, color.apricot, 118)}
+      {line(118, color.apricot, 82)}
+      {line(206, color.apricot, 100)}
+      <g transform="rotate(-4 200 176)">
+        <rect x="66" y="152" width="272" height="46" rx="11" fill={color.lime} stroke={color.ink} strokeWidth="6" />
+        <path d="M86 175L96 185 114 163" fill="none" stroke={color.ink} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M134 175H286" stroke={color.ink} strokeWidth="9" strokeLinecap="round" />
+      </g>
+    </>
+  );
+}
+
 /** 몸을 기울여 붉은 빛 사이를 빠져나가는 요원. LASER ESCAPE. */
 function laserescape() {
   const beam = (x1: number, y1: number, x2: number, y2: number, tone = "#FF2548") => (
@@ -1362,6 +1481,12 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   tube,
   residue,
   hearing,
+  airport,
+  overlap,
+  suitcase,
+  waiting,
+  coins,
+  ruleboard,
   laserescape,
   nemesis,
   transition,
@@ -1425,6 +1550,12 @@ export const artworkTone: Record<ArtworkId, string> = {
   tube: "on-dark bg-[#0B1512] text-paper",
   residue: "bg-apricot text-ink",
   hearing: "on-dark bg-[#1E2132] text-paper",
+  airport: "bg-[#DDF1F0] text-ink",
+  overlap: "bg-paper text-ink",
+  suitcase: "bg-apricot text-ink",
+  waiting: "on-dark bg-blue text-paper",
+  coins: "bg-lime text-ink",
+  ruleboard: onInk,
   laserescape: "on-dark bg-[#0A1020] text-paper",
   nemesis: "on-dark bg-[#0B0F1E] text-paper",
   transition: onLilac,
