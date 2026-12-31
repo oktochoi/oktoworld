@@ -464,7 +464,7 @@ export function InkHero() {
   const corner = (
     <>
       {phase === "run" && <Dot label="잠시 멈추기" onClick={() => session.current?.pause()}><Pause aria-hidden="true" /></Dot>}
-      <div className={cn(chip, "flex items-center shadow-[0_2px_0_#263553] [&_button:hover]:bg-[#263553]/10 [&_button]:h-10 [&_button]:w-10")}>
+      <div className={cn(chip, "flex items-center shadow-[0_2px_0_#263553] [&_button:hover]:bg-[#263553]/10 [&_button]:size-11")}>
         <SoundToggle muted={settings.muted} onChange={(muted) => change({ muted })} />
       </div>
       <Dot label="전체 화면" active={full} onClick={toggleFull}>{full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}</Dot>

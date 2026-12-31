@@ -22,7 +22,8 @@ export function Sheet({ title, onBack, children, aside, className }: { title: st
         <h2 className="text-lg font-black">{title}</h2>
         <div className="ml-auto pr-2">{aside}</div>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">{children}</div>
+      {/* 누를 것이 없는 쪽도 글쇠로 넘길 수 있어야 한다. */}
+      <div role="group" aria-label={`${title} 내용`} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2946E8]">{children}</div>
     </section>
   );
 }
@@ -70,7 +71,7 @@ function Isle({ isle, saved, next, onPick }: { isle: (typeof ISLES)[number]; sav
               disabled={!open}
               onClick={() => onPick(id)}
               title={level.name}
-              aria-label={`${id} ${level.name}${open ? `, 별 ${count(stars)}개` : ", 잠김"}`}
+              aria-label={`${id.replace("D", "꿈")} ${level.name}${open ? `, 별 ${count(stars)}개` : ", 잠김"}`}
               className={cn(
                 "absolute flex size-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-[#263553] text-[15px] font-black shadow-[0_3px_0_#263553] transition-transform active:translate-y-[calc(-50%+2px)]",
                 boss && "size-[52px]",
@@ -187,7 +188,7 @@ export function DressPage({ saved, onSave, onBuy, onBack }: { saved: Saved; onSa
         </p>
       </div>
       <div role="group" aria-label="꾸밀 곳" className="my-3 flex flex-wrap gap-1.5">
-        {TABS.map(([id, name]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setNote(""); }} className={cn("min-h-10 rounded-[12px] px-3 text-sm font-bold", tab === id ? "bg-[#263553] text-white" : "bg-[#263553]/[0.08]")}>{name}</button>)}
+        {TABS.map(([id, name]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setNote(""); }} className={cn("min-h-11 min-w-11 rounded-[12px] px-3 text-sm font-bold", tab === id ? "bg-[#263553] text-white" : "bg-[#263553]/[0.08]")}>{name}</button>)}
       </div>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {goods.map((g) => {
@@ -346,10 +347,10 @@ export function Palette({ made, tool, picked, wide, onTool, onGround, onFlip, on
       <div role="group" aria-label="놓을 것" className={cn("gap-1.5", wide ? "grid grid-cols-2" : "flex overflow-x-auto pb-1")}>
         {PARTS.map((p) => {
           const n = made.parts.filter((k) => k.id === p.id).length;
-          return <button key={p.id} type="button" aria-pressed={tool === p.id} onClick={() => onTool(p.id)} className={cn("min-h-10 shrink-0 whitespace-nowrap rounded-[11px] px-2.5 text-sm font-bold tabular-nums", tool === p.id ? "bg-[#263553] text-white" : "bg-[#263553]/[0.08]")}>{p.name} <span className={cn("text-[12px]", tool === p.id ? "text-[#D5DCEF]" : "text-[#4E5974]")}>{n}/{p.most}</span></button>;
+          return <button key={p.id} type="button" aria-pressed={tool === p.id} onClick={() => onTool(p.id)} className={cn("min-h-11 shrink-0 whitespace-nowrap rounded-[11px] px-2.5 text-sm font-bold tabular-nums", tool === p.id ? "bg-[#263553] text-white" : "bg-[#263553]/[0.08]")}>{p.name} <span className={cn("text-[12px]", tool === p.id ? "text-[#D5DCEF]" : "text-[#4E5974]")}>{n}/{p.most}</span></button>;
         })}
       </div>
-      <div className="mt-1.5 flex flex-wrap gap-1.5 text-sm font-bold [&>button]:min-h-10 [&>button]:rounded-[11px] [&>button]:border-2 [&>button]:border-[#263553]/25 [&>button]:px-2.5">
+      <div className="mt-1.5 flex flex-wrap gap-1.5 text-sm font-bold [&>button]:min-h-11 [&>button]:rounded-[11px] [&>button]:border-2 [&>button]:border-[#263553]/25 [&>button]:px-2.5">
         <button type="button" onClick={onGround}>땅: {GROUNDS[made.ground].name}</button>
         {part && (part.id === "rock" || part.id === "wind") && <button type="button" onClick={onFlip}>방향 {part.left ? "왼쪽" : "오른쪽"}</button>}
         {part && part.id !== "octo" && <button type="button" onClick={onDelete}>빼기</button>}
