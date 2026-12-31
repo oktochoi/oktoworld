@@ -6,17 +6,21 @@ import {
   CompanionBanner,
   FeaturedBanner,
 } from "@/components/content/featured-banner";
+import { RecentLinks } from "@/components/content/recent-links";
 import { SearchBar } from "@/components/content/search-bar";
 import { SectionHeader } from "@/components/content/section-header";
 import { Container } from "@/components/layout/container";
 import {
   categoryLabel,
   categoryPath,
+  contentKey,
+  contentPath,
   searchPath,
 } from "@/lib/catalog/categories";
 import {
   getActiveCategories,
   getHomeLayout,
+  getPublishedEntries,
   getTopics,
 } from "@/lib/catalog/queries";
 import { site } from "@/lib/site";
@@ -26,11 +30,15 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [layout, categories, topics] = await Promise.all([
+  const [layout, categories, topics, published] = await Promise.all([
     getHomeLayout(),
     getActiveCategories(),
     getTopics(),
+    getPublishedEntries(),
   ]);
+  const playable = published
+    .filter(({ category }) => category !== "articles")
+    .map((entry) => ({ key: contentKey(entry), href: contentPath(entry), title: entry.title }));
 
   return (
     <Container className="pt-5 md:pt-7">
@@ -76,23 +84,25 @@ export default async function HomePage() {
 
       <div className="mt-4 grid gap-x-6 gap-y-1 md:grid-cols-[minmax(0,360px)_1fr] md:items-center">
         <SearchBar />
-        {topics.length > 0 && (
-          <ul aria-label="주제로 찾기" className="flex flex-wrap gap-x-5">
-            {topics.map((topic) => (
-              <li key={topic}>
-                <Link
-                  href={searchPath(topic)}
-                  className="flex min-h-11 items-center text-[15px] text-muted-foreground underline-offset-4 hover:text-blue hover:underline"
-                >
-                  <span aria-hidden="true" className="mr-0.5 text-blue">
-                    #
-                  </span>
-                  {topic}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <RecentLinks entries={playable}>
+          {topics.length > 0 && (
+            <ul aria-label="주제로 찾기" className="flex flex-wrap gap-x-5">
+              {topics.map((topic) => (
+                <li key={topic}>
+                  <Link
+                    href={searchPath(topic)}
+                    className="flex min-h-11 items-center text-[15px] text-muted-foreground underline-offset-4 hover:text-blue hover:underline"
+                  >
+                    <span aria-hidden="true" className="mr-0.5 text-blue">
+                      #
+                    </span>
+                    {topic}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </RecentLinks>
       </div>
 
       <HomeSection id="all" title={

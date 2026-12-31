@@ -95,7 +95,7 @@ export default async function ContentPage({ params }: Props) {
           </div>
         ) : (
           <div className="mt-3">
-            <GameShell>
+            <GameShell id={contentKey(entry)}>
               <Runtime contentKey={contentKey(entry)} />
             </GameShell>
             <Connections from={entry} to={pairs} className="mt-4" />

@@ -3,6 +3,7 @@
 import { ArrowLeft, Maximize, Minimize } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
+import { noteRecent } from "@/lib/recent";
 import { IconButton } from "./controls";
 
 interface Shell {
@@ -20,7 +21,7 @@ const Context = createContext<Shell | null>(null);
  * 모든 체험을 감싸는 틀. 생김새는 건드리지 않고 화면의 크기와 나가는 길만 맡는다.
  * 놀이를 시작하면 사이트의 헤더와 설명을 덮고 화면을 꽉 채운다. 주소는 그대로다.
  */
-export function GameShell({ children }: { children: React.ReactNode }) {
+export function GameShell({ id, children }: { /** 콘텐츠 키. 실제로 시작한 것만 최근 목록에 남긴다. */ id?: string; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [immersed, setImmersed] = useState(false);
   const onLeave = useRef<(() => void) | null>(null);
@@ -31,6 +32,9 @@ export function GameShell({ children }: { children: React.ReactNode }) {
     setImmersed(false);
   }, []);
 
+  useEffect(() => {
+    if (immersed && id) noteRecent(id);
+  }, [immersed, id]);
   // 설명 옆의 단추가 부른다.
   useEffect(() => {
     window.addEventListener(OPEN, enter);

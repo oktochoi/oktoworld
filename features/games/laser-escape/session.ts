@@ -98,6 +98,8 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
   let frame = 0;
   let last = 0;
   let slowFrames = 0;
+  /** 맞거나 아슬아슬하게 피한 순간 레이저만 아주 잠깐 멈춘다. 몸은 그대로 따라온다. */
+  let freeze = 0;
   let hudAt = 0;
   let disposed = false;
   let demo = 0;
@@ -319,6 +321,9 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
     scene.consume(list, game);
     sound.hear(list, game);
     for (const e of list) {
+      if (e.type === "hit" || e.type === "blocked") freeze = 0.08;
+      else if (e.type === "dodge" && e.grade === "near") freeze = Math.max(freeze, 0.035);
+      else if (e.type === "bossHit") freeze = Math.max(freeze, 0.06);
       if (e.type === "banner" && !training) events.onBanner(e.title, e.note);
       else if (e.type === "bossIn") events.onBanner(e.boss.spec.name, e.boss.spec.line);
       else if (e.type === "rage") events.onBanner("분노", "더 빨라져요");
@@ -405,7 +410,9 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
       }
     }
     if (phase === "play" && game) {
-      game.update(real);
+      const held = Math.min(freeze, real);
+      freeze -= held;
+      game.update(real - held);
       map.push(now, game.time);
     }
     if (!options.keys && (phase === "play" || phase === "setup")) {
