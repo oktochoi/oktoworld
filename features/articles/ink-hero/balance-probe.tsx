@@ -74,7 +74,7 @@ export function BalanceProbe() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Choice label="발의 재질" value={foot} onChange={(v) => { reset(); setFoot(v); }} options={[["normal", "먹으로 된 발"], ["steel", "강철로 된 발"]]} />
-        <Action onClick={pose ? reset : go}>{pose ? "되돌리기" : "놓아 보기"}</Action>
+        <span className="ml-auto"><Action onClick={pose ? reset : go}>{pose ? "되돌리기" : "놓아 보기"}</Action></span>
       </div>
       <p role="status" className="mt-3 text-[15px] tabular-nums">무게중심의 높이는 {center.y.toFixed(2)}m, 계산한 한계는 {limit.toFixed(1)}°예요. {slope < limit ? "점선이 발 안쪽에 떨어져 서 있을 수 있어요." : "점선이 발 밖에 떨어져 넘어져요."}</p>
     </Lab>

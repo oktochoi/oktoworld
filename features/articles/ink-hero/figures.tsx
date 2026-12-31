@@ -77,7 +77,7 @@ export function EpsilonFigure() {
         <polyline points={line(data.epsilon)} fill="none" stroke={ORANGE} strokeWidth="3" />
         {data.epsilon.map((p) => <circle key={p.e} cx={X(p.e)} cy={Y(p.points)} r="4" fill={ORANGE} />)}
         <text x={X(0.0062)} y={Y(3200)} fontSize="13" fontWeight="700" fill="#A8431A">떨림이 있는 선</text>
-        <text x={X(0.0011)} y={Y(52)} fontSize="13" fontWeight="700" fill={BLUE}>떨림이 없는 선</text>
+        <text x={X(0.0011)} y={Y(22)} fontSize="13" fontWeight="700" fill={BLUE}>떨림이 없는 선</text>
         <text x={w - 8} y={h - 2} textAnchor="end" fontSize="12" fill={INK}>허용값 ε</text>
       </svg>
     </Frame>

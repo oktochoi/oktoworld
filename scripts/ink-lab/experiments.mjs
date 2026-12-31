@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { Box, Circle, World } from "../../engines/ink/planck.ts";
 import { make, play } from "../../engines/ink/generate.ts";
-import { dist, massOf, pathLength, resample, segmentDistance, simplify, smooth } from "../../engines/ink/geometry.ts";
+import { addMass, dist, massOf, pathLength, resample, segmentDistance, simplify, smooth } from "../../engines/ink/geometry.ts";
 import { DREAMS, LEVELS } from "../../engines/ink/levels.ts";
 import { INKS, THICK } from "../../engines/ink/materials.ts";
 import { decode } from "../../engines/ink/replay.ts";
@@ -157,6 +157,35 @@ console.error('3. 무게중심');
     }
     return { half, high, base: ink, top, center: round(cy + THICK / 2), theory: round((theory * 180) / Math.PI, 1), measured: round((lo * 180) / Math.PI, 1) };
   };
+  // 발끝을 축으로 휙 돌려 놓고, 넘어가는 가장 작은 빠르기를 찾아 들어 올릴 에너지와 견준다.
+  const topple = (base, top, half = 1, high = 2) => {
+    const parts = [{ ink: base, points: [[-half, THICK / 2], [half, THICK / 2]] }, { ink: top, points: [[0, THICK / 2], [0, high + THICK / 2]] }];
+    const list = parts.map((s) => massOf(s.points, THICK, INKS[s.ink].density));
+    const all = addMass(list);
+    const pivot = all.inertia + all.mass * (half ** 2 + all.y ** 2);
+    const energy = all.mass * 10 * (Math.hypot(half, all.y) - all.y);
+    const falls = (spin) => {
+      const world = new World({ gravity: { x: 0, y: -10 } });
+      world.createBody().createFixture({ shape: new Box(60, 1, { x: 0, y: -1 }), friction: 10 });
+      const body = world.createBody({ type: "dynamic", position: { x: 0, y: all.y } });
+      body.createFixture({ shape: new Box(half, THICK / 2, { x: 0, y: THICK / 2 - all.y }), density: 1, friction: 10 });
+      body.createFixture({ shape: new Box(THICK / 2, high / 2, { x: 0, y: high / 2 + THICK / 2 - all.y }), density: 1, friction: 10 });
+      body.setMassData({ mass: all.mass, center: { x: 0, y: 0 }, I: all.inertia });
+      // 오른쪽 발끝을 축으로 시계 방향
+      body.setAngularVelocity(-spin);
+      body.setLinearVelocity({ x: spin * all.y, y: spin * half });
+      for (let i = 0; i < 600; i++) world.step(STEP, 10, 4);
+      return Math.abs(body.getAngle()) > 0.8;
+    };
+    let [lo, hi] = [0, 20];
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      if (falls(mid)) hi = mid;
+      else lo = mid;
+    }
+    return { base, top, mass: round(all.mass, 2), energy: round(energy, 2), measured: round((pivot * hi * hi) / 2, 2), spin: round(hi, 2) };
+  };
+  out.topple = [topple("normal", "normal"), topple("normal", "steel"), topple("steel", "normal")];
   out.tip = [slope(1, 1), slope(1, 2), slope(1, 3), slope(0.5, 2), slope(1.5, 2), slope(1, 2, "steel", "normal"), slope(1, 2, "normal", "steel")];
 }
 
@@ -265,6 +294,17 @@ const all = [...LEVELS, ...DREAMS];
   out.loose = [30, 60, 90, 120, 144].map((hz) => ({ hz, lost: all.map((l) => loose(l, hz)).filter(Boolean) }));
   // 화면의 점에 맞춰 반올림된 좌표
   out.pixels = [24, 34, 39, 60, 69, 110].map((px) => ({ px, won: all.filter((l) => play(l, best(l).map((s) => ({ ...s, points: refine(s.points.map(([x, y]) => [Math.round(x * px) / px, Math.round(y * px) / px])).line }))).status === "won").length, ink: round(Math.max(...all.map((l) => Math.abs(1 - best(l).reduce((a, s) => a + pathLength(s.points.map(([x, y]) => [Math.round(x * px) / px, Math.round(y * px) / px])), 0) / best(l).reduce((a, s) => a + pathLength(s.points), 0)))) * 100, 2) }));
+  // 저장된 풀이를 떨리는 손으로 다시 긋고 허용값만 바꿔 물체로 만든다.
+  out.coarse = [0.005, 0.02, 0.05, 0.1, 0.2, 0.4].map((e) => {
+    const shaky = createRandom(17);
+    let [points, strokes] = [0, 0];
+    const lost = all.filter((l) => {
+      const redrawn = best(l).map((s) => ({ ...s, points: refine(resample(s.points, 0.013).map(([x, y]) => [x + (shaky() - 0.5) * 0.008, y + (shaky() - 0.5) * 0.008]), { epsilon: e }).line }));
+      for (const s of redrawn) [points, strokes] = [points + s.points.length, strokes + 1];
+      return play(l, redrawn).status !== "won";
+    }).map((l) => l.id);
+    return { e, points: round(points / strokes, 1), won: all.length - lost.length, lost };
+  });
   out.error = [0.02, 0.05, 0.1, 0.2, 0.4].map((e) => {
     const rates = all.map((l) => {
       let [won, legal] = [0, 0];

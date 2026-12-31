@@ -6,12 +6,12 @@
    "near": 100,
    "even": 159,
    "line": 28,
-   "penMs": 0.0187,
-   "resampleMs": 0.0115,
-   "smoothMs": 0.0017,
-   "simplifyMs": 0.03,
-   "refineMs": 0.023,
-   "bodyMs": 0.1184,
+   "penMs": 0.0174,
+   "resampleMs": 0.0106,
+   "smoothMs": 0.0022,
+   "simplifyMs": 0.0278,
+   "refineMs": 0.0219,
+   "bodyMs": 0.1124,
    "rawLength": 11.043,
    "length": 10.986,
    "far": 0.0253
@@ -21,12 +21,12 @@
    "near": 632,
    "even": 162,
    "line": 24,
-   "penMs": 0.0417,
-   "resampleMs": 0.0062,
-   "smoothMs": 0.0113,
-   "simplifyMs": 0.007,
-   "refineMs": 0.0255,
-   "bodyMs": 0.0585,
+   "penMs": 0.0315,
+   "resampleMs": 0.0083,
+   "smoothMs": 0.0025,
+   "simplifyMs": 0.009,
+   "refineMs": 0.0162,
+   "bodyMs": 0.0477,
    "rawLength": 11.708,
    "length": 10.993,
    "far": 0.0254
@@ -36,12 +36,12 @@
    "near": 843,
    "even": 165,
    "line": 25,
-   "penMs": 0.1018,
-   "resampleMs": 0.0104,
-   "smoothMs": 0.0111,
-   "simplifyMs": 0.008,
-   "refineMs": 0.021,
-   "bodyMs": 0.0796,
+   "penMs": 0.0933,
+   "resampleMs": 0.0093,
+   "smoothMs": 0.0018,
+   "simplifyMs": 0.0092,
+   "refineMs": 0.023,
+   "bodyMs": 0.0564,
    "rawLength": 43.309,
    "length": 10.987,
    "far": 0.0275
@@ -112,27 +112,27 @@
  "pieces": [
   {
    "pieces": 10,
-   "stepMs": 0.088,
-   "p95": 0.256,
-   "buildMs": 0.0977
+   "stepMs": 0.087,
+   "p95": 0.28,
+   "buildMs": 0.099
   },
   {
    "pieces": 30,
-   "stepMs": 0.169,
-   "p95": 0.289,
-   "buildMs": 0.2362
+   "stepMs": 0.164,
+   "p95": 0.302,
+   "buildMs": 0.2155
   },
   {
    "pieces": 100,
-   "stepMs": 0.501,
-   "p95": 1.079,
-   "buildMs": 0.5236
+   "stepMs": 0.534,
+   "p95": 1.083,
+   "buildMs": 0.4698
   },
   {
    "pieces": 300,
-   "stepMs": 5.946,
-   "p95": 25.089,
-   "buildMs": 3.2243
+   "stepMs": 6.076,
+   "p95": 22.239,
+   "buildMs": 3.2242
   }
  ],
  "epsilon": [
@@ -242,35 +242,35 @@
  "rdpTime": [
   {
    "n": 100,
-   "hand": 0.014
+   "hand": 0.014500000000000002
   },
   {
    "n": 1000,
-   "hand": 0.10840000000000001
+   "hand": 0.1063
   },
   {
    "n": 10000,
-   "hand": 0.4749
+   "hand": 0.4397
   },
   {
    "n": 100000,
-   "hand": 4.650899999999999
+   "hand": 4.859999999999999
   }
  ],
  "rdpWorst": [
   {
    "n": 100,
-   "ms": 0.0413,
+   "ms": 0.042,
    "points": 100
   },
   {
    "n": 1000,
-   "ms": 3.0052,
+   "ms": 2.9984,
    "points": 1000
   },
   {
    "n": 10000,
-   "ms": 295.6437,
+   "ms": 296.3419,
    "points": 10000
   }
  ],
@@ -299,6 +299,32 @@
    "shake": 0.02,
    "straight": 342,
    "smoothed": 29
+  }
+ ],
+ "topple": [
+  {
+   "base": "normal",
+   "top": "normal",
+   "mass": 0.72,
+   "energy": 4.11,
+   "measured": 4.34,
+   "spin": 2.5
+  },
+  {
+   "base": "normal",
+   "top": "steel",
+   "mass": 1.8,
+   "energy": 8.08,
+   "measured": 8.57,
+   "spin": 2.04
+  },
+  {
+   "base": "steel",
+   "top": "normal",
+   "mass": 1.8,
+   "energy": 13.52,
+   "measured": 14.28,
+   "spin": 3.17
   }
  ],
  "tip": [
@@ -565,7 +591,7 @@
  "verify": {
   "solutions": 46,
   "steps": 22435,
-  "ms": 331
+  "ms": 329
  },
  "same": {
   "runs": 100,
@@ -634,6 +660,51 @@
    "px": 110,
    "won": 18,
    "ink": 1.1
+  }
+ ],
+ "coarse": [
+  {
+   "e": 0.005,
+   "points": 12.4,
+   "won": 18,
+   "lost": []
+  },
+  {
+   "e": 0.02,
+   "points": 7.8,
+   "won": 18,
+   "lost": []
+  },
+  {
+   "e": 0.05,
+   "points": 5.4,
+   "won": 18,
+   "lost": []
+  },
+  {
+   "e": 0.1,
+   "points": 4.3,
+   "won": 18,
+   "lost": []
+  },
+  {
+   "e": 0.2,
+   "points": 3.5,
+   "won": 17,
+   "lost": [
+    "D3"
+   ]
+  },
+  {
+   "e": 0.4,
+   "points": 2.8,
+   "won": 14,
+   "lost": [
+    "06",
+    "09",
+    "11",
+    "D3"
+   ]
   }
  ],
  "error": [
@@ -757,7 +828,7 @@
  ],
  "make": {
   "n": 500,
-  "median": 6.2,
+  "median": 6.1,
   "p95": 18,
   "max": 39.3,
   "rejected": 32
@@ -767,27 +838,27 @@
    "bodies": 10,
    "contacts": 22,
    "median": 0.015,
-   "p95": 0.024,
+   "p95": 0.023,
    "max": 0.06
   },
   {
    "bodies": 100,
    "contacts": 392,
-   "median": 0.326,
-   "p95": 0.508,
-   "max": 3.19
+   "median": 0.312,
+   "p95": 0.462,
+   "max": 3.06
   },
   {
    "bodies": 200,
    "contacts": 861,
-   "median": 0.552,
-   "p95": 6.067,
-   "max": 15.02
+   "median": 0.542,
+   "p95": 5.918,
+   "max": 14.62
   }
  ],
  "heap": {
   "restarts": 500,
-  "before": 10.26,
-  "after": 10.14
+  "before": 10.33,
+  "after": 10.21
  }
 }

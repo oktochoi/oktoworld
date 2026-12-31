@@ -85,7 +85,7 @@ export function BodyProbe() {
       </Pad>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <Choice label="단계" value={view} onChange={(v) => { stop(); setView(v); }} options={[["hand", "손의 점"], ["even", "고른 간격"], ["line", "줄인 선"], ["body", "물체"]]} />
-        <Action onClick={now ? stop : drop} disabled={!ok}>{now ? "되돌리기" : "떨어뜨리기"}</Action>
+        <span className="ml-auto"><Action onClick={now ? stop : drop} disabled={!ok}>{now ? "되돌리기" : "떨어뜨리기"}</Action></span>
       </div>
       <div className="mt-1.5"><Choice label="보기 그림" value={"" as string} onChange={(k) => { stop(); setRaw(SHAPES[k]); }} options={[["hook", "ㄴ자"], ["arch", "둥근 지붕"], ["curl", "소용돌이"]]} /></div>
       <p role="status" className="mt-3 text-[15px] tabular-nums">
