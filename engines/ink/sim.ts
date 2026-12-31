@@ -51,7 +51,7 @@ export interface Piece {
 }
 export type Cause = "drop" | "hail" | "rock" | "thorn" | "sea" | "fell" | "flew" | "crush" | "bolt" | "late" | "broken";
 export interface Event {
-  k: "hit" | "bounce" | "splash" | "break" | "star" | "gem" | "ring" | "press" | "open" | "warn" | "bolt" | "hurt" | "win" | "lose" | "spawn" | "fire" | "ink" | "sink" | "tie";
+  k: "hit" | "bounce" | "splash" | "break" | "star" | "gem" | "ring" | "press" | "open" | "warn" | "bolt" | "hurt" | "win" | "lose" | "spawn" | "fire" | "ink" | "sink" | "tie" | "hop";
   x: number;
   y: number;
   /** 세기. */
@@ -70,6 +70,8 @@ export interface Octo {
   slope: number;
   moved: number;
   home: boolean;
+  /** 막혀서 나아가지 못한 걸음 수. */
+  stuck: number;
 }
 export interface Pickup {
   t: "star" | "gem";
@@ -143,11 +145,11 @@ export class Sim {
     const body = this.world.createBody({ type: "dynamic", position: { x, y }, fixedRotation: true, bullet: true, linearDamping: 0.05 });
     body.createFixture({ shape: new Circle(OCTO), density: 0.6 / (Math.PI * OCTO * OCTO), friction: walk ? 0.15 : 0.85, restitution: 0.12 });
     const thing = this.add("octo", body, { r: OCTO, sail: 0.8 });
-    this.octos.push({ thing, walk, sx: x, sy: y, ground: false, slope: 0, moved: 0, home: false });
+    this.octos.push({ thing, walk, sx: x, sy: y, ground: false, slope: 0, moved: 0, home: false, stuck: 0 });
   }
   round(kind: "rock" | "ball" | "hail" | "drop", x: number, y: number, r: number, vx = 0, vy = 0) {
     const body = this.world.createBody({ type: "dynamic", position: { x, y }, bullet: kind !== "drop", linearVelocity: { x: vx, y: vy } });
-    const density = { rock: 1.7, ball: 0.8, hail: 1.2, drop: 0.4 }[kind];
+    const density = { rock: 1.7, ball: 0.35, hail: 1.2, drop: 0.4 }[kind];
     body.createFixture({ shape: new Circle(r), density, friction: kind === "drop" ? 0 : 0.6, restitution: { rock: 0.12, ball: 0.35, hail: 0.3, drop: 0 }[kind], filterGroupIndex: kind === "drop" ? -1 : 0 });
     // 완벽한 원은 평지에서 끝없이 구른다. 돌이 까슬한 만큼 회전을 늦춘다.
     body.setAngularDamping(kind === "rock" ? 0.25 : 0.4);
@@ -566,7 +568,8 @@ export class Sim {
     if (at?.t.kind === "ink") {
       at.t.body.applyLinearImpulse({ x: 0, y: -0.5 }, { x, y: at.y }, true);
       const piece = at.t.strokes.find((s) => s.fixtures.includes(at.f));
-      if (piece?.ink === "glass") this.shatter(at.t, piece);
+      // 쇠는 버티고, 나머지는 타서 사라진다.
+      if (piece && piece.ink !== "steel") this.shatter(at.t, piece);
     }
   }
   private walk(o: Octo) {
@@ -599,6 +602,13 @@ export class Sim {
     const most = 0.6 * 8.5 * STEP;
     const push = Math.max(-most, Math.min(most, 0.6 * (o.walk * WALK - now) + 0.6 * 10 * (this.level.gravity ?? 1) * STEP * along.y));
     body.applyLinearImpulse({ x: along.x * push, y: along.y * push }, body.getPosition(), true);
+    // 낮은 턱에 걸리면 폴짝 뛰어넘는다.
+    o.stuck = now * o.walk < 0.25 ? o.stuck + 1 : 0;
+    if (o.stuck > 40) {
+      o.stuck = -40;
+      body.applyLinearImpulse({ x: o.walk * 0.35, y: 0.6 * 3 }, body.getPosition(), true);
+      this.say("hop", body.getPosition().x, body.getPosition().y, 1, "octo");
+    }
   }
   private settle(time: number) {
     const { level } = this;
