@@ -1,0 +1,61 @@
+{
+ "planck": {
+  "through": 0,
+  "drift": 0,
+  "stepMedianMs": 0.372,
+  "stepP95Ms": 0.979,
+  "lowest": 0.57
+ },
+ "planck + bullet": {
+  "through": 0,
+  "drift": 0,
+  "stepMedianMs": 0.352,
+  "stepP95Ms": 0.927,
+  "lowest": 0.57
+ },
+ "matter": {
+  "through": 69,
+  "drift": 0.27683,
+  "stepMedianMs": 0.2,
+  "stepP95Ms": 0.335,
+  "lowest": 0.67
+ },
+ "rapier": {
+  "through": 0,
+  "drift": 0,
+  "stepMedianMs": 0.165,
+  "stepP95Ms": 0.246,
+  "lowest": 0.55
+ },
+ "rapier + ccd": {
+  "through": 0,
+  "drift": 0,
+  "stepMedianMs": 0.153,
+  "stepP95Ms": 0.229,
+  "lowest": 0.55
+ },
+ "size": {
+  "planck": {
+   "min": 297211,
+   "gzip": 55235
+  },
+  "matter": {
+   "min": 83476,
+   "gzip": 25919
+  },
+  "rapier": {
+   "rapier.mjs": {
+    "min": 3409863,
+    "gzip": 1290873
+   },
+   "rapier_wasm2d.js": {
+    "min": 302815,
+    "gzip": 31549
+   },
+   "rapier_wasm2d_bg.wasm": {
+    "min": 2404467,
+    "gzip": 908194
+   }
+  }
+ }
+}
