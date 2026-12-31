@@ -38,27 +38,26 @@ export function Menu({ saved, settings, change, onStart, live }: { saved: Saved;
       {/* 3D를 아직 열지 않았을 때는 이 게임에서 찍은 장면을 깐다. */}
       {!live && <div aria-hidden="true" className="absolute inset-0 bg-[url(/games/dont-scream.webp)] bg-cover bg-[62%_center]" />}
       <div className="absolute inset-0 min-h-full bg-gradient-to-r from-[#050708]/95 via-[#050708]/75 to-[#050708]/25" />
-      <div className="relative grid min-h-full content-center gap-4 p-4 sm:p-6 md:grid-cols-[minmax(0,310px)_minmax(0,350px)] md:gap-6 lg:px-10">
+      <div className="relative grid min-h-full content-center gap-3 p-4 sm:p-6 md:grid-cols-[minmax(0,310px)_minmax(0,350px)] md:gap-6 lg:px-10">
         <div>
           <p className="text-[clamp(34px,7vw,54px)] font-black leading-[0.95] tracking-[-0.03em] text-[#F3E8CC]">
             DON&rsquo;T
-            <br />
-            SCREAM
+            <br className="hidden sm:inline" /> SCREAM
           </p>
-          <p className="mb-3.5 mt-2 text-[15px] font-semibold text-[#C3CFC6]">당신의 소리가 녀석을 깨웁니다.</p>
-          <div role="radiogroup" aria-label="놀이 고르기" className="space-y-1">
+          <p className="mb-3 mt-2 text-[15px] font-semibold text-[#C3CFC6]">당신의 소리가 녀석을 깨웁니다.</p>
+          <div role="radiogroup" aria-label="놀이 고르기" className="grid grid-cols-2 gap-1 sm:grid-cols-1">
             {MODES.map(({ id, name, line, icon: Icon }) => (
-              <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)} className={cn("flex w-full items-center gap-3 rounded-control border px-3 py-2 text-left transition-colors", mode === id ? "border-[#F3E8CC]/70 bg-[#F3E8CC]/12" : "border-transparent hover:bg-white/8")}>
+              <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)} className={cn("flex w-full items-center gap-3 rounded-control border px-3 py-2 text-left transition-colors", mode === id ? "border-[#F3E8CC]/70 bg-[#F3E8CC]/12" : "border-white/10 hover:bg-white/8 sm:border-transparent")}>
                 <Icon aria-hidden="true" className={cn("size-5 shrink-0", mode === id ? "text-[#F1BE62]" : "text-[#8FA097]")} />
                 <span className="min-w-0">
                   <span className="block text-[15px] font-bold leading-tight">{name}</span>
-                  <span className="block text-[13px] leading-snug text-[#B3C0B7]">{line}</span>
+                  <span className="hidden text-[13px] leading-snug text-[#B3C0B7] sm:block">{line}</span>
                 </span>
               </button>
             ))}
           </div>
         </div>
-        <div className="space-y-3 self-end rounded-panel border border-white/10 bg-[#0A0F10]/85 p-3.5">
+        <div className="space-y-2.5 self-end rounded-panel border border-white/10 bg-[#0A0F10]/85 p-3.5">
           {mode === "party" ? (
             <>
               <Segments label="무엇을 참을까요" options={[{ id: "laugh", label: "웃음 참기" }, { id: "scream", label: "비명 참기" }]} value={party} onChange={setParty} />

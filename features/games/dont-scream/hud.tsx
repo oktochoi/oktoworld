@@ -123,7 +123,7 @@ export function focusText(f: Focus, g: Game): string {
   }
 }
 const TONE = { calm: "#AABBB0", warn: "#F1BE62", bad: "#F0705F" };
-export const zone = (v: number) => (v < 20 ? "조용함" : v < 40 ? "작은 소리" : v < 60 ? "말소리" : v < 80 ? "큰 소리" : "비명");
+export const zone = (v: number) => (v < 20 ? "조용함" : v < 40 ? "작은 소리" : v < 60 ? "말소리" : v < 80 ? "큰 소리" : "아주 큰 소리");
 
 const put = (node: HTMLElement | null, text: string) => {
   if (node && node.textContent !== text) node.textContent = text;

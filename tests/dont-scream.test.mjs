@@ -9,6 +9,8 @@ import { reachable, scatter } from "../engines/scream/items.ts";
 import { DEFAULT_PROFILE, GATE, Gauge, HOP, danger, measureLeak, peak, readVoice, rms, roomTrouble, summarize, toDb } from "../engines/scream/level.ts";
 import { DOORS, HIDES, ROOMS, SPOTS, W, facility } from "../engines/scream/map.ts";
 import { route, settle, walls } from "../engines/scream/nav.ts";
+import { LIVES, Vigil, rank, shuffler } from "../engines/scream/vigil.ts";
+import { better, parse } from "../features/games/dont-scream/records.ts";
 
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`);
 const RATE = 48000;
@@ -279,4 +281,50 @@ test("방의 이름과 자리가 어긋나지 않는다", () => {
   for (const s of SPOTS) assert.equal(ROOMS[facility.room[Math.floor(s.y) * W + Math.floor(s.x)]].id, s.room, s.id);
   assert.ok(settle(3, 2.4) >= 0);
   near(DT * 60, 1);
+});
+
+test("버티기: 짧게 튄 소리는 봐주고, 이어진 소리는 한 번만 센다", () => {
+  const v = new Vigil();
+  for (let i = 0; i < 6; i++) assert.equal(v.step(1 / 30, 90), false);
+  for (let i = 0; i < 60; i++) v.step(1 / 30, 0);
+  assert.equal(v.lives, LIVES);
+  let hits = 0;
+  for (let i = 0; i < 30; i++) hits += v.step(1 / 30, 90) ? 1 : 0;
+  assert.equal(hits, 1);
+  assert.equal(v.lives, LIVES - 1);
+});
+test("버티기: 장면을 넘길수록 선이 내려가고 바닥이 있다", () => {
+  const v = new Vigil();
+  const first = v.limit;
+  v.round = 5;
+  const later = v.limit;
+  v.round = 500;
+  assert.ok(first > later && later > v.limit && v.limit >= 24);
+});
+test("돌려 하기: 같은 점수는 같은 등수", () => {
+  const at = (name, round, time, peak) => ({ name, round, time, peak });
+  const got = rank([at("a", 2, 30, 40), at("b", 5, 80, 60), at("c", 2, 30, 40)]);
+  assert.equal(got[0].name, "b");
+  assert.deepEqual(got.map((p) => p.place), [1, 2, 2]);
+});
+test("장면은 한 바퀴를 다 돌기 전에 되풀이되지 않고 잇달아 나오지 않는다", () => {
+  let s = 7;
+  const next = shuffler(8, () => (s = (s * 16807) % 2147483647) / 2147483647);
+  const all = Array.from({ length: 80 }, () => next());
+  for (let i = 0; i < 80; i += 8) assert.equal(new Set(all.slice(i, i + 8)).size, 8);
+  for (let i = 1; i < 80; i++) assert.notEqual(all[i], all[i - 1]);
+});
+test("깨진 기록과 이상한 값은 버린다", () => {
+  assert.equal(parse("{").plays, 0);
+  assert.equal(parse(JSON.stringify({ version: 2, plays: 9 })).plays, 0);
+  const got = parse(JSON.stringify({ version: 1, plays: 3, best: { mic: { escape: { count: 2, time: 90 }, scream: { count: -4, time: 1 } } }, profile: { floor: -60, voice: -300 }, settings: { volume: 9, scare: 3, hard: "x" } }));
+  assert.equal(got.plays, 3);
+  assert.deepEqual(got.best.mic, { escape: { count: 2, time: 90 } });
+  assert.equal(got.profile, undefined);
+  assert.deepEqual(got.settings, { scare: 3 });
+});
+test("탈출은 같은 깊이면 빠른 쪽, 나머지는 오래 버틴 쪽이 앞선다", () => {
+  assert.ok(better("escape", { count: 1, time: 90 }, { count: 1, time: 120 }));
+  assert.ok(better("survive", { count: 3, time: 200 }, { count: 3, time: 120 }));
+  assert.ok(!better("scream", { count: 2, time: 500 }, { count: 3, time: 10 }));
 });

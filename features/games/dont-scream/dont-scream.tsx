@@ -94,7 +94,7 @@ export function DontScream() {
           if (n.progress) n.progress.style.transform = `scaleX(${Math.min(1, h.progress).toFixed(3)})`;
           if (n.crouchKey) n.crouchKey.dataset.on = String(!!session.current?.input.low);
         },
-        onSay: (text, more) => setSay({ text, note: more, at: performance.now() }),
+        onSay: (text, more) => setSay(text ? { text, note: more, at: performance.now() } : null),
         onNote: setNote,
         onBag: () => setBag((b) => (b ? null : (session.current?.game ?? null))),
         onResult: setResult,

@@ -497,6 +497,7 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, small: bo
       }
       case "caught":
         s.play("grab", { volume: 0.62 });
+        say("");
         grabYaw = Math.atan2(g.creature.x - g.player.x, -(g.creature.y - g.player.y));
         break;
       case "wake":
@@ -571,7 +572,7 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, small: bo
     { text: "녀석은 눈이 없어요", note: "마주치면 멈춰서 숨을 죽이세요. 지나갈 거예요", done: () => false },
   ];
   function teach(dt: number, g: Game) {
-    if (hint >= HINTS.length || (hintWait -= dt) > 0) return;
+    if (g.status !== "play" || g.player.hidden || hint >= HINTS.length || (hintWait -= dt) > 0) return;
     if (HINTS[hint].done(g)) {
       hint++;
       hintWait = 0.8;
@@ -610,7 +611,7 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, small: bo
     };
     if (held) {
       // 바로 앞에 얼굴을 들이민다.
-      const gap = 1.28 - Math.min(0.42, g.grab * 0.5);
+      const gap = 1.95 - Math.min(0.35, g.grab * 0.5);
       [pose.x, pose.y] = [p.x + Math.sin(grabYaw) * gap, p.y - Math.cos(grabYaw) * gap];
       pose.yaw = pose.ear = grabYaw + Math.PI;
       pose.open = Math.min(1, g.grab * 3);
