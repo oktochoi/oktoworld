@@ -112,7 +112,7 @@ export class Sim {
   private readonly later: (() => void)[] = [];
   private readonly clouds: { item: Get<"cloud">; at: number }[] = [];
   readonly winds: Get<"wind">[] = [];
-  private readonly bolts: Get<"bolt">[] = [];
+  readonly bolts: Get<"bolt">[] = [];
   readonly nests: Get<"nest">[] = [];
   readonly sea: number;
 
@@ -354,6 +354,17 @@ export class Sim {
   out(t: Thing, p: P): P {
     const q = t.body.getWorldPoint({ x: p[0], y: p[1] });
     return [q.x, q.y];
+  }
+  /** 획 하나를 지운다. 무한 모드에서 오래된 잉크가 마를 때 쓴다. */
+  erase(index: number) {
+    for (const t of this.things) {
+      const piece = t.kind === "ink" && t.strokes.find((s) => s.index === index && !s.broken);
+      if (piece) return this.shatter(t, piece);
+    }
+  }
+  /** 남은 획의 번호. */
+  alive() {
+    return this.things.flatMap((t) => t.strokes.filter((s) => !s.broken).map((s) => s.index)).sort((a, b) => a - b);
   }
   private shatter(t: Thing, piece: Piece) {
     if (piece.broken || t.dead) return;
