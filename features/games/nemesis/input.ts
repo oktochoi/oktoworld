@@ -18,6 +18,8 @@ export function createInput(canvas: HTMLElement, onStick: (side: Stick["side"], 
   /** 한 걸음보다 짧게 눌렀다 떼도 놓치지 않는다. */
   const tapped = { dash: false, skill: false, alt: false, special: false };
   const sticks: Partial<Record<Stick["side"], Stick & { id: number }>> = {};
+  /** 화면에 늘 보이는 조이스틱이 보낸 값. */
+  const pushed = { dx: 0, dy: 0 };
   const mouse = { x: 0, y: 0, left: false, right: false, seen: false };
 
   /** 왼손으로 단추를 누르면 움직이는 쪽이 오른쪽이 된다. */
@@ -103,6 +105,10 @@ export function createInput(canvas: HTMLElement, onStick: (side: Stick["side"], 
       held.delete(code);
       if (PRESS[code]) down[PRESS[code]] = false;
     },
+    push(dx: number, dy: number) {
+      pushed.dx = dx;
+      pushed.dy = dy;
+    },
     button(key: "dash" | "skill" | "alt" | "special", on: boolean) {
       if (on) tapped[key] = true;
       down[key] = on;
@@ -115,8 +121,8 @@ export function createInput(canvas: HTMLElement, onStick: (side: Stick["side"], 
         x += MOVE[code][0];
         y += MOVE[code][1];
       }
-      const s = sticks.move;
-      if (s && !x && !y) {
+      const s = sticks.move ?? pushed;
+      if (!x && !y) {
         const far = Math.hypot(s.dx, s.dy);
         if (far > 0.18) {
           const want = Math.min(1, 0.45 + far * 0.75) / far;
@@ -142,6 +148,7 @@ export function createInput(canvas: HTMLElement, onStick: (side: Stick["side"], 
       for (const key of ["dash", "skill", "alt", "special", "fire"] as const) down[key] = false;
       tapped.dash = tapped.special = tapped.skill = tapped.alt = false;
       mouse.left = mouse.right = false;
+      pushed.dx = pushed.dy = 0;
       for (const side of ["move", "aim"] as const) {
         delete sticks[side];
         onStick(side, null);

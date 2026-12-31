@@ -8,6 +8,7 @@ import { COMBO, DASH, LAST, RATE, multiplier, type ItemKind, type Mode } from "@
 import type { World } from "@/engines/echo/world";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, Range, Segments, TextButton } from "../controls";
+import { Joystick } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { MixRanges, createVoice, readMix } from "../voice";
 import { ITEM } from "./draw/things";
@@ -300,6 +301,7 @@ export function EchoGame() {
           <span className="absolute -left-12 -top-12 size-24 rounded-full border-2 border-white/40 bg-white/[0.07]" />
           <span className="absolute -left-6 -top-6 size-12 rounded-full bg-white/70" />
         </div>
+        {touch && (phase === "playing" || phase === "countdown") && <Joystick side={settings.hand === "right" ? "left" : "right"} tint="#CFFF70" onMove={(x, y) => session.current?.input.push(x, y)} />}
         {touch && mode !== "pure" && (phase === "playing" || phase === "countdown") && (
           <button
             type="button"

@@ -10,7 +10,7 @@ export interface Hands {
   swipe(direction: Direction): void;
 }
 
-const towards = (dx: number, dy: number): Direction => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? EAST : WEST) : dy > 0 ? SOUTH : NORTH);
+export const towards = (dx: number, dy: number): Direction => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? EAST : WEST) : dy > 0 ? SOUTH : NORTH);
 
 /**
  * 판 위의 손가락. 스와이프는 손을 떼지 않고 이어서 꺾을 수 있고,

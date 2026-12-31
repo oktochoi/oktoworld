@@ -9,6 +9,7 @@ import { E, SLOTS } from "@/engines/heist/state";
 import { ABILITIES, type Ability } from "@/engines/heist/tuning";
 import { cn } from "@/lib/utils";
 import { IconButton, TextButton } from "../controls";
+import { REACH, StickFace } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { createVoice } from "../voice";
 import { Menu, OptionsPanel, PerkPanel, PLATE, ResultPanel, TroublePanel, type Page } from "./panels";
@@ -431,11 +432,11 @@ function TouchPad({ session, ability, bind }: { session: React.RefObject<Session
   const home = useRef<{ x: number; y: number } | null>(null);
   const move = (e: React.PointerEvent) => {
     if (!home.current) return;
-    let [dx, dy] = [(e.clientX - home.current.x) / 48, (e.clientY - home.current.y) / 48];
+    let [dx, dy] = [(e.clientX - home.current.x) / REACH, (e.clientY - home.current.y) / REACH];
     const l = Math.hypot(dx, dy);
     if (l > 1) [dx, dy] = [dx / l, dy / l];
     session.current?.input.setStick(dx, dy);
-    if (knob.current) knob.current.style.transform = `translate(${dx * 38}px, ${dy * 38}px)`;
+    if (knob.current) knob.current.style.transform = `translate(${dx * REACH}px, ${dy * REACH}px)`;
   };
   const end = () => {
     home.current = null;
@@ -463,9 +464,7 @@ function TouchPad({ session, ability, bind }: { session: React.RefObject<Session
         onPointerUp={end}
         onPointerCancel={end}
       >
-        <span data-base className="absolute bottom-4 left-4 flex size-[112px] items-center justify-center rounded-full border border-white/25 bg-[#10182B]/50">
-          <span ref={knob} className="size-12 rounded-full bg-[#F3C66A]/90" />
-        </span>
+        <StickFace knob={knob} tint="#F3C66A" className="absolute bottom-4 left-4" />
       </div>
       <button type="button" aria-label="누르는 동안 되감기" className={cn(round, "absolute bottom-4 right-3 size-[78px] !border-[#61F5E3] text-[#61F5E3] active:!bg-[#61F5E3]")} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); session.current?.input.setBack(true); }} onPointerUp={() => session.current?.input.setBack(false)} onPointerCancel={() => session.current?.input.setBack(false)} onContextMenu={(e) => e.preventDefault()}><Undo2 aria-hidden="true" className="!size-8" /></button>
       <button type="button" aria-label="대시" className={cn(round, "absolute bottom-[86px] right-[86px] size-14")} onPointerDown={tap("dash")}><Wind aria-hidden="true" /></button>

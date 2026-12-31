@@ -3,14 +3,15 @@
 import { ArrowRight, Heart, ImageDown, Play as PlayIcon, Pause, RotateCcw, Shield, Zap, Eye } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Synth } from "@/engines/audio/synth";
-import type { Maze } from "@/engines/maze/maze";
+import type { Direction, Maze } from "@/engines/maze/maze";
 import type { GearKind } from "@/engines/maze/world";
 import { shareFile } from "@/features/lab/gravity/share";
 import { cn } from "@/lib/utils";
+import { Joystick } from "../joystick";
 import { useImmersion } from "../shell";
 import { IconButton, Pad, Portrait, Segments, TextButton } from "./controls";
 import { dailyRecipe, dateKey } from "./daily";
-import { KEYS, watchTouch } from "./input";
+import { KEYS, towards, watchTouch } from "./input";
 import { duelLevel, type Level } from "./levels";
 import { createPlaySession, rivalInfo, type Hud, type PlaySession, type PlayView, type Setup } from "./play-session";
 import { levelKey, readRecords, saveDaily, saveDuel, saveSurvival, type Records } from "./records";
@@ -219,6 +220,15 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
   };
 
   const survival = hud?.survival;
+  const showStick = started && coarse && settings.touch === "stick" && !ended;
+  const lean = useRef<Direction | 0>(0);
+  const tilt = (x: number, y: number) => {
+    const next = Math.hypot(x, y) > 0.35 ? towards(x, y) : 0;
+    if (next === lean.current) return;
+    if (lean.current) sessionRef.current?.release(lean.current);
+    if (next) sessionRef.current?.press(next);
+    lean.current = next;
+  };
   const showPad = started && coarse && settings.touch === "pad" && !ended;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -330,6 +340,7 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
             <Result view={view} mode={mode} isNew={isNew} records={records} date={today.current} onNext={() => view.setup.mode === "duel" && start(view.setup.level + 1)} onRetry={retry} onFresh={() => start(view.setup.mode === "duel" ? view.setup.level : undefined)} onPicture={picture} onMenu={menu} />
           </div>
         )}
+        {showStick && <Joystick side={settings.hand} tint="#CFFF70" onMove={tilt} />}
         {showPad && (
           <div className={cn("absolute bottom-3", settings.hand === "right" ? "right-3" : "left-3")}>
             <Pad onPress={(direction) => sessionRef.current?.press(direction)} onRelease={(direction) => sessionRef.current?.release(direction)} />
@@ -344,7 +355,7 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
               sessionRef.current?.drop();
             }}
             onClick={(event) => event.detail === 0 && sessionRef.current?.drop()}
-            className={cn("absolute bottom-4 flex h-14 items-center gap-2 rounded-[16px] border border-white/20 bg-[#141B30]/95 px-4 text-sm font-bold disabled:opacity-45", settings.hand === "right" && showPad ? "left-4" : settings.hand === "left" && !showPad ? "left-4" : "right-4")}
+            className={cn("absolute bottom-4 flex h-14 items-center gap-2 rounded-[16px] border border-white/20 bg-[#141B30]/95 px-4 text-sm font-bold disabled:opacity-45", settings.hand === "right" && (showPad || showStick) ? "left-4" : settings.hand === "left" && !showPad && !showStick ? "left-4" : "right-4")}
           >
             <Shield aria-hidden="true" className="size-5 text-[#FF944D]" />
             장애물 {survival.blocks}
@@ -432,7 +443,7 @@ function Intro({ mode, settings, onSettings, level, reached, onLevel, records, o
           <PlayIcon aria-hidden="true" />
           {mode === "duel" ? `${level}단계 시작` : "시작"}
         </TextButton>
-        <p className="text-center text-[13px] text-[#B9C1D9]">{coarse ? { swipe: "가고 싶은 쪽으로 밀면 갈림길까지 달려요", pad: "화면의 방향키를 눌러요", stick: "화면을 누른 채 기울여요" }[settings.touch] : "방향키나 WASD로 움직여요"}</p>
+        <p className="text-center text-[13px] text-[#B9C1D9]">{coarse ? { swipe: "가고 싶은 쪽으로 밀면 갈림길까지 달려요", pad: "화면의 방향키를 눌러요", stick: "조이스틱을 가고 싶은 쪽으로 기울여요" }[settings.touch] : "방향키나 WASD로 움직여요"}</p>
       </div>
     </div>
   );

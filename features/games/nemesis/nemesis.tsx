@@ -9,6 +9,7 @@ import { level, type EvolutionId, type Offer, type UpgradeId } from "@/engines/n
 import type { World } from "@/engines/nemesis/world";
 import { cn } from "@/lib/utils";
 import { IconButton, TextButton } from "../controls";
+import { Joystick } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { createVoice } from "../voice";
 import { ChoicePanel, Owned } from "./choice";
@@ -324,6 +325,7 @@ export function NemesisGame() {
             <span className={cn("absolute -left-6 -top-6 size-12 rounded-full", side === "move" ? "bg-white/60" : "bg-[#6BE8FF]/70")} />
           </div>
         ))}
+        {phase === "fight" && touch && <Joystick side={flip ? "right" : "left"} onMove={(x, y) => session.current?.push(x, y)} />}
         {phase === "fight" && touch && (
           <div className={cn("pointer-events-none absolute bottom-3 h-[190px] w-[190px]", flip ? "left-2" : "right-2")}>
             {SKILLS.map((s) => (

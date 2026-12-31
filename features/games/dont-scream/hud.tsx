@@ -8,6 +8,7 @@ import { ITEMS, TOOLS } from "@/engines/scream/items";
 import { DOORS } from "@/engines/scream/map";
 import { LIVES } from "@/engines/scream/vigil";
 import { cn } from "@/lib/utils";
+import { REACH, StickFace } from "../joystick";
 import type { Hud, Session } from "./session";
 
 export type Nodes = Record<string, HTMLElement | null>;
@@ -247,9 +248,9 @@ export function Touch({ session, look, bind }: { session: React.RefObject<Sessio
   const turn = useRef<{ id: number; x: number; y: number } | null>(null);
   const stick = (x: number, y: number) => {
     const l = Math.hypot(x, y);
-    const k = l > 46 ? 46 / l : 1;
+    const k = l > REACH ? REACH / l : 1;
     if (knob.current) knob.current.style.transform = `translate(${x * k}px, ${y * k}px)`;
-    session.current?.input.move((x * k) / 46, (-y * k) / 46);
+    session.current?.input.move((x * k) / REACH, (-y * k) / REACH);
   };
   const end = (id: number) => {
     if (move.current?.id === id) {
@@ -289,7 +290,7 @@ export function Touch({ session, look, bind }: { session: React.RefObject<Sessio
         if (x < box.width * 0.45 && !move.current) {
           move.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
           // 닿은 자리에서 원이 생긴다.
-          if (ring.current) ring.current.style.transform = `translate(${x - 76}px, ${y - (box.height - 128)}px)`;
+          if (ring.current) ring.current.style.transform = `translate(${x - 78}px, ${y - (box.height - 146)}px)`;
         } else if (!turn.current) turn.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
       }}
       onPointerMove={(e) => {
@@ -303,9 +304,7 @@ export function Touch({ session, look, bind }: { session: React.RefObject<Sessio
       onPointerUp={(e) => end(e.pointerId)}
       onPointerCancel={(e) => end(e.pointerId)}
     >
-      <span ref={ring} aria-hidden="true" className="absolute bottom-[76px] left-6 flex size-[104px] items-center justify-center rounded-full border border-white/25 bg-white/5">
-        <span ref={knob} className="size-11 rounded-full border border-white/50 bg-white/25" />
-      </span>
+      <StickFace base={ring} knob={knob} tint="#D9E2DB" className="absolute bottom-[84px] left-4" />
       {key("줍기와 열기", Hand, "bottom-[92px] right-4 !size-[72px] [&>svg]:!size-8", () => input()?.hold("act", true), () => input()?.hold("act", false))}
       {key("손전등", Flashlight, "bottom-[178px] right-5", () => input()?.key("KeyF", true, false))}
       {key("달리기", Footprints, "bottom-[150px] right-[98px]", () => input()?.hold("run", true), () => input()?.hold("run", false))}

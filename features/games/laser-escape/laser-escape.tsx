@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, Hand, Home, Pause, PersonStanding, Play, RotateCcw, Settings2, SkipForward } from "lucide-react";
+import { ArrowDown, Hand, Home, Pause, PersonStanding, Play, RotateCcw, Settings2, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import type { Synth } from "@/engines/audio/synth";
@@ -9,6 +9,7 @@ import { LIVES, type Game } from "@/engines/laser/game";
 import { ITEMS, ITEM_IDS } from "@/engines/laser/items";
 import { cn } from "@/lib/utils";
 import { IconButton, PanelHead, TextButton } from "../controls";
+import { Joystick } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { createVoice } from "../voice";
 import { GLYPH } from "./draw/orbs";
@@ -343,15 +344,23 @@ export function LaserEscape() {
 }
 
 const BUTTONS: { pad: Pad; label: string; icon: typeof Hand; className: string }[] = [
-  { pad: "left", label: "왼쪽", icon: ArrowLeft, className: "bottom-3 left-3 size-[74px]" },
-  { pad: "right", label: "오른쪽", icon: ArrowRight, className: "bottom-3 left-[92px] size-[74px]" },
-  { pad: "down", label: "낮추기", icon: ArrowDown, className: "bottom-3 right-3 size-[74px]" },
-  { pad: "out", label: "팔 벌리기", icon: PersonStanding, className: "bottom-3 right-[92px] size-[60px]" },
-  { pad: "handL", label: "왼손", icon: Hand, className: "bottom-[96px] left-3 size-[60px] [&>svg]:-scale-x-100" },
-  { pad: "handR", label: "오른손", icon: Hand, className: "bottom-[96px] right-3 size-[60px]" },
+  { pad: "down", label: "낮추기", icon: ArrowDown, className: "bottom-[92px] right-3 size-[66px]" },
+  { pad: "out", label: "팔 벌리기", icon: PersonStanding, className: "bottom-[92px] right-[86px] size-[66px]" },
+  { pad: "handL", label: "왼손", icon: Hand, className: "bottom-3 right-[86px] size-[66px] [&>svg]:-scale-x-100" },
+  { pad: "handR", label: "오른손", icon: Hand, className: "bottom-3 right-3 size-[66px]" },
 ];
 function Buttons({ onPress }: { onPress: (pad: Pad, down: boolean) => void }) {
-  return BUTTONS.map(({ pad, label, icon: Icon, className }) => (
+  const on = useRef(new Set<Pad>());
+  const tilt = (x: number, y: number) => {
+    const want: [Pad, boolean][] = [["left", x < -0.38], ["right", x > 0.38], ["down", y > 0.55], ["out", y < -0.55]];
+    for (const [pad, down] of want) {
+      if (on.current.has(pad) === down) continue;
+      if (down) on.current.add(pad);
+      else on.current.delete(pad);
+      onPress(pad, down);
+    }
+  };
+  const buttons = BUTTONS.map(({ pad, label, icon: Icon, className }) => (
     <button
       key={pad}
       type="button"
@@ -369,6 +378,12 @@ function Buttons({ onPress }: { onPress: (pad: Pad, down: boolean) => void }) {
       <Icon aria-hidden="true" />
     </button>
   ));
+  return (
+    <>
+      <Joystick tint="#D9FF72" onMove={tilt} />
+      {buttons}
+    </>
+  );
 }
 
 /** 인식 상태. 1초에 네 번만 고친다. */

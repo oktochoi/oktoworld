@@ -566,7 +566,7 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, small: bo
     }
   }
   const HINTS: { text: string; note: string; done(g: Game): boolean }[] = [
-    { text: "움직여 보세요", note: small ? "왼쪽 원을 밀면 걷고, 오른쪽을 밀면 둘러봐요" : "WASD로 걷고 마우스로 둘러봐요", done: (g) => g.tally.distance > 1.6 },
+    { text: "움직여 보세요", note: small ? "왼쪽 조이스틱을 밀면 걷고, 오른쪽을 밀면 둘러봐요" : "WASD로 걷고 마우스로 둘러봐요", done: (g) => g.tally.distance > 1.6 },
     { text: "책상 위 손전등을 집으세요", note: small ? "가까이 가서 손 단추를 눌러요" : "가까이 보고 E", done: (g) => g.has("light") },
     { text: "웅크리면 발소리가 거의 안 나요", note: small ? "아래 화살표 단추" : "C 또는 Ctrl", done: (g) => g.player.crouch > 0.6 },
     { text: "녀석은 눈이 없어요", note: "마주치면 멈춰서 숨을 죽이세요. 지나갈 거예요", done: () => false },

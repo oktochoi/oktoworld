@@ -266,6 +266,7 @@ export function createSession(canvas: HTMLCanvasElement, events: Events, synth: 
       return input.press(code);
     },
     button: input.button,
+    push: input.push,
     synth,
     dispose() {
       disposed = true;

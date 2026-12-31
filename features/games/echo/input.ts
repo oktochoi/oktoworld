@@ -18,6 +18,8 @@ export function createInput(canvas: HTMLElement, onStick: (stick: Stick | null) 
   const held = new Set<string>();
   const input: Input = { x: 0, y: 0, dash: false };
   let stick: (Stick & { id: number }) | null = null;
+  /** 화면에 늘 보이는 조이스틱이 보낸 값. */
+  const pushed = { dx: 0, dy: 0 };
   let tapped = false;
   let dashHeld = false;
   const REACH = 46;
@@ -70,6 +72,10 @@ export function createInput(canvas: HTMLElement, onStick: (stick: Stick | null) 
       if (DASH.has(code)) dashHeld = false;
       held.delete(code);
     },
+    push(dx: number, dy: number) {
+      pushed.dx = dx;
+      pushed.dy = dy;
+    },
     dash(on: boolean) {
       if (on) tapped = true;
       dashHeld = on;
@@ -81,9 +87,8 @@ export function createInput(canvas: HTMLElement, onStick: (stick: Stick | null) 
         x += KEYS[code][0];
         y += KEYS[code][1];
       }
-      if (stick && !x && !y) {
-        x = stick.dx;
-        y = stick.dy;
+      if (!x && !y) {
+        ({ dx: x, dy: y } = stick ?? pushed);
         // 조금만 밀어도 거의 다 빨라진다. 손가락으로는 세밀한 속도보다 방향이 중요하다.
         const far = Math.hypot(x, y);
         if (far > 0.16) {
@@ -102,6 +107,7 @@ export function createInput(canvas: HTMLElement, onStick: (stick: Stick | null) 
     clear() {
       held.clear();
       stick = null;
+      pushed.dx = pushed.dy = 0;
       tapped = dashHeld = false;
       onStick(null);
     },
