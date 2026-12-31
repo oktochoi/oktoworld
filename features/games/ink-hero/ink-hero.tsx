@@ -51,6 +51,8 @@ export function InkHero() {
   const [page, setPage] = useState<Page>("home");
   const [settings, setSettings] = useState<Settings>(DEFAULT);
   const [saved, setSaved] = useState<Saved>(empty);
+  // 날짜는 미리 만든 화면에 넣을 수 없어 저장된 기록을 읽을 때 함께 읽는다.
+  const [day, setDay] = useState("");
   const [task, setTask] = useState<Task | null>(null);
   const [board, setBoard] = useState<Board>({ strokes: 0, undo: false, redo: false });
   const [ink, setInk] = useState<InkId>("normal");
@@ -168,7 +170,10 @@ export function InkHero() {
                 return next;
               });
           },
-          onSaved: setSaved,
+          onSaved: (next) => {
+            setSaved(next);
+            setDay(today());
+          },
           onHint: setHint,
           onToast: (text) => setToast({ text, id: performance.now() }),
           onReplay: ({ recording: on, file }) => {
@@ -185,6 +190,7 @@ export function InkHero() {
     }
     setSettings(begin);
     setSaved(kept);
+    setDay(today());
     setMade(readWork());
     setDare(readDare(location.search));
     setGuestMade(openMade(new URLSearchParams(location.search).get("made") ?? ""));
@@ -514,7 +520,7 @@ export function InkHero() {
                   </Push>
                   <div className={cn("grid grid-cols-2 gap-2", low && "grid-cols-4 [&>button]:px-1 [&>button]:text-[13px]")}>
                     <Push onClick={() => setPage("map")}>그림 지도<span className="flex items-center gap-0.5 text-sm tabular-nums"><Star on />{allStars(saved)}</span></Push>
-                    <Push onClick={() => start(daily(today()))}>오늘의 퍼즐{saved.days[today()] !== undefined && <Check className="text-[#1C6B3A]" aria-label="풀었어요" />}</Push>
+                    <Push onClick={() => start(daily(today()))}>오늘의 퍼즐{day in saved.days && <Check className="text-[#1C6B3A]" aria-label="풀었어요" />}</Push>
                     <Push onClick={() => setPage("modes")}>다른 놀이</Push>
                     <Push onClick={() => setPage("dress")}>꾸미기</Push>
                   </div>

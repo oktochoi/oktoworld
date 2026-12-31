@@ -634,6 +634,8 @@ export function createSession(canvas: HTMLCanvasElement, on: Handlers, synth: Sy
       while (acc >= STEP) {
         acc -= STEP;
         show(sim.step());
+        // 자동 검사가 화면 속의 판과 Node에서 돌린 판을 견줄 때 읽는다.
+        if (sim.tick === sim.end) canvas.dataset.print = String(sim.print());
         sim.events = [];
       }
       if (task.mode === "chaos" && phase === "run" && sim.status === "run" && !pen) tank = Math.min(TANK, tank + REFILL * dt);
