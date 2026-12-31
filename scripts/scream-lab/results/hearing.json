@@ -1,0 +1,51 @@
+{
+ "closed": {
+  "pairs": 5213,
+  "heardByDistance": 92.9,
+  "heardByDoors": 10.2,
+  "meanGap": 22.9,
+  "bendMedian": 30
+ },
+ "open": {
+  "pairs": 5213,
+  "heardByDistance": 92.9,
+  "heardByDoors": 67.3,
+  "meanGap": 5.4,
+  "bendMedian": 31
+ },
+ "examples": [
+  {
+   "name": "탈의실과 냉각실, 문 닫힘",
+   "straight": 8.8,
+   "around": 9.2,
+   "byDistance": 40.6,
+   "byDoors": 7.3
+  },
+  {
+   "name": "탈의실과 냉각실, 문 열림",
+   "straight": 8.8,
+   "around": 9.2,
+   "byDistance": 40.6,
+   "byDoors": 37.3
+  },
+  {
+   "name": "벽 하나를 사이에 둔 복도",
+   "straight": 5,
+   "around": 17.2,
+   "byDistance": 48.7,
+   "byDoors": 28.3
+  },
+  {
+   "name": "같은 복도",
+   "straight": 12.5,
+   "around": 12.5,
+   "byDistance": 35.5,
+   "byDoors": 35.5
+  }
+ ],
+ "microseconds": {
+  "hear": 5.53,
+  "distance": 0.05,
+  "route": 34.01
+ }
+}

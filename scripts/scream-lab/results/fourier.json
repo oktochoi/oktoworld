@@ -1,0 +1,192 @@
+{
+ "bin": 46.875,
+ "speed": [
+  {
+   "n": 64,
+   "multiplyDft": 4096,
+   "multiplyFft": 192,
+   "dftMs": 0.07,
+   "fftMs": 0.0041,
+   "worstError": "1.8e-13"
+  },
+  {
+   "n": 256,
+   "multiplyDft": 65536,
+   "multiplyFft": 1024,
+   "dftMs": 1.134,
+   "fftMs": 0.006,
+   "worstError": "1.2e-12"
+  },
+  {
+   "n": 1024,
+   "multiplyDft": 1048576,
+   "multiplyFft": 5120,
+   "dftMs": 17.871,
+   "fftMs": 0.0258,
+   "worstError": "1.8e-11"
+  },
+  {
+   "n": 4096,
+   "multiplyDft": 16777216,
+   "multiplyFft": 24576,
+   "dftMs": 273.817,
+   "fftMs": 0.1178,
+   "worstError": "1.4e-10"
+  }
+ ],
+ "leak": {
+  "rect": {
+   "onPeak": 0,
+   "offPeak": -3.82,
+   "offBins": [
+    {
+     "away": 2,
+     "db": -13.78
+    },
+    {
+     "away": 5,
+     "db": -23.91
+    },
+    {
+     "away": 10,
+     "db": -31.29
+    },
+    {
+     "away": 40,
+     "db": -47.65
+    }
+   ]
+  },
+  "hann": {
+   "onPeak": 0,
+   "offPeak": -1.42,
+   "offBins": [
+    {
+     "away": 2,
+     "db": -15.4
+    },
+    {
+     "away": 5,
+     "db": -48.7
+    },
+    {
+     "away": 10,
+     "db": -68.57
+    },
+    {
+     "away": 40,
+     "db": -106.82
+    }
+   ]
+  },
+  "blackman": {
+   "onPeak": 0,
+   "offPeak": -1.1,
+   "offBins": [
+    {
+     "away": 2,
+     "db": -10.62
+    },
+    {
+     "away": 5,
+     "db": -59.52
+    },
+    {
+     "away": 10,
+     "db": -76.48
+    },
+    {
+     "away": 40,
+     "db": -114.22
+    }
+   ]
+  }
+ },
+ "small": {
+  "rect": {
+   "at32": -32.45,
+   "around": -30.16
+  },
+  "hann": {
+   "at32": -40,
+   "around": -65.63
+  }
+ },
+ "alias": [
+  {
+   "f": 23000,
+   "seen": 23004
+  },
+  {
+   "f": 25000,
+   "seen": 23004
+  },
+  {
+   "f": 30000,
+   "seen": 18000
+  },
+  {
+   "f": 47000,
+   "seen": 996
+  }
+ ],
+ "resolution": [
+  {
+   "n": 512,
+   "hz": 93.8,
+   "ms": 10.7
+  },
+  {
+   "n": 1024,
+   "hz": 46.9,
+   "ms": 21.3
+  },
+  {
+   "n": 2048,
+   "hz": 23.4,
+   "ms": 42.7
+  },
+  {
+   "n": 4096,
+   "hz": 11.7,
+   "ms": 85.3
+  },
+  {
+   "n": 8192,
+   "hz": 5.9,
+   "ms": 170.7
+  }
+ ],
+ "square": [
+  {
+   "top": 1,
+   "terms": 1,
+   "rmsError": 0.435,
+   "peak": 1.273
+  },
+  {
+   "top": 3,
+   "terms": 2,
+   "rmsError": 0.315,
+   "peak": 1.2
+  },
+  {
+   "top": 5,
+   "terms": 3,
+   "rmsError": 0.259,
+   "peak": 1.188
+  },
+  {
+   "top": 15,
+   "terms": 8,
+   "rmsError": 0.159,
+   "peak": 1.18
+  },
+  {
+   "top": 101,
+   "terms": 51,
+   "rmsError": 0.063,
+   "peak": 1.179
+  }
+ ]
+}

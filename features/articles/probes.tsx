@@ -64,3 +64,14 @@ export const MatchProbe = dynamic(() => import("./laser-escape/match-probe").the
 export const TimeProbe = dynamic(() => import("./laser-escape/match-probe").then((mod) => mod.TimeProbe));
 export const ShowProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.ShowProbe));
 export const LateProbe = dynamic(() => import("./laser-escape/frame-probe").then((mod) => mod.LateProbe));
+export const LevelProbe = dynamic(() => import("./dont-scream/level-probe").then((mod) => mod.LevelProbe));
+export const QuantProbe = dynamic(() => import("./dont-scream/level-probe").then((mod) => mod.QuantProbe));
+export const SumProbe = dynamic(() => import("./dont-scream/fourier-probe").then((mod) => mod.SumProbe));
+export const WindProbe = dynamic(() => import("./dont-scream/fourier-probe").then((mod) => mod.WindProbe));
+export const LeakProbe = dynamic(() => import("./dont-scream/fourier-probe").then((mod) => mod.LeakProbe));
+export const GateProbe = dynamic(() => import("./dont-scream/noise-probe").then((mod) => mod.GateProbe));
+export const SpillProbe = dynamic(() => import("./dont-scream/noise-probe").then((mod) => mod.SpillProbe));
+export const EarProbe = dynamic(() => import("./dont-scream/hearing-probe").then((mod) => mod.EarProbe));
+export const HuntProbe = dynamic(() => import("./dont-scream/hearing-probe").then((mod) => mod.HuntProbe));
+export const SpaceProbe = dynamic(() => import("./dont-scream/space-probe").then((mod) => mod.SpaceProbe));
+export const RoomProbe = dynamic(() => import("./dont-scream/space-probe").then((mod) => mod.RoomProbe));

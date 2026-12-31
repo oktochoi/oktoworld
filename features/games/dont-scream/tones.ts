@@ -1,4 +1,4 @@
-import { createRandom } from "@/engines/random";
+import { createRandom } from "../../../engines/random.ts";
 
 /** 모든 효과음은 여기 있는 셈으로 만든다. 녹음한 소리도 내려받는 파일도 없다. */
 export type ToneId =

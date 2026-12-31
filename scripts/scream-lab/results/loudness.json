@@ -1,0 +1,144 @@
+{
+ "wave": {
+  "사인": {
+   "peak": 1,
+   "rms": 0.7071,
+   "rmsDb": -3.01,
+   "crestDb": 3.01
+  },
+  "네모": {
+   "peak": 1,
+   "rms": 1,
+   "rmsDb": 0,
+   "crestDb": 0
+  },
+  "세모": {
+   "peak": 1,
+   "rms": 0.5774,
+   "rmsDb": -4.77,
+   "crestDb": 4.77
+  },
+  "초당 한 번 튀는 딸깍": {
+   "peak": 1,
+   "rms": 0.0316,
+   "rmsDb": -30,
+   "crestDb": 30
+  },
+  "소음": {
+   "peak": 1,
+   "rms": 0.5767,
+   "rmsDb": -4.78,
+   "crestDb": 4.78
+  }
+ },
+ "bits": [
+  {
+   "bits": 4,
+   "measured": 24.12,
+   "formula": 25.84
+  },
+  {
+   "bits": 8,
+   "measured": 49.72,
+   "formula": 49.92
+  },
+  {
+   "bits": 12,
+   "measured": 73.97,
+   "formula": 74
+  },
+  {
+   "bits": 16,
+   "measured": 98.1,
+   "formula": 98.08
+  }
+ ],
+ "windows": [
+  {
+   "size": 128,
+   "ms": 2.7,
+   "swingDb": 4.21
+  },
+  {
+   "size": 256,
+   "ms": 5.3,
+   "swingDb": 1.68
+  },
+  {
+   "size": 512,
+   "ms": 10.7,
+   "swingDb": 1.07
+  },
+  {
+   "size": 1024,
+   "ms": 21.3,
+   "swingDb": 0.2
+  },
+  {
+   "size": 2048,
+   "ms": 42.7,
+   "swingDb": 0.18
+  },
+  {
+   "size": 4096,
+   "ms": 85.3,
+   "swingDb": 0.13
+  }
+ ],
+ "gauge": [
+  {
+   "db": -58,
+   "gauge": 0
+  },
+  {
+   "db": -53,
+   "gauge": 0
+  },
+  {
+   "db": -50,
+   "gauge": 4.9
+  },
+  {
+   "db": -45,
+   "gauge": 16.6
+  },
+  {
+   "db": -40,
+   "gauge": 30.4
+  },
+  {
+   "db": -35,
+   "gauge": 45.6
+  },
+  {
+   "db": -30,
+   "gauge": 62
+  },
+  {
+   "db": -24,
+   "gauge": 81
+  },
+  {
+   "db": -18,
+   "gauge": 100
+  }
+ ],
+ "missed": [
+  {
+   "fps": 120,
+   "kept1024": 1
+  },
+  {
+   "fps": 60,
+   "kept1024": 1
+  },
+  {
+   "fps": 30,
+   "kept1024": 0.64
+  },
+  {
+   "fps": 20,
+   "kept1024": 0.427
+  }
+ ]
+}
