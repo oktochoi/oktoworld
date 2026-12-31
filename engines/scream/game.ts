@@ -525,7 +525,7 @@ export class Game {
     for (const hide of HIDES) see(hide.x + Math.sin(hide.face) * 0.35, hide.y - Math.cos(hide.face) * 0.35, 1.1, { kind: "hide", hide }, 1.7, 0.5);
     if (this.mode === "escape") {
       if (!this.power) see(31.8, 23.1, 0.9, { kind: "engine" }, 2.9, 0.7);
-      if (this.lift.state === "idle") see(20.6, 3.1, 1.1, { kind: "call" }, 2.2);
+      if (this.lift.state === "idle") see(20.6, 4.02, 1.15, { kind: "call" }, 2);
       if (this.lift.state === "here" && roomAt(p.x, p.y)?.id === "lift") best = { kind: "ride" };
       if (!this.stash) see(8.8, 2.6, 1, { kind: "stash" }, 1.8);
     }
@@ -655,7 +655,7 @@ export class Game {
     if (!this.power && n < 3) return { id: "part", text: `발전기 부품을 찾아요 ${n}/3`, at: null };
     if (!this.power) return { id: "engine", text: "발전기에 부품을 끼워요", at: [31.8, 23.1] };
     if (this.doors[DOORS.findIndex((d) => d.id === "gate")].locked) return { id: "gate", text: "북쪽 복도의 보안문에 카드를 대요", at: [18.5, 7.5] };
-    if (this.lift.state === "idle") return { id: "call", text: "승강기를 불러요", at: [20.6, 3.1] };
+    if (this.lift.state === "idle") return { id: "call", text: "승강기를 불러요", at: [20.6, 4.2] };
     if (this.lift.state === "coming") return { id: "wait", text: `승강기가 올 때까지 버텨요 ${Math.ceil(this.lift.left)}초`, at: null };
     if (this.lift.state === "here") return { id: "ride", text: "승강기에 타고 문을 닫아요", at: [18.5, 2] };
     return { id: "ride", text: "문이 닫힐 때까지 조용히", at: null };

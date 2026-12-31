@@ -22,7 +22,7 @@ export const ROOMS: readonly Room[] = [
   room("cooling", "냉각실", 15, 22, 7, 6, 3),
   room("lab", "청음 연구실", 26, 2, 12, 9, 3),
   room("generator", "발전기실", 26, 19, 12, 9, 3.4),
-  room("exit", "승강기 앞", 15, 3, 7, 4, 3),
+  room("exit", "승강기 앞", 15, 4, 7, 3, 3),
   room("lift", "승강기", 17, 1, 3, 2, 2.5),
   room("west", "서쪽 복도", 12, 4, 2, 21),
   room("east", "동쪽 복도", 23, 4, 2, 21),
@@ -61,7 +61,6 @@ export const DOORS: readonly Door[] = [
   door("gate", 17, 7, "x", "power", false, 3),
   door("lift", 17, 3, "x", "lift", false, 3),
 ];
-// 승강기 문은 방 안쪽 가장자리의 줄에 선다.
 
 export const at = (x: number, y: number) => y * W + x;
 export const cellOf = (x: number, y: number) => at(Math.floor(x), Math.floor(y));
