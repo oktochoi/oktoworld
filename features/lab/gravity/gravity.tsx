@@ -18,7 +18,9 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import { orbit } from "@/engines/audio/songs";
+import type { Synth } from "@/engines/audio/synth";
+import { createVoice, useMusic } from "@/features/games/voice";
 import type { BodyKind } from "@/engines/gravity/world";
 import { keep, readKept } from "@/features/games/keep";
 import { FullButton, LeaveButton, useImmersion, useStage } from "@/features/games/shell";
@@ -72,6 +74,7 @@ export function Gravity() {
   /** 시작 화면. 뒤에서는 우주가 이미 움직인다. */
   const [intro, setIntro] = useState(true);
   const [begun, setBegun] = useState(false);
+  const [voice, setVoice] = useState<Synth | null>(null);
   const [shared, setShared] = useState("");
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -103,9 +106,10 @@ export function Gravity() {
     let gone = false;
     let made: GravitySession | null = null;
     const cleanups: (() => void)[] = [];
-    const synth = createSynth();
+    const synth = createVoice();
     synth.setVolume(0.7);
     synthRef.current = synth;
+    setVoice(synth);
 
     void (async () => {
       try {
@@ -214,6 +218,7 @@ export function Gravity() {
       made?.dispose();
       sessionRef.current = null;
       synth.dispose();
+      setVoice(null);
       setSession(null);
       setView(null);
       // 돌아오면 새로 시작한 화면이다. 이어서 할 것이 없다.
@@ -228,6 +233,7 @@ export function Gravity() {
 
   const tool = view?.tool ?? null;
   const challenge = view?.challenge ?? null;
+  const setMusic = useMusic(voice, orbit, { on: !muted, heat: challenge ? 2 : intro ? 0 : 1 });
   const result = challenge?.progress.result;
 
   // 만드는 값은 세션이 원본이다. 종류가 바뀌면 그 종류의 기본값을 다시 읽는다.
@@ -540,6 +546,7 @@ export function Gravity() {
                     session.setQuality(value === "auto" ? "auto" : (Number(value) as Quality));
                   }}
                   onNumbers={setNumbers}
+                  onMusic={setMusic}
                   onClose={() => setOpen(null)}
                 />
               )}

@@ -6,6 +6,7 @@ import type { BodyKind } from "@/engines/gravity/world";
 import { cn } from "@/lib/utils";
 import { KIND_INFO, defaultRadius, kindInfo } from "./bodies";
 import { CHALLENGES, type ChallengeId } from "./challenges";
+import { MixRanges } from "@/features/games/voice";
 import { IconButton, PanelHead, Range, TextButton, Toggle } from "./controls";
 import { distance, mass as massText, number, years } from "./format";
 import { listSaves, removeSave, renameSave, type SavedUniverse } from "./library";
@@ -414,6 +415,7 @@ export function SettingsPanel({
   showNumbers,
   onQuality,
   onNumbers,
+  onMusic,
   onClose,
 }: {
   session: GravitySession;
@@ -421,6 +423,7 @@ export function SettingsPanel({
   showNumbers: boolean;
   onQuality: (value: "auto" | "0" | "1" | "2") => void;
   onNumbers: (value: boolean) => void;
+  onMusic: (value: number) => void;
   onClose: () => void;
 }) {
   const [tilt, setTilt] = useState(() => session.tilt);
@@ -462,6 +465,7 @@ export function SettingsPanel({
             }}
           />
         </div>
+        <MixRanges onMusic={onMusic} />
         <Toggle label="계산 정보 보기" checked={showNumbers} onChange={onNumbers} />
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 border-t border-white/10 pt-3 text-[13px] leading-[1.8]">
           {(

@@ -7,6 +7,7 @@ import type { Weights } from "@/engines/evolution/fitness";
 import { DEFAULTS, type Settings } from "@/engines/evolution/ga";
 import { PRESETS, randomCreature } from "@/engines/evolution/presets";
 import type { Environment } from "@/engines/evolution/terrain";
+import { MixRanges } from "@/features/games/voice";
 import { cn } from "@/lib/utils";
 import { CHALLENGES, type ChallengeId } from "./challenges";
 import { Lines, Spread } from "./charts";
@@ -149,7 +150,7 @@ export function WorldPanel({ session, view, onEdit, creaturesKey }: { session: S
 }
 
 /* 오른쪽: 얼마나 나아졌나 */
-export function StatsPanel({ session, view, expert, onExpert, overlays, onOverlays }: { session: Session; view: View; expert: boolean; onExpert: (value: boolean) => void; overlays: Overlays; onOverlays: (value: Overlays) => void }) {
+export function StatsPanel({ session, view, expert, onExpert, overlays, onOverlays, onMusic }: { session: Session; view: View; expert: boolean; onExpert: (value: boolean) => void; overlays: Overlays; onOverlays: (value: Overlays) => void; onMusic: (value: number) => void }) {
   const { history, scores, plan, record } = view;
   const last = history[history.length - 1];
   return (
@@ -215,6 +216,10 @@ export function StatsPanel({ session, view, expert, onExpert, overlays, onOverla
             <Toggle label="모두의 위치를 땅에 표시" checked={overlays.marks} onChange={(marks) => onOverlays({ ...overlays, marks })} />
           </>
         )}
+      </section>
+      <section aria-label="소리" className="[&_input]:!accent-blue [&_label]:!text-ink">
+        <h3 className="mb-1 text-[13px] font-bold">소리</h3>
+        <MixRanges onMusic={onMusic} />
       </section>
     </div>
   );

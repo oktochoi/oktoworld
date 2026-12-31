@@ -3,7 +3,9 @@
 import { ChartSpline, Dna, FastForward, Flag, FolderOpen, LocateFixed, Pause, Play, RotateCcw, Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
-import { createSynth, type Synth } from "@/engines/audio/synth";
+import { stroll } from "@/engines/audio/songs";
+import type { Synth } from "@/engines/audio/synth";
+import { createVoice, useMusic } from "@/features/games/voice";
 import type { Creature } from "@/engines/evolution/creature";
 import { PRESETS } from "@/engines/evolution/presets";
 import { keep, readKept } from "@/features/games/keep";
@@ -43,6 +45,7 @@ export function Evolution() {
   /** 시작 화면. 뒤에서는 첫 세대가 이미 걷고 있다. */
   const [intro, setIntro] = useState(true);
   const [begun, setBegun] = useState(false);
+  const [voice, setVoice] = useState<Synth | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const frame = useStage(stageRef);
@@ -69,9 +72,10 @@ export function Evolution() {
     const host = hostRef.current;
     const canvas = canvasRef.current;
     if (!host || !canvas) return;
-    const synth = createSynth();
+    const synth = createVoice();
     synth.setVolume(0.7);
     synthRef.current = synth;
+    setVoice(synth);
     const made = createSession(
       canvas,
       {
@@ -112,6 +116,7 @@ export function Evolution() {
       recorder.current?.stop();
       made.dispose();
       synth.dispose();
+      setVoice(null);
       setSession(null);
       setView(null);
       // 돌아오면 새로 시작한 화면이다. 이어서 할 것이 없다.
@@ -128,6 +133,7 @@ export function Evolution() {
   useEffect(() => session?.setVisible(!editing), [session, editing]);
 
   const challenge = view?.challenge ?? null;
+  const setMusic = useMusic(voice, stroll, { on: !muted, heat: intro ? 0 : view?.race || challenge ? 2 : 1 });
   const result = challenge?.result;
   useEffect(() => {
     if (challenge && result === "won") setLevels(saveLevel(challenge.id, challenge.level));
@@ -317,7 +323,7 @@ export function Evolution() {
   };
 
   const world = ready && <WorldPanel session={session} view={view} creaturesKey={creaturesKey} onEdit={() => setEditing(true)} />;
-  const stats = ready && <StatsPanel session={session} view={view} expert={expert} onExpert={setExpert} overlays={overlays} onOverlays={setOverlays} />;
+  const stats = ready && <StatsPanel session={session} view={view} expert={expert} onExpert={setExpert} overlays={overlays} onOverlays={setOverlays} onMusic={setMusic} />;
   const last = view?.history[view.history.length - 1];
 
   return (

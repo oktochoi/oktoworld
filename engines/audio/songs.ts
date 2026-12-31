@@ -294,3 +294,58 @@ export function circuit(random: Random): Song {
     },
   };
 }
+
+/** GRAVITY. 북 없이 긴 화음 위에 별이 하나씩 켜지듯 음이 떨어진다. */
+export function orbit(random: Random): Song {
+  const KEY = 50;
+  const CHORDS: Rows = [[0, 5, 2, 6], [0, 3, 5, 6], [5, 2, 0, 6], [0, 2, 5, 3]];
+  const STARS: Rows = [[0, 6, 12, 20, 26], [2, 10, 16, 24], [0, 8, 14, 22, 28], [4, 12, 18, 28]];
+  interface Part { chords: readonly number[]; tune: Motif }
+  const next = phrases<Part>((b) => ({ chords: other(random, CHORDS, b?.chords ?? null), tune: motif(random, pick(random, STARS)) }));
+  return {
+    bpm: (heat, pace) => (heat === 0 ? 58 : 66 + pace * 8),
+    bar(heat) {
+      const { in8, phrase, part } = next();
+      const root = part.chords[Math.floor(in8 / 2)];
+      const out: Note[] = [];
+      const add = (voice: Voice, step: number, length: number, note: number, power: number) => out.push({ voice, step, length, pitch: note, power });
+      for (const d of [0, 2, 4]) add("pad", 0, 16, pitch(KEY, root + d), 0.36);
+      for (const n of part.tune) if (Math.floor(n.step / 16) === in8 % 2) add("pluck", n.step % 16, 3, pitch(KEY + 24, root + n.degree), 0.4);
+      if (heat === 0) return out;
+      add("bass", 0, 12, pitch(KEY - 12, root), 0.4);
+      if (heat > 1) for (const s of [0, 4, 8, 12]) add("pluck", s, 1, pitch(KEY + 12, root + (s % 8 ? 4 : 0)), 0.24);
+      if (heat > 1 && phrase % 2) add("lead", 8, 8, pitch(KEY + 12, root + 4), 0.26);
+      if (heat === 3) for (const s of [0, 8]) add("kick", s, 1, 0, 0.3);
+      return out;
+    },
+  };
+}
+
+/** EVOLUTION. 뒤뚱거리는 걸음에 맞춘 가벼운 산책. */
+export function stroll(random: Random): Song {
+  const KEY = 53;
+  const CHORDS: Rows = [[2, 6, 0, 5], [2, 5, 3, 6], [0, 2, 5, 6], [2, 0, 5, 6]];
+  const STEPS: Rows = [[0, 3, 6, 10, 16, 19, 24], [0, 4, 6, 12, 18, 22, 28], [2, 6, 8, 14, 16, 22, 26], [0, 6, 10, 12, 20, 26]];
+  const BASS: Rows = [[0, 8], [0, 6, 8], [0, 8, 14]];
+  interface Part { chords: readonly number[]; bass: readonly number[]; tune: Motif }
+  const next = phrases<Part>((b) => ({ chords: other(random, CHORDS, b?.chords ?? null), bass: other(random, BASS, b?.bass ?? null), tune: motif(random, pick(random, STEPS)) }));
+  return {
+    bpm: (heat, pace) => (heat === 0 ? 84 : 96 + pace * 14),
+    bar(heat) {
+      const { in8, phrase, part } = next();
+      const root = part.chords[in8 % 4];
+      const out: Note[] = [];
+      const add = (voice: Voice, step: number, length: number, note: number, power: number) => out.push({ voice, step, length, pitch: note, power });
+      for (const s of part.bass) add("bass", s, 2, pitch(KEY - 24, root + (s === 8 ? 4 : 0)), 0.55);
+      for (const s of [4, 12]) for (const d of [2, 4]) add("pluck", s, 1, pitch(KEY, root + d), 0.3);
+      // 네 마디 부르고 네 마디 쉰다.
+      if (in8 < 4 || phrase % 2) for (const n of part.tune) if (Math.floor(n.step / 16) === in8 % 2) add("pluck", n.step % 16, 2, pitch(KEY + 12, root + n.degree), 0.42);
+      if (heat === 0) return out;
+      for (const s of [0, 8]) add("kick", s, 1, 0, 0.4);
+      for (const s of [4, 12]) add("hat", s, 1, 0, 0.3);
+      if (heat > 1) for (const s of [2, 6, 10, 14]) add("hat", s, 1, 0, 0.2);
+      if (heat === 3) for (const s of [4, 12]) add("snare", s, 1, 0, 0.35);
+      return out;
+    },
+  };
+}
