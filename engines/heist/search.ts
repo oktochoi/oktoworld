@@ -30,7 +30,7 @@ export function search(
   const world = sim.fork();
   const guards = sim.plan.level.guards?.length ?? 0;
   const { w, h, cells } = sim.plan;
-  // 벽만 알고 경비는 모르는 거리. 실제보다 길게 잡지 않으므로 어림값으로 쓴다.
+  // 벽만 알고 경비는 모르는 거리. 네 방향으로 세므로 비스듬한 길에 맞춰 0.72를 곱해 어림값으로 쓴다.
   const spread = (x: number, y: number) => {
     const far = new Float64Array(w * h).fill(Infinity);
     const queue = [Math.floor(y) * w + Math.floor(x)];

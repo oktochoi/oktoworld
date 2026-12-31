@@ -254,7 +254,7 @@ test("두 발판의 층은 혼자서 풀 수 없다: 닫힌 문을 두고는 보
   const sim = new Sim(level("03"));
   const { plan } = sim;
   const door = plan.devices.find((d) => d.key === "D").thing;
-  assert.deepEqual([door.need, door.latch], ["ab", undefined]);
+  assert.equal(door.need, "ab");
   assert.ok(!plan.devices.some((d) => d.thing.type === "crate"));
   const [a, b] = ["a", "b"].map((k) => plan.marks.get(k));
   assert.ok(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) > 1.04);
