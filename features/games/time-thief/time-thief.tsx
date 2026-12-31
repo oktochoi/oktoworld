@@ -292,7 +292,7 @@ export function TimeThief() {
             </svg>
             <div className="text-[13px] leading-tight">
               <p className="flex items-center gap-1 text-[15px] font-bold tabular-nums"><Diamond /> <span ref={bind("gems")} /></p>
-              <p className="mt-1.5 flex gap-1" aria-label="분신">
+              <p role="img" className="mt-1.5 flex gap-1" aria-label="분신">
                 {Array.from({ length: SLOTS }, (_, i) => (
                   <span key={i} ref={bind(`slot${i}`)} hidden={i >= (info?.slots ?? 1)} className="relative h-4 w-7 overflow-hidden rounded-[5px] border border-white/30">
                     <span ref={bind(`fill${i}`)} className="absolute inset-0 origin-left scale-x-0" />
@@ -451,7 +451,7 @@ function TouchPad({ session, ability, bind }: { session: React.RefObject<Session
   return (
     <div className="pointer-events-none absolute inset-0 z-[5]">
       <div
-        aria-label="걷기"
+        role="group" aria-label="걷기"
         className="pointer-events-auto absolute bottom-0 left-0 h-[58%] w-1/2 touch-none"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);

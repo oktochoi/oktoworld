@@ -473,7 +473,7 @@ function Desk({ shift, lines, picking, onLook, onTurn, onPick, onSend, onCancel,
       <div role="group" aria-label="카메라" className="grid grid-cols-4 gap-1.5 lg:grid-cols-2 landscape:max-lg:grid-cols-2">
         {shift.cameras.map((id) => (
           <button key={id} type="button" aria-pressed={shift.viewing === id} aria-label={`${label(id)} ${CAMERAS[id].name}`} onClick={() => onLook(id)} className={cn("min-h-[46px] rounded-[9px] px-1 text-[13px] font-bold leading-tight lg:min-h-[42px] lg:px-2.5 lg:text-left", shift.viewing === id ? "bg-[#85E6BA] text-[#07110D]" : id === "unknown" ? "bg-[#3A1413] text-[#FFB59E] hover:bg-[#54201E]" : "bg-[#1C2429] text-[#DCE6E0] hover:bg-[#2A353B]")}>
-            <span className="tabular-nums lg:mr-1.5">{String(CAMERAS[id].no).padStart(2, "0")}</span>
+            <span className="tabular-nums lg:mr-0.5">{String(CAMERAS[id].no).padStart(2, "0")}</span>{" "}
             <span className="max-lg:block">{CAMERAS[id].name}</span>
           </button>
         ))}
