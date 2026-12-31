@@ -34,7 +34,7 @@ export interface Made {
   /** 만든 사람이 직접 풀었을 때 쓴 잉크. 0이면 아직 풀지 못했다. */
   solved: number;
 }
-export const START: Made = { ground: 0, parts: [{ id: "octo", x: 5, y: 2.42 }, { id: "rain", x: 5, y: 9.2 }], solved: 0 };
+export const START: Made = { ground: 0, parts: [{ id: "octo", x: 5, y: 2.45 }, { id: "rain", x: 5, y: 9.2 }], solved: 0 };
 /** 놓인 것들로 판을 짠다. 둥지가 있으면 도착, 별이 있으면 모으기, 아니면 버티기가 된다. */
 export function build(m: Made): Level {
   const has = (id: PartId) => m.parts.find((p) => p.id === id);
