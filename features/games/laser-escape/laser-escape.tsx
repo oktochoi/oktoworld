@@ -8,6 +8,7 @@ import { JOINTS } from "@/engines/laser/body";
 import { LIVES, type Game } from "@/engines/laser/game";
 import { ITEMS, ITEM_IDS } from "@/engines/laser/items";
 import { cn } from "@/lib/utils";
+import { playArm, playEnd, playGo } from "@/lib/track";
 import { IconButton, PanelHead, TextButton } from "../controls";
 import { Joystick } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
@@ -73,7 +74,10 @@ export function LaserEscape() {
     const made = createSession(
       canvas.current,
       {
-        onPhase: setPhase,
+        onPhase: (next) => {
+          setPhase(next);
+          if (next === "play") playGo();
+        },
         onError: setError,
         onLoad: (ratio, opened) => setLoad({ ratio, opened }),
         onSetup: setSetup,
@@ -85,7 +89,10 @@ export function LaserEscape() {
         onHud: (game) => paint(hud.current, game),
         onBanner: (title, note) => setBanner({ title, note, at: performance.now() }),
         onTraining: setTraining,
-        onResult: setResult,
+        onResult: (next) => {
+          setResult(next);
+          playEnd("fail", { score: next.stats.score, stage: next.stats.level, failPoint: "laser" });
+        },
         onParty: (players, turn) => setParty({ players, turn }),
         onSaved: setSaved,
       },
@@ -137,6 +144,7 @@ export function LaserEscape() {
     setKeys(next.keys);
     setOptions(false);
     root.current?.focus({ preventScroll: true });
+    playArm({ mode: next.mode, input: next.keys ? "keys" : "camera" });
     session.current?.start(next);
   }, []);
   const again = useCallback(() => begin(last.current), [begin]);

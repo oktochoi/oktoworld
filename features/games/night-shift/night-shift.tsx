@@ -9,6 +9,7 @@ import { CAMERAS, KINDS, KIND_IDS, type CameraId, type Kind } from "@/engines/ni
 import { LEVELS, LEVEL_IDS, type Level } from "@/engines/night/levels";
 import { label, type Event, type Shift } from "@/engines/night/shift";
 import { cn } from "@/lib/utils";
+import { playArm, playEnd, playGo, shared } from "@/lib/track";
 import { IconButton, PanelHead, Range, Segments } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { MixRanges, createVoice } from "../voice";
@@ -104,11 +105,17 @@ export function NightShift() {
     const made = createSession(
       canvas.current,
       {
-        onPhase: setPhase,
+        onPhase: (next) => {
+          setPhase(next);
+          if (next === "playing") playGo();
+        },
         onTick: () => setTick((n) => n + 1),
         onEvent,
         onResult: (next) => {
           setResult(next);
+          const { ending } = next.shift;
+          const lost = ending === "handover" || ending === "visitor" || ending === "worker";
+          playEnd(lost ? "fail" : "complete", { score: next.report.score, failPoint: ending ?? undefined });
           setSaved(read(theme));
         },
         onTrouble: setTrouble,
@@ -172,6 +179,7 @@ export function NightShift() {
       setResult(null);
       root.current?.focus({ preventScroll: true });
       try{localStorage.setItem("okto:night-shift:theme",theme)}catch{}
+      playArm({ mode: theme, difficulty: String(level) });
       void session.current?.start(level, seed).then(() => {
         if (session.current?.phase === "playing") tell("평소 모습을 외워 두세요. 곧 달라지기 시작해요", "plain");
       });
@@ -236,6 +244,7 @@ export function NightShift() {
     if (!result) return;
     try {
       await navigator.clipboard.writeText(challengeUrl(location.origin, { theme,level: result.shift.level, seed: result.shift.seed, score: result.report.score }));
+      shared("copy");
       setMessage("주소를 복사했어요. 받은 사람도 같은 순서로 같은 일을 겪어요");
     } catch {
       setMessage("주소를 복사하지 못했어요");

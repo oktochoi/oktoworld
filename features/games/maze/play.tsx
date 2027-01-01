@@ -7,6 +7,7 @@ import type { Direction, Maze } from "@/engines/maze/maze";
 import type { GearKind } from "@/engines/maze/world";
 import { shareFile } from "@/features/lab/gravity/share";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { Joystick } from "../joystick";
 import { useImmersion } from "../shell";
 import { IconButton, Pad, Portrait, Segments, TextButton } from "./controls";
@@ -30,6 +31,7 @@ const GEAR: Record<GearKind, [string, string]> = {
 const seconds = (value: number) => `${value.toFixed(1)}초`;
 const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}.${Math.floor((value * 10) % 10)}`;
 const milliseconds = (value: number) => (value < 0.01 ? "0.01ms보다 짧아요" : `${value.toFixed(value < 1 ? 2 : 1)}ms`);
+const factsOf = (mode: PlayMode, setup: Setup) => ({ mode, ...(setup.mode === "duel" && { stage: setup.level, difficulty: setup.difficulty }) });
 const freshSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 export function Play({ mode, settings, onSettings, synth, custom, onExit, covered, onMessage }: { mode: PlayMode; settings: Settings; onSettings: (change: Partial<Settings>) => void; synth: Synth | null; custom: { maze: Maze; level: Level } | null; /** 만든 미로를 풀다가 편집기로 돌아간다. */ onExit?: () => void; covered: boolean; onMessage: (text: string) => void }) {
@@ -57,6 +59,8 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
   const onEnd = useCallback(
     (ended: PlayView) => {
       const { setup, report } = ended;
+      if (ended.survival) playEnd("fail", { stage: ended.survival.stage, score: ended.survival.score, failPoint: "caught" });
+      else playEnd(report && !report.won && setup.mode === "duel" ? "fail" : "complete", { failPoint: "rival_first" });
       if (setup.mode === "duel" && report) setRecords(saveDuel(setup.level, setup.vision, setup.difficulty, report.won));
       else if (setup.mode === "survival" && ended.survival) {
         const saved = saveSurvival(ended.survival);
@@ -104,9 +108,10 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
     synth?.unlock();
     setIsNew(false);
     setStarted(true);
+    playStart(factsOf(mode, setup));
     sessionRef.current?.begin(setup);
     boardRef.current?.focus({ preventScroll: true });
-  }, [synth]);
+  }, [synth, mode]);
 
   const start = useCallback(
     (at?: number) => {
@@ -124,16 +129,18 @@ export function Play({ mode, settings, onSettings, synth, custom, onExit, covere
     if (view?.setup.mode === "survival") start();
     else {
       setIsNew(false);
+      if (view) playStart(factsOf(mode, view.setup));
       sessionRef.current?.retry();
       boardRef.current?.focus({ preventScroll: true });
     }
-  }, [view, start]);
+  }, [view, start, mode]);
 
   // 편집기에서 넘어오면 바로 시작한다.
   useEffect(() => {
     if (mode !== "custom" || !custom || !synth) return;
     const id = requestAnimationFrame(() => {
       setStarted(true);
+      playStart({ mode: "custom" });
       sessionRef.current?.begin({ mode: "solo", level: custom.level, maze: custom.maze, seed: 1 });
       boardRef.current?.focus({ preventScroll: true });
     });

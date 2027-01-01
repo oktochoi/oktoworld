@@ -1,3 +1,4 @@
+import { shared } from "@/lib/track";
 /** 저장을 눌렀을 때만 그림을 만든다. 모두 이 기기에서 처리한다. */
 const FONT = '"Pretendard Variable", "Apple SD Gothic Neo", sans-serif';
 
@@ -49,12 +50,14 @@ export async function shareFile(blob: Blob, name: string) {
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
+      shared("native");
       return;
     } catch (reason) {
       if ((reason as Error).name === "AbortError") return;
     }
   }
   download(blob, name);
+  shared("image_save");
 }
 
 /** 저장 목록에 넣을 작은 그림. */

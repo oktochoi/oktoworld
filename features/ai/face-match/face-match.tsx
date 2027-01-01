@@ -13,6 +13,7 @@ import type { Point } from "@/engines/face/landmarks";
 import { checkQuality, isBlocking } from "@/engines/face/quality";
 import { compareFaces } from "@/engines/face/score";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import type { ProblemKind } from "./messages";
 import {
   PhotoError,
@@ -88,6 +89,7 @@ export function FaceMatch() {
   );
 
   const begin = (order: Order) => {
+    if (slotsRef.current.every(({ status }) => status === "empty")) playStart();
     setReport(null);
     setFailure(null);
     setComparing(false);
@@ -201,6 +203,7 @@ export function FaceMatch() {
         aligned: [first.aligned, second.aligned],
         ms: performance.now() - startedAt,
       });
+      playEnd("complete");
       requestAnimationFrame(() => {
         stageRef.current?.focus({ preventScroll: true });
         stageRef.current?.scrollIntoView({ block: "nearest" });

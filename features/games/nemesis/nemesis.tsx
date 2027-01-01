@@ -8,6 +8,7 @@ import { FORMS, PLAYER, formOf, isBoss } from "@/engines/nemesis/rules";
 import { level, type EvolutionId, type Offer, type UpgradeId } from "@/engines/nemesis/upgrades";
 import type { World } from "@/engines/nemesis/world";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { IconButton, TextButton } from "../controls";
 import { Joystick } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
@@ -93,7 +94,10 @@ export function NemesisGame() {
           sync(made.world);
           setChoice(next);
         },
-        onResult: setResult,
+        onResult: (next) => {
+          setResult(next);
+          playEnd("fail", { stage: next.world.stage, failPoint: String(next.world.tally.hits.at(-1)?.cause ?? "") });
+        },
         onStick: (side, stick) => {
           const node = sticks.current[side];
           if (!node) return;
@@ -158,6 +162,7 @@ export function NemesisGame() {
     setSheet("");
     // 단추에 초점이 남으면 스페이스가 대시가 아니라 단추를 누른다.
     root.current?.focus({ preventScroll: true });
+    playStart({ mode: options.practice ? "practice" : "fight" });
     session.current?.start(options);
   }, []);
   const again = useCallback(() => begin(last.current), [begin]);

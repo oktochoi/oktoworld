@@ -1,5 +1,6 @@
 import { clock } from "./records";
 import type { Result } from "./session";
+import { shared } from "@/lib/track";
 
 const FONT = '"Pretendard Variable", "Apple SD Gothic Neo", sans-serif';
 const S = 1080;
@@ -73,6 +74,7 @@ export async function saveCard(r: Result, mode: string): Promise<boolean> {
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
+      shared("native");
       return true;
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return false;
@@ -84,5 +86,6 @@ export async function saveCard(r: Result, mode: string): Promise<boolean> {
   link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  shared("image_save");
   return true;
 }

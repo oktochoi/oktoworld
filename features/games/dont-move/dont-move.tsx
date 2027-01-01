@@ -18,6 +18,7 @@ import {
 } from "@/engines/vision/motion-profile";
 import { isPresent, raisedHands } from "@/engines/vision/pose";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { keep, readKept } from "../keep";
 import { createVoice } from "../voice";
@@ -172,6 +173,8 @@ export function DontMove() {
         if (event === "strike") navigator.vibrate?.([80, 50, 80]);
         if (event === "gameOver") navigator.vibrate?.([200, 60, 260]);
         if (event === "result") {
+          const won = state.outcome === "left" && state.cleared > 0;
+          playEnd(won ? "complete" : "fail", { score: state.score, stage: state.sector, failPoint: state.outcome ?? undefined });
           const saved = saveBest(state);
           setBests(saved.bests);
           setIsNew(saved.isNew);
@@ -298,6 +301,7 @@ export function DontMove() {
   const startGame = useCallback(
     (withKeys: boolean, level: Difficulty) => {
       soundRef.current?.start();
+      playStart({ difficulty: level, input: withKeys ? "keys" : "camera" });
       gameRef.current?.start({
         difficulty: level,
         missions: withKeys ? KEY_MISSIONS : CAMERA_MISSIONS,

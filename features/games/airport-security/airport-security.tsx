@@ -9,6 +9,7 @@ import { rulesFor } from "@/engines/airport/rulebook";
 import { shiftLength, type Shift } from "@/engines/airport/shift";
 import type { Synth } from "@/engines/audio/synth";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { IconButton } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { MixRanges, createVoice } from "../voice";
@@ -107,6 +108,7 @@ export function AirportSecurity() {
             setCareer(settled.career);
             setResult(null);
             setScreen("slip");
+            playEnd("complete", { score: settled.net });
           },
         },
         voice,
@@ -185,6 +187,7 @@ export function AirportSecurity() {
     setNamed(null);
     setResult(null);
     setPaused(false);
+    playStart({ stage: career.day });
     session.current?.begin(career);
     setScreen("work");
     root.current?.focus({ preventScroll: true });

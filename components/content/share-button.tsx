@@ -3,6 +3,7 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { shared } from "@/lib/track";
 
 /** 공유 창을 열고, 지원하지 않는 브라우저에서는 문구와 주소를 복사한다. */
 export function ShareButton({
@@ -16,9 +17,11 @@ export function ShareButton({
     try {
       if (navigator.share) {
         await navigator.share({ text, url });
+        shared("native");
         return;
       }
       await navigator.clipboard.writeText(`${text}\n${url}`);
+      shared("copy");
       setStatus("copied");
     } catch (error) {
       // 공유 창을 그냥 닫은 것은 실패가 아니다.

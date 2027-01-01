@@ -11,6 +11,7 @@ import {
 } from "@/engines/vision/blink";
 import type { FaceTracker } from "@/engines/vision/face-tracker";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { IconButton } from "../controls";
 import { keep, readKept } from "../keep";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
@@ -199,6 +200,7 @@ export function DontBlink() {
 
   const play = () => {
     setStage("playing");
+    playStart({ input: sessionRef.current?.tracker ? "camera" : "keys" });
     soundRef.current?.start();
     gameRef.current?.start();
     stageRef.current?.focus({ preventScroll: true });
@@ -274,7 +276,10 @@ export function DontBlink() {
       // 잡히는 순간에는 눈을 감고 있어도 보여 준다. 끝나면 카메라부터 끈다.
       const caught = state.phase === "caught";
       // 잡힌 순간 한 번만 끈다. 계속 끄면 다시 하기로 켠 카메라까지 꺼진다.
-      if (caught && !wasCaught) tracker?.closeCamera();
+      if (caught && !wasCaught) {
+        tracker?.closeCamera();
+        playEnd("fail", { score: state.score, stage: state.night, failPoint: "caught" });
+      }
       wasCaught = caught;
       if (stageRef.current) {
         stageRef.current.dataset.eyes = closed && !caught ? "closed" : "open";

@@ -9,6 +9,7 @@ import type { Shape } from "@/engines/face/geometry";
 import type { Point, RegionId } from "@/engines/face/landmarks";
 import type { PartId, Similarity } from "@/engines/face/score";
 import { cn } from "@/lib/utils";
+import { shared } from "@/lib/track";
 import { CompareViewer, type View } from "./compare-viewer";
 import { headline, meaning } from "./messages";
 import { FACE_COLORS } from "./outline";
@@ -266,6 +267,7 @@ function SaveCard({ report }: { report: MatchReport }) {
       });
       if (share) {
         await navigator.share({ files: [file] });
+        shared("native");
       } else {
         const url = URL.createObjectURL(file);
         const link = document.createElement("a");
@@ -273,6 +275,7 @@ function SaveCard({ report }: { report: MatchReport }) {
         link.download = file.name;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        shared("image_save");
         setMessage("이미지를 저장했어요.");
       }
     } catch (error) {

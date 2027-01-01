@@ -9,6 +9,7 @@ import { build, clampPart, GROUNDS, openMade, packMade, PARTS, START, type Made,
 import { INKS, type InkId } from "@/engines/ink/materials";
 import { PHYSICS } from "@/engines/ink/replay";
 import { cn } from "@/lib/utils";
+import { isPlaying, playEnd, playStart, shared } from "@/lib/track";
 import { useImmersion, useStage } from "../shell";
 import { createVoice } from "../voice";
 import { DressPage, LosePanel, MapPage, MarksPage, ModesPage, Palette, PickPage, SetPage, WinPanel, type ModeId, type Page, type Share } from "./panels";
@@ -167,6 +168,7 @@ export function InkHero() {
           onResult: (r) => {
             setNote("");
             setResult(r);
+            playEnd(r.won ? "complete" : "fail", { score: r.stars, failPoint: r.why });
             if (r.task.mode === "make" && r.won)
               setMade((m) => {
                 const next = { ...m, solved: r.ink };
@@ -241,6 +243,7 @@ export function InkHero() {
     setResult(null);
     setPage("home");
     session.current?.wake();
+    playStart({ mode: next.mode, stage: next.no });
     session.current?.start(next);
   }, [focus]);
   const menu = useCallback((to: Page = "home") => {
@@ -280,6 +283,8 @@ export function InkHero() {
     if (!at) return;
     focus();
     setResult(null);
+    // 그리던 것을 지우고 다시 그리는 것은 같은 판이다.
+    if (!isPlaying()) playStart({ mode: at.task.mode, stage: at.task.no });
     if (at.task.mode === "chaos") at.start(chaos(seedNow()));
     else if (keep) at.retry();
     else at.fresh();
@@ -363,9 +368,12 @@ export function InkHero() {
   };
   const send = async (text: string, link: string) => {
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text, url: link });
-      else {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ text, url: link });
+        shared("native");
+      } else {
         await navigator.clipboard.writeText(`${text}\n${link}`);
+        shared("copy");
         setNote("주소를 복사했어요");
         setToast({ text: "주소를 복사했어요", id: performance.now() });
       }

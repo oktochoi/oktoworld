@@ -8,6 +8,7 @@ import type { Perk } from "@/engines/heist/endless";
 import { E, SLOTS } from "@/engines/heist/state";
 import { ABILITIES, type Ability } from "@/engines/heist/tuning";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart, shared } from "@/lib/track";
 import { IconButton, TextButton } from "../controls";
 import { REACH, StickFace } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
@@ -54,6 +55,8 @@ export function TimeThief() {
   const [intro, setIntro] = useState(0);
   const [dare, setDare] = useState<Dare | null>(null);
   const [failed, setFailed] = useState(false);
+  /** 통계에 적을 마지막 들킨 까닭. */
+  const cause = useRef<string>("");
   const bind = (name: string) => (node: HTMLElement | SVGElement | null) => {
     hud.current[name] = node;
   };
@@ -81,15 +84,23 @@ export function TimeThief() {
           onPhase: setPhase,
           onStage: (next) => {
             setInfo(next);
+            playStart({ mode: next.run ? "endless" : "story", stage: next.run ? next.run.depth : next.id });
             setIntro(performance.now());
           },
-          onTrouble: setTrouble,
+          onTrouble: (next) => {
+            setTrouble(next);
+            cause.current = next.cause;
+          },
           onResult: (r) => {
             setNote("");
             setResult(r);
+            playEnd("complete", { score: r.stars });
           },
           onPerks: (list, run) => setPerks({ list, run }),
-          onOver: (run, record) => setOver({ run, record }),
+          onOver: (run, record) => {
+            setOver({ run, record });
+            playEnd("fail", { failPoint: cause.current });
+          },
           onSaved: setSaved,
           onHud: (h) => paint(hud.current, h, session.current),
           onReplay: ({ recording: on, file }) => {
@@ -155,11 +166,17 @@ export function TimeThief() {
     focus();
     session.current?.resume();
   }, []);
+  // 들켜도 되감으면 이어지므로, 처음부터 다시 하거나 나갈 때 실패로 센다.
+  const giveUp = () => {
+    if (session.current?.phase === "caught") playEnd("fail", { failPoint: cause.current });
+  };
   const again = useCallback(() => {
     focus();
+    giveUp();
     session.current?.restart();
   }, []);
   const menu = useCallback(() => {
+    giveUp();
     setPage("home");
     session.current?.menu();
   }, []);
@@ -225,9 +242,12 @@ export function TimeThief() {
     const link = dareLink(`${location.origin}/games/time-thief`, run ? { seed: run.seed } : { stage: r.stage === "13" ? "12" : r.stage });
     const text = run ? `TIME THIEF 끝없는 밤 ${run.depth}번째 방문까지 다녀왔어요.` : `TIME THIEF ${r.stage}층 ${r.name}, ${r.time.toFixed(1)}초. 되감기 ${r.rewinds}번.`;
     try {
-      if (navigator.share && touch) await navigator.share({ text, url: link });
-      else {
+      if (navigator.share && touch) {
+        await navigator.share({ text, url: link });
+        shared("native");
+      } else {
         await navigator.clipboard.writeText(`${text}\n${link}`);
+        shared("copy");
         setNote("주소를 복사했어요");
       }
     } catch (e) {

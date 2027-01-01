@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { KIND_INFO, defaultRadius, kindInfo } from "./bodies";
 import { CHALLENGES, type ChallengeId } from "./challenges";
 import { MixRanges } from "@/features/games/voice";
+import { shared } from "@/lib/track";
 import { IconButton, PanelHead, Range, TextButton, Toggle } from "./controls";
 import { distance, mass as massText, number, years } from "./format";
 import { listSaves, removeSave, renameSave, type SavedUniverse } from "./library";
@@ -278,6 +279,7 @@ export function SavesPanel({
     const url = `${location.origin}${location.pathname}#u=${code}`;
     try {
       await navigator.clipboard.writeText(url);
+      shared("copy");
       onMessage("주소를 복사했어요. 받은 사람도 이 우주를 이어서 볼 수 있어요.");
     } catch {
       onMessage("주소를 복사하지 못했어요.");

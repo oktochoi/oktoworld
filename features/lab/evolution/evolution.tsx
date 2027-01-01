@@ -11,6 +11,7 @@ import { PRESETS } from "@/engines/evolution/presets";
 import { keep, readKept } from "@/features/games/keep";
 import { FullButton, LeaveButton, useImmersion, useStage } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { CHALLENGES, obeys, type ChallengeId } from "./challenges";
 import { IconButton, PanelHead, TextButton } from "./controls";
 import { Editor } from "./editor";
@@ -135,6 +136,13 @@ export function Evolution() {
   const challenge = view?.challenge ?? null;
   const setMusic = useMusic(voice, stroll, { on: !muted, heat: intro ? 0 : view?.race || challenge ? 2 : 1 });
   const result = challenge?.result;
+  const mission = challenge?.id;
+  const missionLevel = challenge?.level;
+  useEffect(() => {
+    if (!mission) return;
+    if (!result) playStart({ mode: mission, stage: missionLevel });
+    else playEnd(result === "won" ? "complete" : "fail", { failPoint: result });
+  }, [mission, missionLevel, result]);
   useEffect(() => {
     if (challenge && result === "won") setLevels(saveLevel(challenge.id, challenge.level));
     // 같은 결과를 두 번 저장해도 값은 같다.
@@ -308,6 +316,7 @@ export function Evolution() {
     keep("evolution", { muted: value });
   };
   const enter = (start?: () => void) => {
+    if (!begun) playStart({ mode: "free" });
     start?.();
     setBegun(true);
     setIntro(false);

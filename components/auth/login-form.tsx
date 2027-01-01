@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { authErrorMessage } from "@/lib/auth/error-message";
 import { createClient } from "@/lib/supabase/client";
+import { track } from "@/lib/track";
 import { AuthHeading, Field, FormError, PasswordField } from "./form-parts";
 
 export function LoginForm() {
@@ -27,6 +28,7 @@ export function LoginForm() {
         password,
       });
       if (error) throw error;
+      track("login", { method: "email" });
       router.push("/mypage");
     } catch (error: unknown) {
       setError(authErrorMessage(error));

@@ -12,6 +12,7 @@ import { recordScore } from "@/lib/record-score";
 import { keep, readKept } from "@/features/games/keep";
 import { LeaveButton, useImmersion } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
+import { isPlaying, playEnd, playStart } from "@/lib/track";
 import { createReactionController, type ReactionState } from "./controller";
 import { summarize } from "./report";
 
@@ -137,6 +138,7 @@ export function ReactionTime() {
     if (!complete) return;
     const { average } = summarize(records);
     recordScore("reaction-time", average);
+    playEnd("complete", { score: average });
     const kept = readKept("reaction-time", { best: 0, muted: false });
     if (!kept.best || average < kept.best) keep("reaction-time", { ...kept, best: average });
     const timer = setTimeout(() => setShowReport(true), REPORT_DELAY_MS);
@@ -145,11 +147,14 @@ export function ReactionTime() {
 
   const press = () => {
     if (complete) return;
+    // 나갔다 돌아와 이어서 재도 끝을 셀 수 있게 한다.
+    if (!isPlaying()) playStart();
     synthRef.current?.unlock();
     controllerRef.current?.press();
   };
 
   const restart = () => {
+    playStart();
     flushSync(() => {
       setRecords([]);
       setBest(readKept("reaction-time", { best: 0 }).best);

@@ -7,6 +7,7 @@ import type { Synth } from "@/engines/audio/synth";
 import { COMBO, DASH, LAST, RATE, multiplier, type ItemKind, type Mode } from "@/engines/echo/rules";
 import type { World } from "@/engines/echo/world";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart, shared } from "@/lib/track";
 import { IconButton, PanelHead, Range, Segments, TextButton } from "../controls";
 import { Joystick } from "../joystick";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
@@ -96,6 +97,7 @@ export function EchoGame() {
         },
         onResult: (found) => {
           setResult(found);
+          playEnd("fail", { score: found.world.score, failPoint: found.world.death?.cause });
           readBest();
         },
         onHud: (world, goal) => paint(hud.current, world, goal),
@@ -159,6 +161,7 @@ export function EchoGame() {
       setMessage("");
       // 단추에 초점이 남으면 스페이스가 대시가 아니라 단추를 누른다.
       root.current?.focus({ preventScroll: true });
+      playStart({ mode: which });
       session.current?.start(which, seed.current);
     },
     [challenge],
@@ -220,6 +223,7 @@ export function EchoGame() {
     if (!result) return;
     try {
       await navigator.clipboard.writeText(challengeUrl(location.origin, { mode: result.world.mode, seed: result.world.seed, score: result.world.score }));
+      shared("copy");
       setMessage("주소를 복사했어요. 같은 배치에서 내 점수에 도전할 수 있어요");
     } catch {
       setMessage("주소를 복사하지 못했어요");

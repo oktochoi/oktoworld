@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { Synth } from "@/engines/audio/synth";
 import { recordScore } from "@/lib/record-score";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { keep, readKept } from "../keep";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { createVoice } from "../voice";
@@ -111,6 +112,7 @@ export function SequenceMemory() {
         setBest((value) => Math.max(value, next.score));
         if (next.phase === "over" && previous.phase !== "over") {
           recordScore("sequence-memory", next.score);
+          playEnd("fail", { score: next.score, stage: next.level, failPoint: "wrong_order" });
         }
         playSound(synth, next, previous);
       },
@@ -159,6 +161,7 @@ export function SequenceMemory() {
     setBefore(best);
     // 시작 버튼이 사라져도 키보드 위치를 판 안에 남긴다.
     boardRef.current?.focus({ preventScroll: true });
+    playStart();
     controllerRef.current?.start();
   };
 

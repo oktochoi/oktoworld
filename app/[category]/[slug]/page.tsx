@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/content/empty-state";
 import { JsonLd } from "@/components/content/json-ld";
 import { ReadingGuide } from "@/components/content/reading-guide";
 import { SectionHeader } from "@/components/content/section-header";
+import { TrackView } from "@/components/content/track-view";
 import { Container } from "@/components/layout/container";
 import { bodies } from "@/content/bodies";
 import { GameShell, OpenStage } from "@/features/games/shell";
@@ -73,6 +74,7 @@ export default async function ContentPage({ params }: Props) {
 
   return (
     <Container className={isArticle ? "pt-2 md:pt-4" : "pt-0 md:pt-1"}>
+      <TrackView id={contentKey(entry)} name={entry.title} category={entry.category} theme={entry.tags[0]} />
       <article>
         <header className={isArticle ? "mx-auto max-w-prose" : undefined}>
           <Breadcrumb category={entry.category} />
@@ -99,7 +101,9 @@ export default async function ContentPage({ params }: Props) {
             <GameShell id={contentKey(entry)}>
               <Runtime contentKey={contentKey(entry)} />
             </GameShell>
-            <Connections from={entry} to={pairs} className="mt-4" />
+            <div data-next="pair">
+              <Connections from={entry} to={pairs} className="mt-4" />
+            </div>
           </div>
         )}
 
@@ -120,17 +124,20 @@ export default async function ContentPage({ params }: Props) {
           )}
         </div>
         {isArticle && (
-          <Connections
-            from={entry}
-            to={pairs}
-            className="mx-auto mt-8 max-w-prose"
-          />
+          <div data-next="pair">
+            <Connections
+              from={entry}
+              to={pairs}
+              className="mx-auto mt-8 max-w-prose"
+            />
+          </div>
         )}
       </article>
 
       {more.length > 0 && (
         <section
           aria-labelledby="more"
+          data-next="more"
           className="mt-12 border-t border-ink pt-6"
         >
           <SectionHeader id="more" title="다른 콘텐츠" />

@@ -25,6 +25,7 @@ import type { BodyKind } from "@/engines/gravity/world";
 import { keep, readKept } from "@/features/games/keep";
 import { FullButton, LeaveButton, useImmersion, useStage } from "@/features/games/shell";
 import { cn } from "@/lib/utils";
+import { playEnd, playStart } from "@/lib/track";
 import { KIND_INFO, kindInfo } from "./bodies";
 import { CHALLENGES, findChallenge } from "./challenges";
 import { IconButton, PANEL, TextButton } from "./controls";
@@ -266,6 +267,13 @@ export function Gravity() {
     return () => clearInterval(timer);
   }, [session, selected]);
 
+  const mission = challenge?.id;
+  const missionLevel = challenge?.level;
+  useEffect(() => {
+    if (!mission) return;
+    if (!result) playStart({ mode: mission, stage: missionLevel });
+    else playEnd(result === "won" ? "complete" : "fail", { failPoint: result });
+  }, [mission, missionLevel, result]);
   useEffect(() => {
     if (challenge && result === "won") setLevels(saveLevel(challenge.id, challenge.level));
     // 같은 결과를 두 번 저장해도 값은 같다.
@@ -385,6 +393,7 @@ export function Gravity() {
     keep("gravity", { muted: value });
   };
   const enter = (start?: () => void) => {
+    if (!begun && !start) playStart({ mode: "free" });
     start?.();
     setBegun(true);
     setIntro(false);

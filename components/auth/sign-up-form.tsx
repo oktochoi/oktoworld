@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { authErrorMessage } from "@/lib/auth/error-message";
 import { createClient } from "@/lib/supabase/client";
+import { track } from "@/lib/track";
 import { AuthHeading, Field, FormError, PasswordField } from "./form-parts";
 
 export function SignUpForm() {
@@ -28,7 +29,7 @@ export function SignUpForm() {
     setIsLoading(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -37,6 +38,8 @@ export function SignUpForm() {
         },
       });
       if (error) throw error;
+      // 이미 있는 주소로 가입하면 Supabase가 빈 identities를 돌려준다. 그때는 세지 않는다.
+      if (data.user?.identities?.length) track("sign_up", { method: "email" });
       router.push("/auth/sign-up-success");
     } catch (error: unknown) {
       setError(authErrorMessage(error));

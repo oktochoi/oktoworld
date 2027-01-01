@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/content/sound-toggle";
 import type { Game } from "@/engines/scream/game";
 import { cn } from "@/lib/utils";
+import { playArm, playEnd, playGo } from "@/lib/track";
 import { IconButton, PanelHead, TextButton } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
 import { saveCard } from "./card";
@@ -76,6 +77,7 @@ export function DontScream() {
       {
         onPhase: (p) => {
           setPhase(p);
+          if (p === "play") playGo();
           if (p !== "play") {
             setBag(null);
             if (document.pointerLockElement) document.exitPointerLock();
@@ -97,7 +99,10 @@ export function DontScream() {
         onSay: (text, more) => setSay(text ? { text, note: more, at: performance.now() } : null),
         onNote: setNote,
         onBag: () => setBag((b) => (b ? null : (session.current?.game ?? null))),
-        onResult: setResult,
+        onResult: (r) => {
+          setResult(r);
+          playEnd(r.won ? "complete" : "fail", { stage: r.floor, failPoint: r.left ? "quit" : "caught" });
+        },
         onParty: (players, turn) => setParty({ players, turn }),
         onSaved: setSaved,
       },
@@ -168,6 +173,7 @@ export function DontScream() {
     setSay(null);
     clearMeter();
     root.current?.focus({ preventScroll: true });
+    playArm({ mode: s.kind, input: s.mic ? "mic" : "keys" });
     void session.current?.begin(s);
     // 마이크 없이 하면 보정 화면이 없으므로 지금 누른 김에 가둔다.
     if (!s.mic && (s.kind === "escape" || s.kind === "survive")) lock();

@@ -14,3 +14,19 @@
 - Google 태그는 환경변수 `NEXT_PUBLIC_GA_ID`가 있을 때만 들어간다. 넣고 다시 배포하면 태그, 보안 정책(CSP), 개인정보처리방침의 설명이 함께 켜진다.
 - 공개 주소는 `NEXT_PUBLIC_SITE_URL`이다. 비우면 Vercel의 운영 주소를 쓴다. 등록 도구에 넣은 주소와 같아야 한다.
 - 자기 공유 그림이 없는 페이지만 `openGraphPage`를 쓴다.
+
+## 이용 기록(GA4 이벤트)
+
+`lib/track.ts` 한 곳에서 보낸다. 측정 ID가 없으면 보내지 않는다. 이메일, 영상, 사진, 소리와 얼굴·몸·소리를 잰 값(닮은 정도, 음량 등)은 넣지 않는다. 승패와 점수는 보낸다.
+
+| 이벤트 | 언제 |
+| --- | --- |
+| `game_view` / `article_view` | 체험이나 글을 열 때 |
+| `game_start` | 새 판을 시작할 때마다. 카메라와 마이크를 쓰는 게임은 준비가 끝나 실제로 놀기 시작할 때. 멈췄다 이어 하는 것은 세지 않는다 |
+| `game_retry` | 같은 방문에서 두 번째 판부터 `game_start`와 함께 |
+| `game_complete` / `game_fail` / `test_complete` | 판이 끝날 때. 점수를 겨루는 끝없는 게임은 늘 `game_fail`로 끝난다. 자유 모드에는 끝이 없다 |
+| `game_share` | `share_method`: `native`(공유 창), `copy`(주소 복사), `image_save`(그림 저장) |
+| `next_game_click` | 글 아래의 짝(`pair`)이나 다른 콘텐츠(`more`)를 누를 때 |
+| `sign_up` / `login` | 가입을 신청하거나 로그인했을 때. `method`만 보낸다 |
+
+매개변수: `game_id`, `game_name`, `game_category`, `game_theme`, `game_mode`, `game_stage`, `game_difficulty`, `input_type`, `play_no`, `play_time_sec`(멈춘 시간 포함), `score`, `fail_point`, `share_method`, `next_id`, `link_place`. 점수의 뜻은 게임마다 달라서 게임끼리 견주지 않는다.

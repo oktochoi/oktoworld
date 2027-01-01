@@ -20,7 +20,7 @@ export function VisitStats() {
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${site.gaId}`} />
           <Script id="google-tag">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(site.gaId)});`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(site.gaId)});(window.oktoWaiting||[]).splice(0).forEach(function(e){gtag.apply(null,e);});`}
           </Script>
         </>
       )}
