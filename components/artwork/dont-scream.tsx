@@ -7,37 +7,6 @@ const ears = (n: number, long: number, wide: number, fill: string, line: string,
     </g>
   ));
 
-/** 복도 끝에서 손전등에 걸린 귀꽃. */
-function dontscream() {
-  return (
-    <>
-      <rect width="400" height="300" fill="#050708" />
-      <path d="M0 0H400L262 104H138z" fill="#141B1B" />
-      <path d="M0 300H400L262 196H138z" fill="#1B2222" />
-      <path d="M0 0L138 104V196L0 300z" fill="#222C2B" />
-      <path d="M400 0L262 104V196L400 300z" fill="#2A1514" />
-      <path d="M0 176L138 154V196L0 300z" fill="#1B3430" />
-      <path d="M400 176L262 154V196L400 300z" fill="#2B1C1A" />
-      <path d="M0 170L138 151V155L0 178zM400 170L262 151V155L400 178z" fill="#B08A3E" />
-      <circle cx="338" cy="92" r="46" fill="#A92929" fillOpacity="0.28" />
-      <circle cx="338" cy="92" r="9" fill="#FF6A4C" />
-      <circle cx="196" cy="156" r="112" fill="#F3E8CC" fillOpacity="0.1" />
-      <circle cx="196" cy="156" r="82" fill="#F3E8CC" fillOpacity="0.13" />
-      <g fill="none" stroke="#B99E8E" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M176 176L112 142L88 236" />
-        <path d="M216 176L280 142L304 236" />
-        <path d="M184 186L148 176L142 226" strokeWidth="9" stroke="#8E7468" />
-        <path d="M208 186L244 176L250 226" strokeWidth="9" stroke="#8E7468" />
-      </g>
-      <g transform="translate(196 144)">
-        {ears(7, 74, 27, "#7C3A32", "#E0AF97")}
-        {ears(7, 54, 21, "#9A4C40", "#EDC3AC", 25)}
-        {ears(6, 34, 14, "#BE6D58", "#F6D8C4", 8, 2.5)}
-        <circle r="9" fill="#0C0303" />
-      </g>
-    </>
-  );
-}
 /** 파형과 그 힘의 높이를 가로지르는 줄. */
 function soundlevel() {
   const wave = Array.from({ length: 73 }, (_, i) => {
@@ -123,9 +92,9 @@ function earspace() {
     </>
   );
 }
-export const screamArtworks = { dontscream, soundlevel, fourier, noisegate, hearingpath, earspace };
+export const screamArtworks = { soundlevel, fourier, noisegate, hearingpath, earspace };
 export const screamGrounds = {
-  dontscream: "on-dark bg-[#050708] text-paper",
+  dontscream: "on-dark bg-[#1E120F] text-paper",
   soundlevel: "bg-[#F1BE62] text-ink",
   fourier: "bg-[#DDEBE4] text-ink",
   noisegate: "on-dark bg-[#263A44] text-paper",

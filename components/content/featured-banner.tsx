@@ -38,7 +38,10 @@ export function FeaturedBanner({ entry }: { entry: ContentEntry }) {
       <Artwork
         id={entry.artwork}
         preserveAspectRatio="xMidYMax slice"
-        className="aspect-[4/3] w-full self-end"
+        sizes="(min-width: 640px) 360px, 440px"
+        // 휴대폰에서는 세로로 길게 잘라 쓰므로 칸보다 넓은 그림이 필요하다.
+        eager
+        className="aspect-[4/3] h-full w-full"
       />
     </Link>
   );

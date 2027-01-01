@@ -1,10 +1,13 @@
+import Image from "next/image";
 import type { ArtworkId } from "@/lib/catalog/types";
+import { cn } from "@/lib/utils";
+import { covers, hasCover, type CoverId } from "./covers";
 import { screamArtworks, screamGrounds } from "./dont-scream";
 import { inkArtworks, inkGrounds } from "./ink-hero";
-import { isobox, rewindtape, searchgrid, sightcone, timethief, twolines } from "./time-thief";
+import { isobox, rewindtape, searchgrid, sightcone, twolines } from "./time-thief";
 
 /**
- * 콘텐츠 표지. 이미지 요청 없이 그리는 SVG이고 공유 이미지에도 같은 도형을 쓴다.
+ * 콘텐츠 표지. 체험은 장면 사진(covers.ts)이고, 글은 여기에서 그리는 SVG다.
  * 공유 이미지 렌더러가 CSS 변수를 읽지 못하므로 색은 값으로 적는다.
  */
 const color = {
@@ -17,95 +20,6 @@ const color = {
 };
 
 const round = (value: number) => Math.round(value * 10) / 10;
-
-/** 감시 화면 세 개. 켜 둔 복도에 누가 서 있다. NIGHT SHIFT. */
-function monitors() {
-  // 큰 화면은 자명고등학교 복도, 오른쪽은 퐁이랜드와 해무연구소.
-  return (
-    <>
-      <rect width="400" height="300" fill="#07090B" />
-      <rect x="12" y="46" width="234" height="208" rx="9" fill="#1A2226" />
-      <g transform="translate(20 54)">
-        <rect width="218" height="192" fill="#1D4236" />
-        <path d="M0 0H218L136 62H82z" fill="#0F241E" />
-        <path d="M0 192H218L136 112H82z" fill="#4C7B68" />
-        <path d="M82 112H136L146 122H72z" fill="#2F5648" />
-        <path d="M218 0L136 62V112L218 192z" fill="#173329" />
-        <path d="M218 36L186 55V110L218 131zM177 60L158 71V101L177 109z" fill="#1F3F7A" />
-        <path d="M202 45V121M218 82L186 82M167 66V105M177 85H158" stroke="#0F241E" strokeWidth="3" />
-        <path d="M22 52L56 68V132L22 166zM64 72L76 78V112L64 124z" fill="#2B6B58" />
-        <path d="M30 76L46 81V104L30 104z" fill="#0F241E" />
-        <path d="M8 34L52 53V70L8 56z" fill="#0F241E" />
-        <path d="M17 45L42 55" stroke="#D5E8C8" strokeWidth="5" />
-        <path d="M94 8L124 8L118 22H99z" fill="#EFFFE6" />
-        <path d="M103 34H115L113 40H105z" fill="#EFFFE6" />
-        <ellipse cx="109" cy="176" rx="29" ry="6" fill="#1D4236" />
-        <path d="M99 148H107V176H99zM111 148H119V176H111z" fill="#0B1210" />
-        <path d="M94 92L84 134M124 92L134 134" stroke="#0B1210" strokeWidth="10" strokeLinecap="round" />
-        <circle cx="82" cy="141" r="5" fill="#CFC5B4" />
-        <circle cx="136" cy="141" r="5" fill="#CFC5B4" />
-        <path d="M93 88H125L131 156H87z" fill="#0B1210" />
-        <path d="M100 88L109 101L118 88z" fill="#E6E9E1" />
-        <path d="M106 98H112L114 119L109 125L104 119z" fill="#C23A3A" />
-        <path d="M109 47C94 47 89 58 89 72V112L96 105L101 114L105 100H113L117 114L122 105L129 112V72C129 58 124 47 109 47z" fill="#050807" />
-        <path d="M107 62Q104 78 107 97H111Q109 78 111 62z" fill="#CFC5B4" />
-      </g>
-      <rect x="15" y="49" width="228" height="202" rx="7" fill="none" stroke="#85E6BA" strokeWidth="6" />
-      <circle cx="34" cy="68" r="6" fill="#E5484D" />
-      <rect x="254" y="46" width="134" height="100" rx="9" fill="#1A2226" />
-      <g transform="translate(260 52)">
-        <rect width="122" height="88" fill="#2A1C44" />
-        <path d="M0 0H122V12A10 9 0 0 1 102 12A10 9 0 0 1 81 12A10 9 0 0 1 61 12A10 9 0 0 1 41 12A10 9 0 0 1 20 12A10 9 0 0 1 0 12z" fill="#B63A3A" />
-        <path d="M20 0H41V12A10 9 0 0 1 20 12zM61 0H81V12A10 9 0 0 1 61 12zM102 0H122V12A10 9 0 0 1 102 12z" fill="#EBDCC6" />
-        <path d="M46 52C36 34 36 18 44 17S56 34 56 50M68 50C68 32 74 15 82 18S84 38 76 53" fill="#EDE4DA" stroke="#EDE4DA" strokeWidth="6" strokeLinejoin="round" />
-        <path d="M47 45C42 34 42 25 45 24S52 36 52 46M71 45C72 34 77 24 80 26S78 38 75 46" fill="#D98C98" />
-        <path d="M35 88C29 83 27 77 27 70C27 54 42 42 61 42S95 54 95 70C95 77 93 83 87 88z" fill="#EDE4DA" />
-        <circle cx="48" cy="66" r="7" fill="#120B12" />
-        <circle cx="74" cy="66" r="7" fill="#120B12" />
-        <circle cx="48" cy="66" r="2.6" fill="#FF4B4B" />
-        <circle cx="74" cy="66" r="2.6" fill="#FF4B4B" />
-        <path d="M57 75H65L61 80z" fill="#C9566A" />
-      </g>
-      <rect x="254" y="154" width="134" height="100" rx="9" fill="#1A2226" />
-      <g transform="translate(260 160)">
-        <rect width="122" height="88" fill="#59614F" />
-        <path d="M0 62H122V88H0z" fill="#3A4036" />
-        <rect x="70" y="10" width="38" height="52" fill="#20261F" />
-        <path d="M89 10V62" stroke="#59614F" strokeWidth="3" />
-        <path d="M8 6H52L48 12H12z" fill="#F4F6DC" />
-        <path d="M12 12H48L62 62H0z" fill="#747C64" />
-        <g fill="none" stroke="#0C100D" strokeWidth="5" strokeLinecap="round">
-          <path d="M36 60V72M24 78L36 72L48 78" />
-        </g>
-        <path d="M22 53H50V60H22zM23 28H30V54H23z" fill="#0C100D" />
-      </g>
-    </>
-  );
-}
-
-/** 스캐너에 비친 여행 가방. 색이 재질을 말해 준다. */
-function airport() {
-  return (
-    <>
-      <rect width="400" height="300" fill="#DDF1F0" />
-      <path d="M0 252H400V300H0z" fill="#1D3B4A" />
-      {[-10, 50, 110, 170, 230, 290, 350].map((x) => <path key={x} d={`M${x + 24} 252L${x} 300`} stroke="#3F6B7C" strokeWidth="6" />)}
-      <path d="M162 62V38Q162 28 172 28H228Q238 28 238 38V62" fill="none" stroke="#55808C" strokeWidth="11" />
-      <rect x="58" y="62" width="284" height="178" rx="26" fill="#BFDCDD" stroke="#55808C" strokeWidth="9" />
-      <circle cx="104" cy="248" r="13" fill="#1D3B4A" />
-      <circle cx="296" cy="248" r="13" fill="#1D3B4A" />
-      <g style={{ mixBlendMode: "multiply" }}>
-        <rect x="80" y="126" width="124" height="88" rx="9" fill="#6FA5EE" />
-        <rect x="92" y="137" width="100" height="58" rx="4" fill="#4377D6" />
-        <path d="M150 92C196 154 262 160 304 108C296 190 196 206 142 114z" fill="#F3A550" />
-        <path d="M250 206C224 206 224 170 250 170C246 144 288 142 288 168L306 174 290 184C290 200 276 206 250 206z" fill="#A77BE8" />
-        <path d="M84 88H132" stroke="#7CC48C" strokeWidth="17" strokeLinecap="round" />
-      </g>
-      <circle cx="272" cy="165" r="5" fill="#2B1C55" />
-      <path d="M226 132H214V216H238M296 216H320V132H308" fill="none" stroke="#E4572E" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  );
-}
 
 /** 세 장의 색이 겹치는 곳. */
 function overlap() {
@@ -202,45 +116,6 @@ function ruleboard() {
   );
 }
 
-/** 몸을 기울여 붉은 빛 사이를 빠져나가는 요원. LASER ESCAPE. */
-function laserescape() {
-  const beam = (x1: number, y1: number, x2: number, y2: number, tone = "#FF2548") => (
-    <g key={`${x1}${y1}`} strokeLinecap="round">
-      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={tone} strokeOpacity="0.16" strokeWidth="44" />
-      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={tone} strokeOpacity="0.32" strokeWidth="26" />
-      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={tone} strokeWidth="13" />
-      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke="#fff" strokeWidth="5" />
-    </g>
-  );
-  const limb = (d: string, w: number) => (
-    <g key={d} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} stroke="#A9BBDA" strokeWidth={w + 6} />
-      <path d={d} stroke="#27344E" strokeWidth={w} />
-    </g>
-  );
-  return (
-    <>
-      <rect width="400" height="300" fill="#0A1020" />
-      <path d="M0 0L128 74V214L0 300M400 0L272 74V214L400 300M128 74H272M128 214H272M0 150H128M272 150H400" fill="none" stroke="#24345A" strokeWidth="5" />
-      <rect x="128" y="74" width="144" height="140" fill="#101A33" />
-      {beam(-20, 66, 420, 34)}
-      {beam(92, -20, 130, 320)}
-      <g transform="translate(236 176) rotate(17)">
-        {limb("M-46 6L-84 44 -62 88", 22)}
-        {limb("M46 6L92 -14 116 -58", 22)}
-        <path d="M-56 4Q0 -16 56 4L44 74 48 150H-48L-44 74z" fill="#27344E" stroke="#A9BBDA" strokeWidth="6" strokeLinejoin="round" />
-        <path d="M-40 22L-14 50V120M40 22L14 50V120" fill="none" stroke="#D9FF72" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="0" cy="26" r="10" fill="#fff" stroke="#D9FF72" strokeWidth="5" />
-        <circle cx="117" cy="-62" r="15" fill="#121B2E" stroke="#D9FF72" strokeWidth="6" />
-        <path d="M-36 -48C-40 -104 40 -104 36 -48L32 -22Q0 6 -32 -22z" fill="#33425F" stroke="#A9BBDA" strokeWidth="6" />
-        <path d="M-31 -62H31L27 -40 7 -36 0 -42 -7 -36 -27 -40z" fill="#D9FF72" />
-        <path d="M-24 -58H4" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
-      </g>
-      {beam(410, 150, 330, 320, "#36D8FF")}
-    </>
-  );
-}
-
 /** 관절 점이 차례로 이어진 몸. */
 function keypoints() {
   const P = { h: [200, 88], l: [146, 142], r: [254, 142], el: [84, 170], er: [318, 118], wl: [52, 108], wr: [350, 56] };
@@ -324,104 +199,6 @@ function between() {
           <circle cx={x} cy={y(x)} r="21" fill={color.lime} stroke={color.ink} strokeWidth="7" />
         </g>
       ))}
-    </>
-  );
-}
-
-/** 작은 기체 하나와 마주 선 여섯 장갑의 핵. NEMESIS. */
-function nemesis() {
-  return (
-    <>
-      <rect width="400" height="300" fill="#0B0F1E" />
-      <path d="M0 236L150 186H400M40 300L168 190M196 300l-8-112M330 300L226 188M400 262L250 188" stroke="#253056" strokeWidth="4" fill="none" />
-      <circle cx="256" cy="120" r="112" fill="#FF365E" fillOpacity="0.13" />
-      {[0, 60, 120, 180, 240, 300].map((a) => (
-        <g key={a} transform={`translate(256 120) rotate(${a + 14})`}>
-          <path d="M52 -34L92 -46 112 -12 104 30 62 34 48 0z" fill={a % 120 ? "#3B4470" : "#56619A"} stroke="#0B0F1E" strokeWidth="5" />
-          <path d="M70 -26L92 -34 102 -10" fill="none" stroke="#FF6B88" strokeWidth="5" strokeLinecap="round" />
-        </g>
-      ))}
-      <path d="M256 70l43 25v50l-43 25-43-25V95z" fill="#171E3A" stroke="#7C88BF" strokeWidth="6" />
-      <circle cx="256" cy="120" r="28" fill="#FF365E" />
-      <circle cx="248" cy="112" r="10" fill="#FFD9E0" />
-      <path d="M208 160L112 226" stroke="#FF365E" strokeWidth="5" strokeDasharray="3 13" strokeLinecap="round" />
-      {[[186, 176], [160, 150], [206, 206], [138, 190]].map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="9" fill="#FFD9E0" stroke="#FF365E" strokeWidth="6" />
-      ))}
-      <g transform="translate(76 244) rotate(-34)">
-        <path d="M-50 -8L-22 -6V6L-50 8l12-8z" fill="#FFD469" />
-        <path d="M46 0L6 -17 -14 -40 -28 -36 -18 -10V10L-28 36l14 4L6 17z" fill="#DCEBFF" stroke="#0B0F1E" strokeWidth="5" strokeLinejoin="round" />
-        <path d="M28 0L4 -8V8z" fill="#22B8DB" />
-        <path d="M-14 -40l30 7M-14 40l30-7" stroke="#6BE8FF" strokeWidth="7" strokeLinecap="round" />
-      </g>
-    </>
-  );
-}
-
-/** 앞서 달리는 나와 뒤따르는 과거의 나. ECHO. */
-function echo() {
-  const jelly = (x: number, y: number, turn: number, fill: string, line: string, me: boolean) => (
-    <g key={`${x}`} transform={`translate(${x} ${y}) rotate(${turn})`}>
-      {me && (
-        <>
-          <path d="M-4 -42Q-6 -64 -26 -70" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
-          <path d="M-4 -42Q-6 -64 -26 -70" fill="none" stroke="#7FBF35" strokeWidth="6" strokeLinecap="round" />
-          <circle cx="-27" cy="-70" r="11" fill="#FFE667" stroke="#fff" strokeWidth="5" />
-        </>
-      )}
-      <ellipse rx="58" ry="46" fill={fill} fillOpacity={me ? 1 : 0.38} stroke={line} strokeWidth="7" />
-      {[-4, 26].map((e) => (
-        <g key={e}>
-          <ellipse cx={e} cy="-8" rx={me ? 14 : 10} ry={me ? 17 : 14} fill={me ? "#fff" : "#0C0F20"} />
-          {me && <ellipse cx={e + 5} cy="-7" rx="7.5" ry="9.5" fill="#1B2410" />}
-        </g>
-      ))}
-      {me && <path d="M8 18q8 8 17 1" fill="none" stroke="#1B2410" strokeWidth="5" strokeLinecap="round" />}
-    </g>
-  );
-  return (
-    <>
-      <rect width="400" height="300" fill="#101326" />
-      <rect x="-30" y="26" width="460" height="248" rx="34" fill="#1B2140" stroke="#343D68" strokeWidth="7" />
-      <path d="M200 26H396" stroke="#FF5577" strokeWidth="7" />
-      <path d="M20 250C60 120 120 90 178 150S270 236 330 118" fill="none" stroke="#fff" strokeOpacity="0.25" strokeWidth="6" strokeDasharray="2 17" strokeLinecap="round" />
-      {jelly(56, 208, -38, "#49DFFF", "#49DFFF", false)}
-      {jelly(128, 128, 14, "#AC80FF", "#AC80FF", false)}
-      {jelly(222, 186, 26, "#FF5577", "#FF5577", false)}
-      {jelly(318, 124, -20, "#D9FF72", "#fff", true)}
-      <g strokeLinejoin="round" stroke="#141225" strokeWidth="5">
-        <path d="M344 208h26l12 15-25 29-25-29z" fill="#FFE667" />
-        <path d="M350 208l-6 15 13 29 13-29-6-15z" fill="#FFF6B8" stroke="none" />
-      </g>
-    </>
-  );
-}
-
-/** 앞서가는 사람과 길을 따지는 상대. MAZE. */
-function maze() {
-  const walls =
-    "M56 24v36M164 24v36M272 24v36M56 60v36M92 60v36M128 60h36M200 60v36M236 60v36M272 60v36M308 60h36M344 60v36M56 96h36M56 96v36M92 96h36M128 96h36M128 96v36M164 96h36M236 96v36M272 96h36M308 96v36M344 96v36M92 132v36M164 132h36M164 132v36M200 132h36M236 132h36M272 132v36M308 132h36M344 132v36M20 168h36M56 168h36M92 168h36M128 168h36M128 168v36M164 168h36M236 168h36M236 168v36M272 168h36M308 168v36M56 204h36M92 204v36M164 204v36M200 204h36M200 204v36M272 204v36M308 204h36M20 240h36M92 240h36M128 240h36M164 240v36M236 240h36M272 240h36M308 240h36M344 240h36M20 24h360v252h-360z";
-  return (
-    <>
-      <rect width="400" height="300" fill="#080B14" />
-      <rect x="20" y="24" width="360" height="252" fill="#101630" />
-      <path d="M38 42L38 78L38 114L38 150L74 150L74 114L110 114L110 150L146 150L146 114L182 114L218 114L218 78L218 42L254 42L254 78L254 114L290 114L290 150L326 150L326 186L362 186L362 222L326 222L290 222" fill="none" stroke="#D9FF72" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" opacity="0.4" />
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d={walls} stroke="#04060D" strokeWidth="9" transform="translate(0 5)" />
-        <path d={walls} stroke="#3A476E" strokeWidth="8" />
-        <path d={walls} stroke="#6F82B8" strokeWidth="2" transform="translate(0 -2)" />
-      </g>
-      <circle cx="362" cy="258" r="12" fill="#FFE36E" fillOpacity="0.3" stroke="#FFE36E" strokeWidth="4" />
-      <g transform="translate(218 42)">
-        <circle r="12" fill="#FF526F" />
-        <rect x="-8" y="-5" width="16" height="8" rx="3" fill="#0B0F1C" />
-        <path d="M-4 -3v4M4 -3v4" stroke="#FF9BAD" strokeWidth="2.5" />
-      </g>
-      <g transform="translate(290 222)">
-        <circle r="13" fill="#D9FF72" />
-        <rect x="-9" y="-6" width="18" height="9" rx="3" fill="#0B0F1C" />
-        <path d="M-4 -4v5M4 -4v5" stroke="#D9FF72" strokeWidth="3" />
-      </g>
     </>
   );
 }
@@ -584,66 +361,6 @@ function bounce() {
   );
 }
 
-/** 첫 세대의 주저앉은 몸과 달리는 몸. EVOLUTION. */
-function walker() {
-  const eye = (x: number, y: number) => (
-    <g key={x}>
-      <circle cx={x} cy={y} r="13" fill={color.paper} stroke={color.ink} strokeWidth="4" />
-      <circle cx={x + 4} cy={y - 1} r="6" fill={color.ink} />
-    </g>
-  );
-  const limbs = "M150 122L112 170L84 206M150 122L168 176L142 222M258 122L236 176L272 208M258 122L300 160L334 214";
-  return (
-    <>
-      <rect width="400" height="300" fill="#F5F5EF" />
-      <path d="M50 0V300M100 0V300M150 0V300M200 0V300M250 0V300M300 0V300M350 0V300M0 50H400M0 100H400M0 150H400M0 200H400" stroke="#E3E5DD" strokeWidth="2" />
-      <rect y="232" width="400" height="68" fill={color.blue} />
-      <path d="M40 252v16M120 252v16M200 252v16M280 252v16M360 252v16" stroke={color.paper} strokeWidth="5" strokeLinecap="round" />
-      <g className="art-press" strokeLinecap="round" strokeLinejoin="round" fill="none">
-        <path d={limbs} stroke={color.ink} strokeWidth="38" />
-        <path d="M150 116L258 116L206 84z" stroke={color.ink} strokeWidth="58" fill={color.ink} />
-        <path d={limbs} stroke="#FFB05C" strokeWidth="28" />
-        <path d="M150 116L258 116L206 84z" stroke="#FFB05C" strokeWidth="48" fill="#FFB05C" />
-        <path d="M196 132L128 178" stroke="#FF655B" strokeWidth="17" />
-        <path d="M204 134L166 184" stroke="#5A91FF" strokeWidth="10" />
-        <path d="M212 134L240 182" stroke="#FF655B" strokeWidth="17" />
-        <path d="M220 130L294 172" stroke="#5A91FF" strokeWidth="10" />
-      </g>
-      {[[84, 208], [142, 222], [272, 210], [334, 216]].map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="13" fill={color.ink} />
-      ))}
-      {eye(222, 84)}
-      {eye(250, 84)}
-      <path d="M356 232V150h-44l12 14l-12 14h44" fill="#B9F75D" stroke={color.ink} strokeWidth="5" strokeLinejoin="round" />
-    </>
-  );
-}
-
-/** 고리 두른 행성과 궤도. GRAVITY. */
-function gravity() {
-  const stars = [[42, 52], [96, 226], [138, 38], [258, 30], [352, 70], [370, 214], [302, 268], [30, 158], [214, 276]];
-  return (
-    <>
-      <rect width="400" height="300" fill="#0B0E1F" />
-      {stars.map(([x, y], i) => (
-        <circle key={x} cx={x} cy={y} r={i % 3 ? 2 : 3.2} fill={color.paper} opacity={i % 2 ? 0.55 : 0.9} />
-      ))}
-      <g fill="none" stroke={color.lilac} strokeWidth="2.5" transform="rotate(-14 200 150)">
-        <ellipse cx="200" cy="150" rx="176" ry="66" opacity="0.4" strokeDasharray="3 9" strokeLinecap="round" />
-      </g>
-      <circle cx="200" cy="150" r="62" fill={color.apricot} />
-      <path d="M141 131q58 -17 118 0a62 62 0 0 1 3 13q-62 -14 -124 0a62 62 0 0 1 3 -13z" fill="#E98757" />
-      <path d="M139 164q61 15 122 0a62 62 0 0 1 -7 16q-54 11 -108 0a62 62 0 0 1 -7 -16z" fill="#E98757" />
-      <path d="M200 88a62 62 0 0 1 0 124a88 88 0 0 0 0 -124z" fill="#0B0E1F" opacity="0.35" />
-      <g transform="rotate(-14 200 150)">
-        <path d="M138 157C98 163 92 176 128 182c44 7 100 7 144 0c36 -6 30 -19 -10 -25" fill="none" stroke={color.paper} strokeWidth="9" strokeLinecap="round" />
-      </g>
-      <circle className="art-press" cx="352" cy="118" r="15" fill={color.lime} />
-      <circle cx="52" cy="196" r="9" fill="#7F93FF" />
-    </>
-  );
-}
-
 /** 한 별을 도는 타원들. N-body 글. */
 function orbits() {
   return (
@@ -727,47 +444,6 @@ function planet() {
   );
 }
 
-/** 누르는 버저. 반응속도 테스트. */
-function buzzer() {
-  const rays = [18, 42, 66, 90, 114, 138, 162].map((degree) => {
-    const angle = (degree * Math.PI) / 180;
-    const point = (radius: number) => ({
-      x: round(200 + Math.cos(angle) * radius),
-      y: round(198 - Math.sin(angle) * radius),
-    });
-    return { degree, from: point(112), to: point(degree % 48 === 18 ? 168 : 146) };
-  });
-
-  return (
-    <>
-      <rect width="400" height="300" fill={color.blue} />
-      <g className="art-burst">
-        {rays.map(({ degree, from, to }) => (
-          <line
-            key={degree}
-            x1={from.x}
-            y1={from.y}
-            x2={to.x}
-            y2={to.y}
-            stroke={color.paper}
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-        ))}
-      </g>
-      <path
-        className="art-press"
-        d="M116 204a84 84 0 0 1 168 0z"
-        fill={color.lime}
-      />
-      <rect x="96" y="198" width="208" height="30" rx="10" fill={color.paper} />
-      <rect x="66" y="228" width="268" height="90" rx="16" fill={color.ink} />
-      <circle cx="104" cy="262" r="8" fill={color.apricot} />
-      <rect x="126" y="257" width="64" height="10" rx="5" fill="#3A3D4E" />
-    </>
-  );
-}
-
 /** 공이 지나가는 다섯 프레임. 브라우저 시간 측정. */
 function frames() {
   const heights = [196, 132, 96, 118, 178];
@@ -812,48 +488,6 @@ function frames() {
   );
 }
 
-/** 이어지는 별자리. 별자리 기억. */
-function constellation() {
-  const stars: [number, number, number][] = [
-    [52, 184, 9], [118, 104, 11], [206, 140, 9], [244, 204, 12], [344, 176, 9], [318, 108, 12],
-  ];
-  const dust: [number, number][] = [
-    [40, 60], [96, 252], [176, 44], [188, 246], [272, 34], [372, 116], [366, 250], [30, 132], [168, 184], [284, 124],
-  ];
-  return (
-    <>
-      <rect width="400" height="300" fill={color.ink} />
-      {dust.map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="2.5" fill="#8D91A8" />
-      ))}
-      <path
-        d={`M${stars.map(([x, y]) => `${x} ${y}`).join("L")}`}
-        fill="none"
-        stroke={color.lime}
-        strokeWidth="5"
-        strokeLinejoin="round"
-      />
-      {stars.map(([x, y, radius], index) => (
-        <circle
-          key={x}
-          cx={x}
-          cy={y}
-          r={radius}
-          fill={index === stars.length - 1 ? color.apricot : color.paper}
-        />
-      ))}
-      <circle
-        cx="318"
-        cy="108"
-        r="23"
-        fill="none"
-        stroke={color.apricot}
-        strokeWidth="3"
-      />
-    </>
-  );
-}
-
 /** 굴러가는 주사위 두 개. 무작위 수. */
 function dice() {
   const pips = (points: [number, number][], fill: string) =>
@@ -871,71 +505,6 @@ function dice() {
         <rect x="226" y="70" width="104" height="104" rx="20" fill={color.ink} />
         {pips([[254, 98], [302, 146]], color.paper)}
       </g>
-    </>
-  );
-}
-
-/** 복도 끝의 귀신. 깜빡이면 온다. */
-function corridor() {
-  return (
-    <>
-      <rect width="400" height="300" fill="#1E2132" />
-      <path d="M0 0H400L262 96H138z" fill="#10121C" />
-      <path d="M0 300H400L262 196H138z" fill="#2B2F45" />
-      <rect x="138" y="96" width="124" height="100" fill="#0B0D15" />
-      {[
-        "M18 44L66 74V178L18 206z",
-        "M82 84L112 102V160L82 172z",
-      ].map((d) => (
-        <path key={d} d={d} fill={color.blue} />
-      ))}
-      <path d="M42 59V192M18 118L66 124M97 93V166" stroke="#1E2132" strokeWidth="5" />
-      <path d="M382 42L334 74V252L382 288z" fill="#141622" />
-      <path d="M318 86L290 104V212L318 232z" fill="#141622" />
-      <path d="M200 74c-31 0-41 26-40 58l-5 74h90l-5-74c1-32-9-58-40-58z" fill="#07080D" />
-      <path d="M176 156c-14 6-19 40-22 84l-6 46h104l-6-46c-3-44-8-78-22-84z" fill={color.paper} />
-      <path d="M177 118c0-22 9-34 23-34s23 12 23 34-10 44-23 44-23-22-23-44z" fill="#C9CCC4" />
-      <path d="M200 78c-22 0-32 22-32 50 0 30 2 58-4 84 14-8 18-40 18-66 0-24 4-44 18-60 14 16 18 36 18 60 0 26 4 58 18 66-6-26-4-54-4-84 0-28-10-50-32-50z" fill="#07080D" />
-      <circle cx="190" cy="118" r="6.5" fill={color.lime} />
-      <circle cx="210" cy="118" r="6.5" fill={color.lime} />
-    </>
-  );
-}
-
-/** 장갑판을 펼친 감시 로봇. 절대 움직이지 마. */
-function sentinel() {
-  const frame = (scale: number) =>
-    [[-118, 100], [-160, 60], [-160, -66], [-112, -108], [112, -108], [160, -66], [160, 60], [118, 100]]
-      .map(([x, y]) => `${round(200 + x * scale)},${round(150 + y * scale)}`)
-      .join(" ");
-  return (
-    <>
-      <rect width="400" height="300" fill="#141C28" />
-      {[1.55, 1.08, 0.72].map((scale, index) => (
-        <polygon
-          key={scale}
-          points={frame(scale)}
-          fill={["#1C2736", "#121A26", "#090D14"][index]}
-          stroke="#2C3A4D"
-          strokeWidth="5"
-        />
-      ))}
-      <path d="M28 92V216M372 92V216" stroke="#FF405E" strokeWidth="8" strokeLinecap="round" />
-      <path d="M176 300L192 214H208L224 300z" fill="#42F5A7" />
-      <path d="M200 0V60" stroke="#59656F" strokeWidth="14" />
-      <g className="art-burst">
-        {[0, 60, 120, 180, 240, 300].map((degree) => (
-          <g key={degree} transform={`rotate(${degree} 200 138)`}>
-            <path d="M186 100C172 74 178 54 188 44L200 30L212 44C222 54 228 74 214 100z" fill="#C3CDD8" />
-            <path d="M200 84V56" stroke="#FF405E" strokeWidth="4" strokeLinecap="round" />
-          </g>
-        ))}
-      </g>
-      <circle cx="200" cy="138" r="46" fill="#1A212B" />
-      <circle cx="200" cy="138" r="35" fill="#05080C" />
-      <circle cx="200" cy="138" r="23" fill="none" stroke="#FF405E" strokeWidth="7" />
-      <circle cx="200" cy="138" r="8" fill="#FFD9DF" />
-      <path d="M0 196L400 168M0 232L400 250" stroke="#FF405E" strokeWidth="3" opacity="0.8" />
     </>
   );
 }
@@ -1033,30 +602,6 @@ function eye() {
       {points.map(([x, y]) => (
         <circle key={`${x}-${y}`} cx={x} cy={y} r="12" fill={color.lime} stroke={color.ink} strokeWidth="5" />
       ))}
-    </>
-  );
-}
-
-/** 반쯤 겹친 두 얼굴. AI 닮은꼴 찾기. */
-function faces() {
-  const head = "c52 0 78 40 76 92c-2 62-34 104-76 104s-74-42-76-104c-2-52 24-92 76-92z";
-  const features = (x: number, stroke: string) => (
-    <path
-      d={`M${x - 46} 128c10-10 26-10 36 0M${x + 12} 128c10-10 26-10 36 0M${x} 136v36M${x - 22} 202c12 11 32 11 44 0`}
-      fill="none"
-      stroke={stroke}
-      strokeWidth="7"
-      strokeLinecap="round"
-    />
-  );
-  return (
-    <>
-      <rect width="400" height="300" fill={color.apricot} />
-      <path d={`M146 50${head}`} fill={color.blue} />
-      <path d={`M254 50${head}`} fill={color.lime} />
-      <path d="M200 86c16 20 23 38 22 60c-1 32-9 52-22 72c-13-20-21-40-22-72c-1-22 6-40 22-60z" fill={color.ink} />
-      {features(136, color.paper)}
-      {features(264, color.ink)}
     </>
   );
 }
@@ -1498,20 +1043,15 @@ function rivals() {
   );
 }
 
-const artworks: Record<ArtworkId, () => React.ReactNode> = {
-  buzzer,
+const artworks: Record<Exclude<ArtworkId, CoverId>, () => React.ReactNode> = {
   frames,
-  constellation,
   dice,
-  corridor,
   eye,
-  monitors,
   absent,
   schedule,
   tube,
   residue,
   hearing,
-  airport,
   overlap,
   suitcase,
   waiting,
@@ -1519,14 +1059,11 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   ruleboard,
   ...screamArtworks,
   ...inkArtworks,
-  timethief,
   rewindtape,
   twolines,
   sightcone,
   searchgrid,
   isobox,
-  laserescape,
-  nemesis,
   transition,
   levers,
   verdict,
@@ -1537,8 +1074,6 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   posematch,
   between,
   rivals,
-  echo,
-  maze,
   ripples,
   beacon,
   grown,
@@ -1548,23 +1083,19 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
   impact,
   ticks,
   bounce,
-  walker,
   generations,
   shortcut,
   peaks,
   muscles,
   twoways,
-  gravity,
   orbits,
   integrators,
   quadtree,
   planet,
-  sentinel,
   difference,
   flow,
   threshold,
   loops,
-  faces,
   landmarks,
   vectors,
   browser,
@@ -1576,13 +1107,13 @@ const artworks: Record<ArtworkId, () => React.ReactNode> = {
 const onInk = "on-dark bg-ink text-paper";
 const onLilac = "bg-lilac text-ink";
 export const artworkTone: Record<ArtworkId, string> = {
-  buzzer: "on-dark bg-blue text-white",
+  buzzer: "on-dark bg-[#0A120E] text-paper",
   frames: onLilac,
-  constellation: onInk,
+  constellation: "on-dark bg-[#0B1430] text-paper",
   dice: onLilac,
-  corridor: "on-dark bg-[#1E2132] text-paper",
+  corridor: "on-dark bg-[#090B13] text-paper",
   eye: onLilac,
-  monitors: "on-dark bg-[#07090B] text-paper",
+  monitors: "on-dark bg-[#0B1512] text-paper",
   absent: onLilac,
   schedule: "on-dark bg-blue text-paper",
   tube: "on-dark bg-[#0B1512] text-paper",
@@ -1596,14 +1127,14 @@ export const artworkTone: Record<ArtworkId, string> = {
   ruleboard: onInk,
   ...screamGrounds,
   ...inkGrounds,
-  timethief: "on-dark bg-[#0B1030] text-paper",
+  timethief: "on-dark bg-[#101C40] text-paper",
   rewindtape: onLilac,
   twolines: onInk,
   sightcone: "on-dark bg-blue text-paper",
   searchgrid: "bg-apricot text-ink",
   isobox: "bg-lime text-ink",
-  laserescape: "on-dark bg-[#0A1020] text-paper",
-  nemesis: "on-dark bg-[#0B0F1E] text-paper",
+  laserescape: "on-dark bg-[#0D1119] text-paper",
+  nemesis: "on-dark bg-[#170A14] text-paper",
   transition: onLilac,
   levers: onInk,
   verdict: "bg-apricot text-ink",
@@ -1614,8 +1145,8 @@ export const artworkTone: Record<ArtworkId, string> = {
   posematch: "on-dark bg-blue text-paper",
   between: onInk,
   rivals: "on-dark bg-[#0B0F1E] text-paper",
-  echo: "on-dark bg-[#101326] text-paper",
-  maze: "on-dark bg-[#080B14] text-paper",
+  echo: "on-dark bg-[#0C0E2A] text-paper",
+  maze: "on-dark bg-[#14213F] text-paper",
   ripples: onInk,
   beacon: "on-dark bg-blue text-paper",
   grown: "bg-lime text-ink",
@@ -1625,23 +1156,23 @@ export const artworkTone: Record<ArtworkId, string> = {
   impact: "on-dark bg-blue text-paper",
   ticks: "bg-lime text-ink",
   bounce: onLilac,
-  walker: "bg-[#F5F5EF] text-ink",
+  walker: "on-dark bg-[#1A2A4A] text-paper",
   generations: "bg-lime text-ink",
   shortcut: "bg-apricot text-ink",
   peaks: "on-dark bg-blue text-paper",
   muscles: onLilac,
   twoways: onInk,
-  gravity: "on-dark bg-[#0B0E1F] text-paper",
+  gravity: "on-dark bg-[#050508] text-paper",
   orbits: "on-dark bg-blue text-paper",
   integrators: "bg-apricot text-ink",
   quadtree: "bg-lime text-ink",
   planet: "on-dark bg-[#10142A] text-paper",
-  sentinel: "on-dark bg-[#141C28] text-paper",
+  sentinel: "on-dark bg-[#26050F] text-paper",
   difference: "bg-lilac text-ink",
   flow: "on-dark bg-blue text-paper",
   threshold: "bg-apricot text-ink",
   loops: "bg-lime text-ink",
-  faces: "bg-apricot text-ink",
+  faces: "on-dark bg-[#0A0D1A] text-paper",
   landmarks: onLilac,
   vectors: onLilac,
   browser: onLilac,
@@ -1651,14 +1182,36 @@ export const artworkTone: Record<ArtworkId, string> = {
 
 export function Artwork({
   id,
+  sizes = "(min-width: 1024px) 280px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 128px",
+  eager = false,
+  className,
   ...props
-}: { id: ArtworkId } & Omit<React.SVGProps<SVGSVGElement>, "id">) {
+}: {
+  id: ArtworkId;
+  /** 사진 표지가 화면에서 차지하는 너비. */
+  sizes?: string;
+  /** 첫 화면에 보이는 큰 표지는 미루지 않고 받는다. */
+  eager?: boolean;
+} & Omit<React.SVGProps<SVGSVGElement>, "id">) {
+  if (hasCover(id)) {
+    return (
+      <Image
+        src={covers[id]}
+        alt=""
+        sizes={sizes}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+        className={cn("object-cover", className)}
+      />
+    );
+  }
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 400 300"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
+      className={className}
       {...props}
     >
       {artworks[id]()}

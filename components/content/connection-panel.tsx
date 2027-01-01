@@ -82,6 +82,7 @@ function ConnectionPanel({
     >
       <Artwork
         id={to.artwork}
+        sizes="(min-width: 640px) 300px, 100vw"
         className="aspect-[16/9] w-full sm:aspect-auto sm:h-full sm:min-h-[168px]"
       />
       <div className="flex flex-col items-start gap-x-6 gap-y-3 p-5 lg:flex-row lg:items-center lg:justify-between">

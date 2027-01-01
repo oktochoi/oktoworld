@@ -5,43 +5,6 @@ const C = Math.sqrt(3) / 2;
 const at = (x: number, z: number, y = 0, u = 38, ox = 200, oy = 102) =>
   `${Math.round((ox + (x - z) * C * u) * 10) / 10} ${Math.round((oy + (x + z) * 0.5 * u - y * u) * 10) / 10}`;
 
-/** 옆에서 본 도둑. 모자와 외투, 뒤로 날리는 목도리. */
-const thief = (coat: string, scarf: string, edge = "none") => (
-  <g stroke={edge} strokeWidth={edge === "none" ? 0 : 4} strokeLinejoin="round">
-    <path d="M-10 36L-24 74H-8L2 46L22 72H38L14 34z" fill={coat} />
-    <path d="M-22 -26Q0 -40 20 -24L30 44Q2 56 -30 44z" fill={coat} />
-    <path d="M-18 -24Q-56 -34 -84 -12Q-58 -16 -46 -4Q-32 -12 -14 -12z" fill={scarf} />
-    <circle cx="3" cy="-46" r="24" fill={coat} />
-    <path d="M-36 -52Q4 -70 42 -48Q6 -46 -36 -52z" fill={coat} />
-    <path d="M-20 -58L-10 -88Q8 -94 24 -84L26 -56z" fill={coat} />
-  </g>
-);
-
-/** 달빛 방의 도둑과 시계를 거슬러 뒤에 남은 두 분신. */
-export function timethief() {
-  return (
-    <>
-      <rect width="400" height="300" fill="#0B1030" />
-      <circle cx="228" cy="142" r="118" fill="#172052" />
-      <circle cx="228" cy="142" r="100" fill="none" stroke="#6E8BFF" strokeWidth="7" strokeDasharray="4 48.36" />
-      <path d="M306 50A120 120 0 1 0 344 118" fill="none" stroke="#74D7FF" strokeWidth="9" strokeLinecap="round" />
-      <path d="M288 58L309 47L311 72" fill="none" stroke="#74D7FF" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M0 236H400V300H0z" fill="#1B2458" />
-      <path d="M0 236H400" stroke="#D9A441" strokeWidth="5" />
-      <g transform="translate(70 166)" opacity="0.4">{thief("#3C6BD8", "#74D7FF", "#74D7FF")}</g>
-      <g transform="translate(146 166)" opacity="0.72">{thief("#3C6BD8", "#74D7FF", "#74D7FF")}</g>
-      <g transform="translate(234 162)">
-        {thief("#3A4482", "#FF5A6E", "#C9D4FF")}
-        <circle cx="13" cy="-42" r="5" fill="#FFE9A8" />
-        <path d="M18 -8L54 -26" stroke="#C9D4FF" strokeWidth="15" strokeLinecap="round" />
-        <path d="M18 -8L54 -26" stroke="#3A4482" strokeWidth="9" strokeLinecap="round" />
-        <path d="M66 -62L88 -40L66 -14L44 -40z" fill="#FFD76A" />
-        <path d="M66 -62L74 -40L66 -14L58 -40z" fill="#FFF6D2" />
-      </g>
-    </>
-  );
-}
-
 /** 뒤로 도는 화살표를 따라 옅어지는 순간들. */
 export function rewindtape() {
   return (

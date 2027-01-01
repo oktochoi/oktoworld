@@ -29,7 +29,8 @@ export function Intro({
     <>
       <Artwork
         id="corridor"
-        preserveAspectRatio="xMidYMid slice"
+        sizes="(min-width: 768px) 600px, 100vw"
+        eager
         className="absolute inset-0 size-full opacity-20 md:left-auto md:right-0 md:w-1/2 md:opacity-100"
       />
       <div className="relative z-10 flex min-h-full flex-col items-center justify-center gap-4 px-5 py-14 text-center md:w-1/2 md:items-start md:pl-10 md:text-left">
