@@ -8,6 +8,7 @@ import type { Perk } from "@/engines/heist/endless";
 import { E, SLOTS } from "@/engines/heist/state";
 import { ABILITIES, type Ability } from "@/engines/heist/tuning";
 import { cn } from "@/lib/utils";
+import { shareLink } from "@/lib/short-links";
 import { playEnd, playStart, shared } from "@/lib/track";
 import { IconButton, TextButton } from "../controls";
 import { REACH, StickFace } from "../joystick";
@@ -239,7 +240,7 @@ export function TimeThief() {
     const r = result;
     const run = session.current?.run;
     if (!r) return;
-    const link = dareLink(`${location.origin}/games/time-thief`, run ? { seed: run.seed } : { stage: r.stage === "13" ? "12" : r.stage });
+    const link = shareLink(dareLink(`${location.origin}/games/time-thief`, run ? { seed: run.seed } : { stage: r.stage === "13" ? "12" : r.stage }));
     const text = run ? `TIME THIEF 끝없는 밤 ${run.depth}번째 방문까지 다녀왔어요.` : `TIME THIEF ${r.stage}층 ${r.name}, ${r.time.toFixed(1)}초. 되감기 ${r.rewinds}번.`;
     try {
       if (navigator.share && touch) {

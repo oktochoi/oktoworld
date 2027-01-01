@@ -3,6 +3,7 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { shareLink } from "@/lib/short-links";
 import { shared } from "@/lib/track";
 
 /** 공유 창을 열고, 지원하지 않는 브라우저에서는 문구와 주소를 복사한다. */
@@ -13,7 +14,7 @@ export function ShareButton({
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   const share = async () => {
-    const url = window.location.origin + window.location.pathname;
+    const url = shareLink(window.location.origin + window.location.pathname);
     try {
       if (navigator.share) {
         await navigator.share({ text, url });

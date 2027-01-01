@@ -7,6 +7,7 @@ import type { Synth } from "@/engines/audio/synth";
 import { COMBO, DASH, LAST, RATE, multiplier, type ItemKind, type Mode } from "@/engines/echo/rules";
 import type { World } from "@/engines/echo/world";
 import { cn } from "@/lib/utils";
+import { shareLink } from "@/lib/short-links";
 import { playEnd, playStart, shared } from "@/lib/track";
 import { IconButton, PanelHead, Range, Segments, TextButton } from "../controls";
 import { Joystick } from "../joystick";
@@ -222,7 +223,7 @@ export function EchoGame() {
   const copyLink = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(challengeUrl(location.origin, { mode: result.world.mode, seed: result.world.seed, score: result.world.score }));
+      await navigator.clipboard.writeText(shareLink(challengeUrl(location.origin, { mode: result.world.mode, seed: result.world.seed, score: result.world.score })));
       shared("copy");
       setMessage("주소를 복사했어요. 같은 배치에서 내 점수에 도전할 수 있어요");
     } catch {

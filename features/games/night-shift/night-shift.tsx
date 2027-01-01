@@ -9,6 +9,7 @@ import { CAMERAS, KINDS, KIND_IDS, type CameraId, type Kind } from "@/engines/ni
 import { LEVELS, LEVEL_IDS, type Level } from "@/engines/night/levels";
 import { label, type Event, type Shift } from "@/engines/night/shift";
 import { cn } from "@/lib/utils";
+import { shareLink } from "@/lib/short-links";
 import { playArm, playEnd, playGo, shared } from "@/lib/track";
 import { IconButton, PanelHead, Range, Segments } from "../controls";
 import { FullButton, LeaveButton, useImmersion, useStage } from "../shell";
@@ -243,7 +244,7 @@ export function NightShift() {
   const share = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(challengeUrl(location.origin, { theme,level: result.shift.level, seed: result.shift.seed, score: result.report.score }));
+      await navigator.clipboard.writeText(shareLink(challengeUrl(location.origin, { theme,level: result.shift.level, seed: result.shift.seed, score: result.report.score })));
       shared("copy");
       setMessage("주소를 복사했어요. 받은 사람도 같은 순서로 같은 일을 겪어요");
     } catch {

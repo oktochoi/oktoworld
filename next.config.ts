@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import { shortLinks } from "./lib/short-links";
 
 /**
  * 브라우저가 연결할 수 있는 주소. 이 사이트와 회원 인증 서버,
@@ -19,6 +20,7 @@ const connectSrc = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  redirects: async () => shortLinks(),
   // AI 모델과 실행 파일은 커서 한 번 받으면 한 달 동안 다시 받지 않는다.
   headers: async () => [
     ...["/mediapipe/:path*", "/onnx/:path*", "/models/:path*"].map((source) => ({

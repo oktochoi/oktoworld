@@ -30,3 +30,18 @@
 | `sign_up` / `login` | 가입을 신청하거나 로그인했을 때. `method`만 보낸다 |
 
 매개변수: `game_id`, `game_name`, `game_category`, `game_theme`, `game_mode`, `game_stage`, `game_difficulty`, `input_type`, `play_no`, `play_time_sec`(멈춘 시간 포함), `score`, `fail_point`, `share_method`, `next_id`, `link_place`. 점수의 뜻은 게임마다 달라서 게임끼리 견주지 않는다.
+
+## SNS 짧은 주소
+
+`lib/short-links.ts`에서 만들고 `next.config.ts`의 redirects로 보낸다(307). 그림·제목 미리보기는 도착한 페이지의 것을 쓴다.
+
+| 주소 | 가는 곳 | `utm_source` |
+| --- | --- | --- |
+| `/ig` `/tt` `/yt` | 홈 | `instagram` `tiktok` `youtube` |
+| `/ig/blink`처럼 채널 뒤에 이름 | 그 게임 | 채널과 같음 |
+| `/09` `/blink` | 야간 근무, 깜빡이면 온다 | `short_link` |
+| 게임 안의 공유 단추 | 그 게임이나 도전장 | `share` |
+
+- `utm_medium`은 모두 `social`이다. 게시물을 구분하려면 `/ig/blink?utm_campaign=이름`처럼 붙인다. `/09`와 `/blink`에 `utm_source`를 직접 적으면 그 값을 쓴다.
+- 새 체험을 공개하면 짧은 이름도 추가한다. 빠지면 `tests/short-links.test.mjs`가 실패한다.
+- 이미 퍼진 짧은 이름은 지우거나 다른 게임으로 돌리지 않는다.

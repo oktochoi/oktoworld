@@ -9,6 +9,7 @@ import { build, clampPart, GROUNDS, openMade, packMade, PARTS, START, type Made,
 import { INKS, type InkId } from "@/engines/ink/materials";
 import { PHYSICS } from "@/engines/ink/replay";
 import { cn } from "@/lib/utils";
+import { shareLink } from "@/lib/short-links";
 import { isPlaying, playEnd, playStart, shared } from "@/lib/track";
 import { useImmersion, useStage } from "../shell";
 import { createVoice } from "../voice";
@@ -366,7 +367,8 @@ export function InkHero() {
     if (t.mode === "endless") return dareLink(base, { seed: t.seed, depth: t.depth, ink: spent, code });
     return t.mode === "chaos" ? base : dareLink(base, { stage: STORY.includes(t.no) ? t.no : "01", ink: STORY.includes(t.no) ? spent : undefined, code: STORY.includes(t.no) ? code : undefined });
   };
-  const send = async (text: string, link: string) => {
+  const send = async (text: string, address: string) => {
+    const link = shareLink(address);
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) {
         await navigator.share({ text, url: link });

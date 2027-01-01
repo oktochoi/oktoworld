@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { KIND_INFO, defaultRadius, kindInfo } from "./bodies";
 import { CHALLENGES, type ChallengeId } from "./challenges";
 import { MixRanges } from "@/features/games/voice";
+import { shareLink } from "@/lib/short-links";
 import { shared } from "@/lib/track";
 import { IconButton, PanelHead, Range, TextButton, Toggle } from "./controls";
 import { distance, mass as massText, number, years } from "./format";
@@ -276,7 +277,7 @@ export function SavesPanel({
       onMessage("천체가 1개에서 32개 사이일 때 주소로 나눌 수 있어요. 더 큰 우주는 파일로 보내세요.");
       return;
     }
-    const url = `${location.origin}${location.pathname}#u=${code}`;
+    const url = shareLink(`${location.origin}${location.pathname}#u=${code}`);
     try {
       await navigator.clipboard.writeText(url);
       shared("copy");
