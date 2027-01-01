@@ -19,6 +19,8 @@ export const site = {
     "컴퓨터 기술로 만든 게임과 테스트를 설치 없이 바로 즐기고, 궁금하면 원리까지 읽어 보세요.",
   operator: { name: "최옥토", email: "okto@handong.ac.kr" },
   url: new URL(resolveSiteUrl()),
+  /** Google 애널리틱스 측정 ID(G-로 시작). 비어 있으면 Google 태그를 넣지 않는다. */
+  gaId: process.env.NEXT_PUBLIC_GA_ID?.trim() || null,
 } as const;
 
 export const INFO_PAGES = [
@@ -34,3 +36,9 @@ export const openGraphBase = {
   locale: site.locale,
   type: "website",
 } as const;
+
+/** 자기 opengraph-image 파일이 없는 페이지가 쓴다. 파일이 있는 페이지에 쓰면 그 그림을 덮는다. */
+export const openGraphPage = {
+  ...openGraphBase,
+  images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+};

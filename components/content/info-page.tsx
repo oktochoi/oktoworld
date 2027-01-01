@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
-import { INFO_PAGES, openGraphBase } from "@/lib/site";
+import { INFO_PAGES, openGraphPage } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** 소개·문의·약관 같은 안내 페이지의 공통 틀과 메타데이터. */
@@ -14,7 +14,7 @@ export function infoMetadata(
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...openGraphBase, title, description, url: path },
+    openGraph: { ...openGraphPage, title, description, url: path },
   };
 }
 

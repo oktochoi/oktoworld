@@ -11,7 +11,7 @@ import {
   findCategory,
 } from "@/lib/catalog/categories";
 import { getEntriesByCategory } from "@/lib/catalog/queries";
-import { openGraphBase } from "@/lib/site";
+import { openGraphPage } from "@/lib/site";
 
 type Props = { params: Promise<{ category: string }> };
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: category.description,
     alternates: { canonical: categoryPath(category.id) },
     openGraph: {
-      ...openGraphBase,
+      ...openGraphPage,
       title: category.label,
       description: category.description,
       url: categoryPath(category.id),

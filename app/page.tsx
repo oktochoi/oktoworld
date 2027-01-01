@@ -6,6 +6,7 @@ import {
   CompanionBanner,
   FeaturedBanner,
 } from "@/components/content/featured-banner";
+import { JsonLd } from "@/components/content/json-ld";
 import { RecentLinks } from "@/components/content/recent-links";
 import { SearchBar } from "@/components/content/search-bar";
 import { SectionHeader } from "@/components/content/section-header";
@@ -42,6 +43,23 @@ export default async function HomePage() {
 
   return (
     <Container className="pt-5 md:pt-7">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: site.name,
+          alternateName: [site.nameKo, "OKTOWORLD"],
+          url: site.url.href,
+          description: site.description,
+          inLanguage: "ko",
+          publisher: {
+            "@type": "Organization",
+            name: site.name,
+            url: site.url.href,
+            logo: new URL("/oktoworld.png", site.url).href,
+          },
+        }}
+      />
       <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
         <h1 className="text-[22px] font-extrabold leading-tight md:text-[26px]">
           {site.message}

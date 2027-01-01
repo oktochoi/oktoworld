@@ -11,7 +11,7 @@ import {
   getPublishedEntries,
 } from "@/lib/catalog/queries";
 import type { ContentEntry } from "@/lib/catalog/types";
-import { openGraphBase, site } from "@/lib/site";
+import { openGraphPage, site } from "@/lib/site";
 
 const description = `${site.nameKo}는 컴퓨터 기술로 만든 놀거리를 모아 둔 곳입니다.`;
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: "소개",
   description,
   alternates: { canonical: "/about" },
-  openGraph: { ...openGraphBase, title: "소개", description, url: "/about" },
+  openGraph: { ...openGraphPage, title: "소개", description, url: "/about" },
 };
 
 export default async function AboutPage() {

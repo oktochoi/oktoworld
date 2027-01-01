@@ -8,6 +8,6 @@ export const contentType = "image/png";
 export default function Image() {
   return renderOgImage({
     title: site.message,
-    artwork: "buzzer",
+    image: "share.png",
   });
 }

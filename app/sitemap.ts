@@ -10,10 +10,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const absolute = (path: string) => new URL(path, site.url).href;
 
+  const changed = (list: typeof entries) =>
+    list.map(({ updatedAt, publishedAt }) => updatedAt ?? publishedAt).sort().at(-1);
+
   return [
-    { url: absolute("/") },
+    { url: absolute("/"), lastModified: changed(entries) },
     ...INFO_PAGES.map(({ href }) => ({ url: absolute(href) })),
-    ...categories.map(({ id }) => ({ url: absolute(categoryPath(id)) })),
+    ...categories.map(({ id }) => ({
+      url: absolute(categoryPath(id)),
+      lastModified: changed(entries.filter(({ category }) => category === id)),
+    })),
     ...entries.map((entry) => ({
       url: absolute(contentPath(entry)),
       lastModified: entry.updatedAt ?? entry.publishedAt,

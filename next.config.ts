@@ -2,13 +2,16 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 /**
- * 브라우저가 연결할 수 있는 주소. 이 사이트와 회원 인증 서버뿐이다.
+ * 브라우저가 연결할 수 있는 주소. 이 사이트와 회원 인증 서버,
+ * 그리고 측정 ID를 넣었을 때만 Google 통계 서버다.
  * 라이브러리가 몰래 통계를 보내려 해도 브라우저가 막는다.
  */
 const connectSrc = [
   "connect-src 'self' blob: data:",
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/^http/, "ws"),
+  process.env.NEXT_PUBLIC_GA_ID &&
+    "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
 ]
   .filter(Boolean)
   .join(" ");

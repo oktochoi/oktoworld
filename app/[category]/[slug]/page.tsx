@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/content/breadcrumb";
 import { Connections } from "@/components/content/connection-panel";
 import { ContentGrid } from "@/components/content/content-card";
 import { EmptyState } from "@/components/content/empty-state";
+import { JsonLd } from "@/components/content/json-ld";
 import { ReadingGuide } from "@/components/content/reading-guide";
 import { SectionHeader } from "@/components/content/section-header";
 import { Container } from "@/components/layout/container";
@@ -216,19 +217,9 @@ function AppJsonLd({ entry }: { entry: ContentEntry }) {
       entry.category === "games" ? "GameApplication" : "EntertainmentApplication",
     operatingSystem: "Any",
     inLanguage: "ko",
+    image: new URL(`${contentPath(entry)}/opengraph-image`, site.url).href,
     offers: { "@type": "Offer", price: 0, priceCurrency: "KRW" },
     publisher: { "@type": "Organization", name: site.name },
   };
   return <JsonLd data={data} />;
-}
-
-function JsonLd({ data }: { data: object }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
-      }}
-    />
-  );
 }
