@@ -5,6 +5,8 @@ import { useState } from "react";
 import { KIND, type Kind } from "@/engines/laser/attacks";
 import { MODE, titleOf, type Mode, type Stats } from "@/engines/laser/game";
 import type { Step } from "@/engines/laser/calibrate";
+import { CopyAddress } from "@/components/content/copy-address";
+import { inAppHelp } from "@/lib/in-app";
 import { cn } from "@/lib/utils";
 import { Range, Segments, TextButton } from "../controls";
 import { MixRanges } from "../voice";
@@ -97,14 +99,19 @@ const ERRORS: Record<ErrorKind, { title: string; text: string }> = {
   model: { title: "자세를 읽는 모델을 받지 못했어요", text: "인터넷 연결을 확인하고 다시 시도하세요." },
 };
 export function ErrorPanel({ kind, onRetry, onKeys, onMenu }: { kind: ErrorKind; onRetry: () => void; onKeys: () => void; onMenu: () => void }) {
+  const help = inAppHelp("카메라", kind);
   return (
     <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 overflow-y-auto bg-[#070B14]/90 p-5 text-center">
       <CameraOff aria-hidden="true" className="size-12 text-[#FFB020]" />
-      <p className="text-2xl font-black">{ERRORS[kind].title}</p>
-      <p className="mb-2 max-w-[360px] text-[15px] leading-relaxed text-[#C3CDE3]">{ERRORS[kind].text}</p>
-      {kind !== "unsupported" && <TextButton primary className="min-w-52" onClick={onRetry}><RotateCcw aria-hidden="true" /> 다시 시도</TextButton>}
-      <TextButton primary={kind === "unsupported"} className="min-w-52" onClick={onKeys}><Keyboard aria-hidden="true" /> 카메라 없이 연습</TextButton>
-      <TextButton className="min-w-52" onClick={onMenu}><Home aria-hidden="true" /> 처음 화면</TextButton>
+      <p className="text-2xl font-black">{help?.title ?? ERRORS[kind].title}</p>
+      <p className="mb-2 max-w-[360px] text-[15px] leading-relaxed text-[#C3CDE3]">{help?.text ?? ERRORS[kind].text}</p>
+      {/* 가로로 누인 휴대폰에서는 단추를 옆으로 늘어놓아야 한 화면에 들어간다. */}
+      <div className="flex flex-col gap-2 [@media(max-height:480px)]:flex-row [@media(max-height:480px)]:flex-wrap [@media(max-height:480px)]:justify-center [@media(max-height:480px)]:[&>button]:min-w-0">
+        {help && <CopyAddress variant="signal" className="min-w-52 px-3.5 text-sm font-bold" />}
+        {kind !== "unsupported" && <TextButton primary={!help} className="min-w-52" onClick={onRetry}><RotateCcw aria-hidden="true" /> 다시 시도</TextButton>}
+        <TextButton primary={kind === "unsupported" && !help} className="min-w-52" onClick={onKeys}><Keyboard aria-hidden="true" /> 카메라 없이 연습</TextButton>
+        <TextButton className="min-w-52" onClick={onMenu}><Home aria-hidden="true" /> 처음 화면</TextButton>
+      </div>
     </div>
   );
 }

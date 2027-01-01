@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { HARDNESS, type Game } from "@/engines/scream/game";
 import { ITEMS, NOTES, TOOLS, type ItemId } from "@/engines/scream/items";
 import { DOORS, H, ROOMS, W } from "@/engines/scream/map";
+import { CopyAddress } from "@/components/content/copy-address";
+import { inAppHelp } from "@/lib/in-app";
 import { cn } from "@/lib/utils";
 import { Range, Segments, TextButton } from "../controls";
 import { clock, type Kind, type Saved, type Settings } from "./records";
@@ -169,12 +171,15 @@ const ERRORS: Record<Trouble, { title: string; text: string }> = {
 };
 export function ErrorPanel({ kind, onRetry, onFree, onMenu }: { kind: Trouble; onRetry: () => void; onFree: () => void; onMenu: () => void }) {
   const world = kind !== "webgl" && kind !== "load";
+  const help = inAppHelp("마이크", kind);
+  const Retry = help ? TextButton : Primary;
   return (
     <Card>
-      <h2 aria-live="assertive" className="text-xl font-black">{ERRORS[kind].title}</h2>
-      <p className="mt-1.5 text-[15px] leading-relaxed text-[#CBD6CD]">{ERRORS[kind].text}</p>
+      <h2 aria-live="assertive" className="text-xl font-black">{help?.title ?? ERRORS[kind].title}</h2>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-[#CBD6CD]">{help?.text ?? ERRORS[kind].text}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {kind !== "unsupported" && <Primary className="flex-1" onClick={onRetry}>다시 시도</Primary>}
+        {help && <CopyAddress className={cn(PRIMARY, "w-full text-[15px] font-bold")} />}
+        {kind !== "unsupported" && <Retry className="flex-1" onClick={onRetry}>다시 시도</Retry>}
         {world && <TextButton className="flex-1" onClick={onFree}><MicOff aria-hidden="true" /> 마이크 없이 탈출</TextButton>}
         <TextButton onClick={onMenu}>처음으로</TextButton>
       </div>

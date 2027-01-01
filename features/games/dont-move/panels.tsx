@@ -1,11 +1,13 @@
 import { Camera, Check, Download, Hand, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Artwork } from "@/components/artwork";
+import { CopyAddress } from "@/components/content/copy-address";
 import { ShareButton } from "@/components/content/share-button";
 import { Button } from "@/components/ui/button";
 import type { CameraErrorKind } from "@/engines/vision/camera";
 import type { CalibrationStep } from "@/engines/vision/motion-calibration";
 import type { ProfileProblem } from "@/engines/vision/motion-profile";
+import { inAppHelp } from "@/lib/in-app";
 import { cn } from "@/lib/utils";
 import type { Difficulty, GameState, PauseReason } from "./controller";
 import { formatTime, outcomeText, titleFor, type Bests } from "./records";
@@ -332,14 +334,16 @@ export function ErrorPanel({
   onKeys: () => void;
 }) {
   const [title, description] = ERRORS[kind];
+  const help = inAppHelp("카메라", kind);
   return (
     <Panel>
       <div role="alert">
-        <p className="text-xl font-extrabold">{title}</p>
-        <p className="mt-1">{description}</p>
+        <p className="text-xl font-extrabold">{help?.title ?? title}</p>
+        <p className="mx-auto mt-1 max-w-[420px]">{help?.text ?? description}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="signal" onClick={onRetry}>
+        {help && <CopyAddress variant="signal" />}
+        <Button variant={help ? "onDark" : "signal"} onClick={onRetry}>
           다시 시도
         </Button>
         {kind !== "graphics" && (

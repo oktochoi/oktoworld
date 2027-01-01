@@ -2,10 +2,12 @@
 
 import { Camera, ImagePlus, RefreshCw, ScanFace, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CopyAddress } from "@/components/content/copy-address";
 import { Button } from "@/components/ui/button";
 import type { Point } from "@/engines/face/landmarks";
 import type { Quality } from "@/engines/face/quality";
 import { isBlocking } from "@/engines/face/quality";
+import { inAppHelp } from "@/lib/in-app";
 import { cn } from "@/lib/utils";
 import { CameraView } from "./camera-view";
 import { ISSUES, PROBLEMS, type ProblemKind } from "./messages";
@@ -59,6 +61,7 @@ export function PhotoSlot({
   const name = order === 0 ? "첫 번째 얼굴" : "두 번째 얼굴";
   const color = FACE_COLORS[order];
   const pick = () => inputRef.current?.click();
+  const help = slot.status === "problem" ? inAppHelp("카메라", slot.kind) : null;
 
   return (
     <section
@@ -125,10 +128,10 @@ export function PhotoSlot({
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto p-3 text-center">
               <div role="alert">
                 <p className="font-extrabold leading-snug">
-                  {PROBLEMS[slot.kind][0]}
+                  {help ? "카메라를 켜지 못했어요" : PROBLEMS[slot.kind][0]}
                 </p>
                 <p className="mt-1 text-sm leading-normal">
-                  {PROBLEMS[slot.kind][1]}
+                  {help ? "대신 사진을 골라도 돼요." : PROBLEMS[slot.kind][1]}
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
@@ -137,7 +140,7 @@ export function PhotoSlot({
                     다시 시도
                   </Button>
                 )}
-                {(slot.kind === "denied" || slot.kind === "busy") && (
+                {!help && (slot.kind === "denied" || slot.kind === "busy") && (
                   <Button variant="signal" className="px-4" onClick={onCamera}>
                     카메라 다시 켜기
                   </Button>
@@ -162,6 +165,17 @@ export function PhotoSlot({
         )}
       </div>
 
+      {help && (
+        <div className="mt-2 space-y-2 text-[15px] leading-snug">
+          <p className="font-bold">{help.title}</p>
+          <p>{help.text}</p>
+          <CopyAddress variant="outline" className="px-4" />
+          <SlotAction onClick={onCamera}>
+            <Camera aria-hidden="true" />
+            카메라 다시 켜기
+          </SlotAction>
+        </div>
+      )}
       {slot.status === "ready" && (
         <div className="mt-2">
           <div className="flex flex-wrap gap-x-4">

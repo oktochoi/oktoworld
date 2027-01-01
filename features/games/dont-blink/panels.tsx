@@ -1,10 +1,12 @@
 import { Camera, Hand } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Artwork } from "@/components/artwork";
+import { CopyAddress } from "@/components/content/copy-address";
 import { ShareButton } from "@/components/content/share-button";
 import { Button } from "@/components/ui/button";
 import type { CalibrationStep } from "@/engines/vision/blink";
 import type { TrackerErrorKind } from "@/engines/vision/face-tracker";
+import { inAppHelp } from "@/lib/in-app";
 import { ordinal, type GameState } from "./controller";
 
 /** 무대 가운데에 놓는 안내. 게임이 돌아가는 동안에는 하나도 보이지 않는다. */
@@ -201,14 +203,16 @@ export function ErrorPanel({
   onKeys: () => void;
 }) {
   const [title, description] = ERRORS[kind];
+  const help = inAppHelp("카메라", kind);
   return (
     <Panel>
       <div role="alert">
-        <p className="text-xl font-extrabold">{title}</p>
-        <p className="mt-1">{description}</p>
+        <p className="text-xl font-extrabold">{help?.title ?? title}</p>
+        <p className="mx-auto mt-1 max-w-[420px]">{help?.text ?? description}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="signal" onClick={onRetry}>
+        {help && <CopyAddress variant="signal" />}
+        <Button variant={help ? "onDark" : "signal"} onClick={onRetry}>
           다시 시도
         </Button>
         {kind !== "graphics" && (
